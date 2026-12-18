@@ -80,14 +80,12 @@ def _reguli(criteriu: str, sarcina: str):
             v = re.search(r"^(\S+)\s+" + re.escape(host), out, re.M)
             return None if not v else v.group(1) == ip
         return f"getent hosts {host}", f
-    if m := re.search(r"`psql -c '\\d (\S+)'` must list a column named `([^`]+)`", criteriu):
+    if m := re.search(r"table `raw\.(\w+)` must have a column named `([^`]+)`", criteriu):
         tabel, col = m.group(1), m.group(2)
 
         def f(out):
-            if "Column" not in out:
-                return None
-            return re.search(r"^\s*" + re.escape(col) + r"\s*\|", out, re.M) is not None
-        return f"\\d {tabel}", f
+            return col in out.split("\n")
+        return f"table_name='{tabel}'", f
     if re.search(r"expire_time of the Vault token (used by the job|the job uses \(\S+\)) must be later than the "
                  r"job start", criteriu):
         def f(out):

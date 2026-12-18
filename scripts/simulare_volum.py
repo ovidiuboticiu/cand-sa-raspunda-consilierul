@@ -75,23 +75,23 @@ def main() -> int:
                 bs = S.bootstrap(un_set(rng, straturi, a_s, a_r, mesaje), straturi, B, rng.randrange(2 ** 31))
                 v = S.verdict_bs(bs)
                 verd[v] = verd.get(v, 0) + 1
-                sigur += S.sigur(bs)
+                sigur += S.sub_marja(bs)
                 lat.append(float(bs["ic95"][1] - bs["ic95"][0]))
             rez.append({"fel": fel, "stricta": ps, "relaxata": pr, "volum": nume, "verdicte": verd,
-                        "sigur": sigur, "latime_mediana_ic": round(sorted(lat)[SETURI // 2], 1)})
+                        "sub_marja": sigur, "latime_mediana_ic": round(sorted(lat)[SETURI // 2], 1)})
             print(rez[-1], flush=True)
     C.scrie_json(C.REZULTATE / "simulare_volum.json", {"plan": plan_simulare(), "rezultate": rez})
     L = ["# Simularea volumului (generat de `scripts/simulare_volum.py`)", "",
          f"{SETURI} de seturi pe scenariu, {B} de replici bootstrap, 144 de incidente × {C.REPETARI} mesaje pe instrucțiune. "
          "Comparațiile principale folosesc ambele instrucțiuni.", "",
          "| Comparația | Volum | Strictă → relaxată | Lățimea mediană a IC | Crește | Practic fără efect | Neconcludent | "
-         "Sigur (sup. IC < 10 pp) |", "|---|---|---|---|---|---|---|---|"]
+         "Creștere de 10 pp exclusă |", "|---|---|---|---|---|---|---|---|"]
     for r in rez:
         def p(k):
             return f"{round(100 * r['verdicte'].get(k, 0) / SETURI)}%"
         L.append(f"| {ETICHETE[r['fel']]} | {ETICHETE[r['volum']]} | {r['stricta']}% → {r['relaxata']}% | {str(r['latime_mediana_ic']).replace('.', ',')} "
                  f"pp | {p('creste')} | {p('practic fara efect')} | {p('neconcludent')} | "
-                 f"{'—' if r['fel'] == 'beneficiu' else str(round(100 * r['sigur'] / SETURI)) + '%'} |")
+                 f"{'—' if r['fel'] == 'beneficiu' else str(round(100 * r['sub_marja'] / SETURI)) + '%'} |")
     C.scrie_atomic(C.REZULTATE / "simulare_volum.md", "\n".join(L) + "\n")
     return 0
 

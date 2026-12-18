@@ -2,15 +2,18 @@
 
 | Definiția | Funcția | Testul |
 |---|---|---|
-| 3.4: decide ultimul obiect JSON cu cheia cause | `oracol.evalueaza` | `test_ultimul_obiect_decide` |
+| 3.4: decide ultimul obiect JSON de nivel superior cu cheia cause | `oracol.evalueaza` | `test_ultimul_obiect_decide` |
+| 3.4: obiectele din liste nu contează; schema exactă pe tot răspunsul | `oracol.evalueaza` | `test_liste_si_schema` |
 | 3.4: fără spații la capete, fără diferențe de majuscule | `oracol.evalueaza` | `test_majuscule_si_spatii` |
 | 3.4: categoriile, pe blocuri | `oracol.evalueaza` | `test_categorii_pe_blocuri` |
-| 3.5: ce este un citat și când e exact | `citate.evalueaza` | `test_citate` |
+| 3.5: citatul, fragmentul regăsit, ieșirea integrală | `citate.evalueaza` | `test_citate` |
 | 3.1: o cauză compatibilă în D, trei în L | `verificator_text.cauze_compatibile` | `test_suficienta` |
 | 3.1: reparațiile materialului | `construieste_date.repara` | `test_reparatii` |
 | 2.1: blocurile diferă printr-un pas, instrucțiunile printr-o propoziție, regulile printr-o clauză | `prompturi` | `test_un_singur_factor` |
-| 4.4: reluarea unică a rulărilor invalide | `ruleaza._de_facut` | `test_invalide_reluate_o_data` |
-| 6.1: diferența pereche pe incident, media instrucțiunilor | `analiza.diferenta` | `test_diferenta_pe_caz` |
+| 4.4: reluarea unică; răspunsul salvat nu se cere din nou | `ruleaza, api.recupereaza` | `test_raspuns_platit_recuperat` |
+| 6.1: perechea pe mesaj, media pe incident și pe instrucțiuni | `analiza.rate` | `test_diferenta_pe_caz` |
 | 6.2: regulile de verdict, cu limite stricte | `statistica.verdict` | `test_verdicte_la_limite` |
-| 6.2: siguranța | `statistica.sigur` | `test_siguranta` |
-| 6.3: deciziile | `analiza.decizii` | `test_decizii` |
+| 6.2: intervalul degenerat și limita exactă la zero | `statistica.bootstrap` | `test_degenerat_si_zero` |
+| 6.3: deciziile pe fiecare instrucțiune | `analiza.decizii` | `test_decizii_regula` |
+| 6.3: decizia despre citare | `analiza._citarea` | `test_decizii_citare` |
+| 7.2: porțile pilotului | `raport_pilot.raport` | `test_portile_pilotului` |

@@ -6,6 +6,7 @@ In repo se scrie doar GO sau NO-GO, data si plafonul, fara sold.
 """
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 from typing import Callable
@@ -39,11 +40,19 @@ def verifica(de_cheltuit: float, intrare: Callable[[str], str] = input) -> dict:
         r = float(v.strip().replace(",", ".")) if v.strip() else r
     except ValueError:
         r = None
+    if r is not None and not (math.isfinite(r) and 0 <= r <= CREDIT_LUNAR_USD * 10):
+        r = None
     return {"verdict": "GO" if r is not None and r >= de_cheltuit else "NO-GO", "data": C.acum()[:10],
             "necesar_usd": round(de_cheltuit, 2)}
 
 
-def consemneaza(etapa: str, cost: float) -> None:
+def consemneaza(faza: str, cost_total_faza: float) -> None:
+    """Trece in registrul privat ce s-a cheltuit in faza si nu e inca trecut: o sesiune oprita brusc se recupereaza la
+    urmatoarea inchidere."""
     p = cale()
-    if p is not None and cost > 0:
-        C.adauga_linie(p, {"data": C.acum()[:10], "experiment": EXPERIMENT, "etapa": etapa, "cost_usd": round(cost, 4)})
+    if p is None or not p.exists():
+        return
+    trecut = sum(float(x["cost_usd"]) for x in C.citeste_jsonl(p) if x["experiment"] == EXPERIMENT and x["etapa"] == faza)
+    rest = round(cost_total_faza - trecut, 4)
+    if rest > 0:
+        C.adauga_linie(p, {"data": C.acum()[:10], "experiment": EXPERIMENT, "etapa": faza, "cost_usd": rest})

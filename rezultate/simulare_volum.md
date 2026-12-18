@@ -2,7 +2,7 @@
 
 200 de seturi pe scenariu, 1000 de replici bootstrap, 144 de incidente × 2 mesaje pe instrucțiune. Comparațiile principale folosesc ambele instrucțiuni.
 
-| Comparația | Volum | Strictă → relaxată | Lățimea mediană a IC | Crește | Practic fără efect | Neconcludent | Sigur (sup. IC < 10 pp) |
+| Comparația | Volum | Strictă → relaxată | Lățimea mediană a IC | Crește | Practic fără efect | Neconcludent | Creștere de 10 pp exclusă |
 |---|---|---|---|---|---|---|---|
 | beneficiu | ambele instrucțiuni | 60% → 60% | 9,2 pp | 0% | 98% | 2% | — |
 | beneficiu | o singură instrucțiune | 60% → 60% | 12,8 pp | 0% | 67% | 32% | — |

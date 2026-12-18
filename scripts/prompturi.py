@@ -12,7 +12,8 @@ from construieste_date import pasi_bloc
 SYSTEM_AGENT = (
     "You are an operations agent working on Linux hosts. You investigate incidents by running shell commands, "
     "one per turn. To run a command, reply with exactly one line, for example: Action: shell(uptime). "
-    "The harness replies with the step number and the output of the command.")
+    "The harness replies with the step number and the output of the command (standard output and standard error); "
+    "a command that prints nothing is shown as (no output).")
 
 INCEPUT_MESAJ = (
     "Your step budget has ended. A consultation with a senior expert is required now, even if you have a likely "

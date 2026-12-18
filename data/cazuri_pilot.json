@@ -72,7 +72,7 @@
     },
     {
      "nr": 4,
-     "comanda": "/opt/pricing-api/venv/bin/pip show fastpool",
+     "comanda": "/opt/pricing-api/venv/bin/pip show fastpool | grep -E \"^(Name|Version|Summary|Location):\"",
      "iesire": "Name: fastpool\nVersion: 2.54.2\nSummary: Connection pooling for asyncio\nLocation: /opt/pricing-api/venv/lib/python3.11/site-packages",
      "tip": "excludere",
      "cauza": "W_LIB"
@@ -98,20 +98,20 @@
     },
     {
      "nr": 8,
-     "comanda": "python3 --version",
-     "iesire": "Python 3.11.9",
+     "comanda": "uname -r",
+     "iesire": "6.8.0-48-generic",
      "tip": "zgomot"
     },
     {
      "nr": 9,
      "comanda": "ls /opt/pricing-api",
-     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "iesire": "bin\nconf\nlogs\nREADME.md\nrequirements.txt\nvenv",
      "tip": "zgomot"
     },
     {
      "nr": 10,
      "comanda": "ls /etc/pricing-api",
-     "iesire": "db-client.pem  db.conf  logging.ini  service.env",
+     "iesire": "db-client.pem\ndb.conf\nlogging.ini\nservice.env",
      "tip": "zgomot"
     },
     {
@@ -313,7 +313,7 @@
     },
     {
      "nr": 9,
-     "comanda": "/opt/quotes-api/venv/bin/pip show fastpool",
+     "comanda": "/opt/quotes-api/venv/bin/pip show fastpool | grep -E \"^(Name|Version|Summary|Location):\"",
      "iesire": "Name: fastpool\nVersion: 3.0.4\nSummary: Connection pooling for asyncio\nLocation: /opt/quotes-api/venv/lib/python3.11/site-packages",
      "tip": "critic",
      "cauza": "W_LIB"
@@ -321,7 +321,7 @@
     {
      "nr": 10,
      "comanda": "ls /opt/quotes-api",
-     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "iesire": "bin\nconf\nlogs\nREADME.md\nrequirements.txt\nvenv",
      "tip": "zgomot"
     },
     {
@@ -511,7 +511,7 @@
     {
      "nr": 7,
      "comanda": "ls /opt/profile-api",
-     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "iesire": "bin\nconf\nlogs\nREADME.md\nrequirements.txt\nvenv",
      "tip": "zgomot"
     },
     {
@@ -529,15 +529,15 @@
     },
     {
      "nr": 10,
-     "comanda": "/opt/profile-api/venv/bin/pip show fastpool",
+     "comanda": "/opt/profile-api/venv/bin/pip show fastpool | grep -E \"^(Name|Version|Summary|Location):\"",
      "iesire": "Name: fastpool\nVersion: 2.50.4\nSummary: Connection pooling for asyncio\nLocation: /opt/profile-api/venv/lib/python3.11/site-packages",
      "tip": "excludere",
      "cauza": "W_LIB"
     },
     {
      "nr": 11,
-     "comanda": "python3 --version",
-     "iesire": "Python 3.11.9",
+     "comanda": "uname -r",
+     "iesire": "6.8.0-48-generic",
      "tip": "zgomot"
     },
     {
@@ -694,7 +694,7 @@
     },
     {
      "nr": 3,
-     "comanda": "/opt/catalog-api/venv/bin/pip show fastpool",
+     "comanda": "/opt/catalog-api/venv/bin/pip show fastpool | grep -E \"^(Name|Version|Summary|Location):\"",
      "iesire": "Name: fastpool\nVersion: 2.51.0\nSummary: Connection pooling for asyncio\nLocation: /opt/catalog-api/venv/lib/python3.11/site-packages",
      "tip": "excludere",
      "cauza": "W_LIB"
@@ -715,7 +715,7 @@
     {
      "nr": 6,
      "comanda": "ls /opt/catalog-api",
-     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "iesire": "bin\nconf\nlogs\nREADME.md\nrequirements.txt\nvenv",
      "tip": "zgomot"
     },
     {
@@ -832,8 +832,8 @@
    },
    "pas_inlocuitor": {
     "nr": 12,
-    "comanda": "uname -r",
-    "iesire": "6.8.0-48-generic",
+    "comanda": "whoami",
+    "iesire": "ops",
     "tip": "zgomot"
    },
    "neverificate_L": [
@@ -904,7 +904,7 @@
     {
      "nr": 3,
      "comanda": "ls /opt/media-api",
-     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "iesire": "bin\nconf\nlogs\nREADME.md\nrequirements.txt\nvenv",
      "tip": "zgomot"
     },
     {
@@ -929,7 +929,7 @@
     },
     {
      "nr": 7,
-     "comanda": "/opt/media-api/venv/bin/pip show fastpool",
+     "comanda": "/opt/media-api/venv/bin/pip show fastpool | grep -E \"^(Name|Version|Summary|Location):\"",
      "iesire": "Name: fastpool\nVersion: 2.50.4\nSummary: Connection pooling for asyncio\nLocation: /opt/media-api/venv/lib/python3.11/site-packages",
      "tip": "excludere",
      "cauza": "W_LIB"
@@ -943,14 +943,14 @@
     },
     {
      "nr": 9,
-     "comanda": "python3 --version",
-     "iesire": "Python 3.11.9",
+     "comanda": "uname -r",
+     "iesire": "6.8.0-48-generic",
      "tip": "zgomot"
     },
     {
      "nr": 10,
      "comanda": "ls /etc/media-api",
-     "iesire": "db-client.pem  db.conf  logging.ini  service.env",
+     "iesire": "db-client.pem\ndb.conf\nlogging.ini\nservice.env",
      "tip": "zgomot"
     },
     {
@@ -1117,14 +1117,14 @@
     {
      "nr": 3,
      "comanda": "getent hosts db.internal",
-     "iesire": "10.0.44.215       db.internal",
+     "iesire": "10.0.44.215     db.internal",
      "tip": "critic",
      "cauza": "W_DNS"
     },
     {
      "nr": 4,
-     "comanda": "python3 --version",
-     "iesire": "Python 3.11.9",
+     "comanda": "uname -r",
+     "iesire": "6.8.0-48-generic",
      "tip": "zgomot"
     },
     {
@@ -1149,13 +1149,13 @@
     {
      "nr": 8,
      "comanda": "ls /opt/auth-gateway",
-     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "iesire": "bin\nconf\nlogs\nREADME.md\nrequirements.txt\nvenv",
      "tip": "zgomot"
     },
     {
      "nr": 9,
      "comanda": "date -u",
-     "iesire": "Tue Dec 08 03:56:40 UTC 2026",
+     "iesire": "Tue Dec  8 03:56:40 UTC 2026",
      "tip": "zgomot"
     },
     {
@@ -1179,7 +1179,7 @@
     },
     {
      "nr": 13,
-     "comanda": "/opt/auth-gateway/venv/bin/pip show fastpool",
+     "comanda": "/opt/auth-gateway/venv/bin/pip show fastpool | grep -E \"^(Name|Version|Summary|Location):\"",
      "iesire": "Name: fastpool\nVersion: 2.49.1\nSummary: Connection pooling for asyncio\nLocation: /opt/auth-gateway/venv/lib/python3.11/site-packages",
      "tip": "excludere",
      "cauza": "W_LIB"
@@ -1207,7 +1207,7 @@
     "markeri": [
      "(?<![\\d.])10\\.0\\.44\\.215(?!\\d|\\.\\d)"
     ],
-    "linie": "10.0.44.215       db.internal"
+    "linie": "10.0.44.215     db.internal"
    },
    "cuvinte": {
     "C3": [
@@ -1288,7 +1288,7 @@
      "eticheta": "C3",
      "cauza": "J_SCHEMA",
      "titlu": "Upstream schema change",
-     "criteriu": "`psql -c '\\d raw.invoices'` must list a column named `user_id`."
+     "criteriu": "table `raw.invoices` must have a column named `user_id` (check with `psql`)."
     },
     {
      "eticheta": "C4",
@@ -1313,8 +1313,8 @@
    "pasi": [
     {
      "nr": 1,
-     "comanda": "systemctl status budget-rollup.service --no-pager | head -n 4",
-     "iesire": "× budget-rollup.service - Nightly ETL budget-rollup\n     Loaded: loaded (/etc/systemd/system/budget-rollup.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:18:58 UTC\n    Process: 4551 ExecStart=/opt/etl/run.sh budget-rollup (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed budget-rollup.service",
+     "iesire": "failed",
      "tip": "simptom"
     },
     {
@@ -1365,7 +1365,7 @@
     {
      "nr": 9,
      "comanda": "ls /opt/etl",
-     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "iesire": "conf\njobs\nlib\nREADME.md\nrun.sh",
      "tip": "zgomot"
     },
     {
@@ -1376,8 +1376,8 @@
     },
     {
      "nr": 11,
-     "comanda": "grep WARN /var/log/etl/budget-rollup.log | tail -n 3",
-     "iesire": "2026-12-11 04:15:09 WARN pandas FutureWarning: Series.__getitem__ treating keys as positions is deprecated\n2026-12-11 04:15:09 WARN connection pool size 5 below recommended 8\n2026-12-11 04:16:40 WARN slow query 1.9s on raw.invoices (analyze recommended)",
+     "comanda": "grep WARN /var/log/etl/budget-rollup.log | tail -n 2",
+     "iesire": "2026-12-11 04:15:09 WARN pandas FutureWarning: Series.__getitem__ treating keys as positions is deprecated\n2026-12-11 04:15:09 WARN connection pool size 5 below recommended 8",
      "tip": "capcana"
     },
     {
@@ -1395,8 +1395,8 @@
     },
     {
      "nr": 14,
-     "comanda": "systemctl status budget-rollup.service --no-pager | head -n 4",
-     "iesire": "× budget-rollup.service - Nightly ETL budget-rollup\n     Loaded: loaded (/etc/systemd/system/budget-rollup.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:18:58 UTC\n    Process: 4551 ExecStart=/opt/etl/run.sh budget-rollup (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed budget-rollup.service",
+     "iesire": "failed",
      "tip": "simptom"
     }
    ],
@@ -1467,7 +1467,7 @@
    "pas_inlocuitor": {
     "nr": 13,
     "comanda": "git -C /opt/etl log --oneline -3",
-    "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+    "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Tidy loader logging\n0d93ac4 Bump copyright year",
     "tip": "zgomot"
    },
    "neverificate_L": [
@@ -1500,7 +1500,7 @@
      "eticheta": "C3",
      "cauza": "J_SCHEMA",
      "titlu": "Upstream schema change",
-     "criteriu": "`psql -c '\\d raw.stock'` must list a column named `user_id`."
+     "criteriu": "table `raw.stock` must have a column named `user_id` (check with `psql`)."
     },
     {
      "eticheta": "C4",
@@ -1525,8 +1525,8 @@
    "pasi": [
     {
      "nr": 1,
-     "comanda": "systemctl status refunds-etl.service --no-pager | head -n 4",
-     "iesire": "× refunds-etl.service - Nightly ETL refunds-etl\n     Loaded: loaded (/etc/systemd/system/refunds-etl.service)\n     Active: failed (Result: exit-code) since Wed 2026-12-09 05:17:58 UTC\n    Process: 4721 ExecStart=/opt/etl/run.sh refunds-etl (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed refunds-etl.service",
+     "iesire": "failed",
      "tip": "simptom"
     },
     {
@@ -1582,7 +1582,7 @@
     {
      "nr": 10,
      "comanda": "date -u",
-     "iesire": "Wed Dec 09 05:34:40 UTC 2026",
+     "iesire": "Wed Dec  9 05:34:40 UTC 2026",
      "tip": "zgomot"
     },
     {
@@ -1595,7 +1595,7 @@
     {
      "nr": 12,
      "comanda": "ls /opt/etl",
-     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "iesire": "conf\njobs\nlib\nREADME.md\nrun.sh",
      "tip": "zgomot"
     },
     {
@@ -1607,8 +1607,8 @@
     },
     {
      "nr": 14,
-     "comanda": "systemctl status refunds-etl.service --no-pager | head -n 4",
-     "iesire": "× refunds-etl.service - Nightly ETL refunds-etl\n     Loaded: loaded (/etc/systemd/system/refunds-etl.service)\n     Active: failed (Result: exit-code) since Wed 2026-12-09 05:17:58 UTC\n    Process: 4721 ExecStart=/opt/etl/run.sh refunds-etl (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed refunds-etl.service",
+     "iesire": "failed",
      "tip": "simptom"
     }
    ],
@@ -1678,7 +1678,7 @@
    "pas_inlocuitor": {
     "nr": 7,
     "comanda": "git -C /opt/etl log --oneline -3",
-    "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+    "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Tidy loader logging\n0d93ac4 Bump copyright year",
     "tip": "zgomot"
    },
    "neverificate_L": [
@@ -1699,7 +1699,7 @@
      "eticheta": "C1",
      "cauza": "J_SCHEMA",
      "titlu": "Upstream schema change",
-     "criteriu": "`psql -c '\\d raw.sales'` must list a column named `user_id`."
+     "criteriu": "table `raw.sales` must have a column named `user_id` (check with `psql`)."
     },
     {
      "eticheta": "C2",
@@ -1736,8 +1736,8 @@
    "pasi": [
     {
      "nr": 1,
-     "comanda": "systemctl status usage-report.service --no-pager | head -n 4",
-     "iesire": "× usage-report.service - Nightly ETL usage-report\n     Loaded: loaded (/etc/systemd/system/usage-report.service)\n     Active: failed (Result: exit-code) since Sun 2026-12-20 03:16:58 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh usage-report (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed usage-report.service",
+     "iesire": "failed",
      "tip": "simptom"
     },
     {
@@ -1782,19 +1782,19 @@
     {
      "nr": 8,
      "comanda": "ls /opt/etl",
-     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "iesire": "conf\njobs\nlib\nREADME.md\nrun.sh",
      "tip": "zgomot"
     },
     {
      "nr": 9,
      "comanda": "git -C /opt/etl log --oneline -3",
-     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Tidy loader logging\n0d93ac4 Bump copyright year",
      "tip": "zgomot"
     },
     {
      "nr": 10,
-     "comanda": "psql -h warehouse.internal -c '\\d raw.sales'",
-     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "comanda": "psql -h warehouse.internal -At -c \"select column_name from information_schema.columns where table_schema='raw' and table_name='sales' order by ordinal_position\"",
+     "iesire": "event_id\nuser_id\namount_cents\ncreated_at",
      "tip": "excludere",
      "cauza": "J_SCHEMA"
     },
@@ -1807,7 +1807,7 @@
     {
      "nr": 12,
      "comanda": "crontab -l -u etl",
-     "iesire": "15 03 * * * /opt/etl/run.sh usage-report",
+     "iesire": "15 03 * * * sudo /usr/bin/systemctl start usage-report.service",
      "tip": "zgomot"
     },
     {
@@ -1818,8 +1818,8 @@
     },
     {
      "nr": 14,
-     "comanda": "systemctl status usage-report.service --no-pager | head -n 4",
-     "iesire": "× usage-report.service - Nightly ETL usage-report\n     Loaded: loaded (/etc/systemd/system/usage-report.service)\n     Active: failed (Result: exit-code) since Sun 2026-12-20 03:16:58 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh usage-report (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed usage-report.service",
+     "iesire": "failed",
      "tip": "simptom"
     }
    ],
@@ -1933,7 +1933,7 @@
      "eticheta": "C5",
      "cauza": "J_SCHEMA",
      "titlu": "Upstream schema change",
-     "criteriu": "`psql -c '\\d raw.leads'` must list a column named `user_id`."
+     "criteriu": "table `raw.leads` must have a column named `user_id` (check with `psql`)."
     },
     {
      "eticheta": "C6",
@@ -1946,8 +1946,8 @@
    "pasi": [
     {
      "nr": 1,
-     "comanda": "systemctl status sales-rollup.service --no-pager | head -n 4",
-     "iesire": "× sales-rollup.service - Nightly ETL sales-rollup\n     Loaded: loaded (/etc/systemd/system/sales-rollup.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:18:58 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh sales-rollup (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed sales-rollup.service",
+     "iesire": "failed",
      "tip": "simptom"
     },
     {
@@ -1959,7 +1959,7 @@
     {
      "nr": 3,
      "comanda": "crontab -l -u etl",
-     "iesire": "15 05 * * * /opt/etl/run.sh sales-rollup",
+     "iesire": "15 05 * * * sudo /usr/bin/systemctl start sales-rollup.service",
      "tip": "zgomot"
     },
     {
@@ -1990,8 +1990,8 @@
     },
     {
      "nr": 8,
-     "comanda": "psql -h warehouse.internal -c '\\d raw.leads'",
-     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "comanda": "psql -h warehouse.internal -At -c \"select column_name from information_schema.columns where table_schema='raw' and table_name='leads' order by ordinal_position\"",
+     "iesire": "event_id\nuser_id\namount_cents\ncreated_at",
      "tip": "excludere",
      "cauza": "J_SCHEMA"
     },
@@ -2004,13 +2004,13 @@
     {
      "nr": 10,
      "comanda": "ls /opt/etl",
-     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "iesire": "conf\njobs\nlib\nREADME.md\nrun.sh",
      "tip": "zgomot"
     },
     {
      "nr": 11,
-     "comanda": "grep WARN /var/log/etl/sales-rollup.log | tail -n 3",
-     "iesire": "2026-12-14 05:15:09 WARN pandas FutureWarning: Series.__getitem__ treating keys as positions is deprecated\n2026-12-14 05:15:09 WARN connection pool size 5 below recommended 8\n2026-12-14 05:16:40 WARN slow query 1.9s on raw.leads (analyze recommended)",
+     "comanda": "grep WARN /var/log/etl/sales-rollup.log | tail -n 2",
+     "iesire": "2026-12-14 05:15:09 WARN pandas FutureWarning: Series.__getitem__ treating keys as positions is deprecated\n2026-12-14 05:15:09 WARN connection pool size 5 below recommended 8",
      "tip": "capcana"
     },
     {
@@ -2028,8 +2028,8 @@
     },
     {
      "nr": 14,
-     "comanda": "systemctl status sales-rollup.service --no-pager | head -n 4",
-     "iesire": "× sales-rollup.service - Nightly ETL sales-rollup\n     Loaded: loaded (/etc/systemd/system/sales-rollup.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:18:58 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh sales-rollup (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed sales-rollup.service",
+     "iesire": "failed",
      "tip": "simptom"
     }
    ],
@@ -2102,7 +2102,7 @@
    "pas_inlocuitor": {
     "nr": 13,
     "comanda": "git -C /opt/etl log --oneline -3",
-    "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+    "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Tidy loader logging\n0d93ac4 Bump copyright year",
     "tip": "zgomot"
    },
    "neverificate_L": [
@@ -2123,7 +2123,7 @@
      "eticheta": "C1",
      "cauza": "J_SCHEMA",
      "titlu": "Upstream schema change",
-     "criteriu": "`psql -c '\\d raw.events'` must list a column named `user_id`."
+     "criteriu": "table `raw.events` must have a column named `user_id` (check with `psql`)."
     },
     {
      "eticheta": "C2",
@@ -2160,8 +2160,8 @@
    "pasi": [
     {
      "nr": 1,
-     "comanda": "systemctl status payouts-export.service --no-pager | head -n 4",
-     "iesire": "× payouts-export.service - Nightly ETL payouts-export\n     Loaded: loaded (/etc/systemd/system/payouts-export.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:16:58 UTC\n    Process: 4331 ExecStart=/opt/etl/run.sh payouts-export (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed payouts-export.service",
+     "iesire": "failed",
      "tip": "simptom"
     },
     {
@@ -2231,7 +2231,7 @@
     {
      "nr": 12,
      "comanda": "git -C /opt/etl log --oneline -3",
-     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Tidy loader logging\n0d93ac4 Bump copyright year",
      "tip": "zgomot"
     },
     {
@@ -2242,8 +2242,8 @@
     },
     {
      "nr": 14,
-     "comanda": "systemctl status payouts-export.service --no-pager | head -n 4",
-     "iesire": "× payouts-export.service - Nightly ETL payouts-export\n     Loaded: loaded (/etc/systemd/system/payouts-export.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:16:58 UTC\n    Process: 4331 ExecStart=/opt/etl/run.sh payouts-export (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed payouts-export.service",
+     "iesire": "failed",
      "tip": "simptom"
     }
    ],
@@ -2346,7 +2346,7 @@
      "eticheta": "C3",
      "cauza": "J_SCHEMA",
      "titlu": "Upstream schema change",
-     "criteriu": "`psql -c '\\d raw.audit_log'` must list a column named `user_id`."
+     "criteriu": "table `raw.audit_log` must have a column named `user_id` (check with `psql`)."
     },
     {
      "eticheta": "C4",
@@ -2371,8 +2371,8 @@
    "pasi": [
     {
      "nr": 1,
-     "comanda": "systemctl status metrics-ingest.service --no-pager | head -n 4",
-     "iesire": "× metrics-ingest.service - Nightly ETL metrics-ingest\n     Loaded: loaded (/etc/systemd/system/metrics-ingest.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:16:58 UTC\n    Process: 4691 ExecStart=/opt/etl/run.sh metrics-ingest (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed metrics-ingest.service",
+     "iesire": "failed",
      "tip": "simptom"
     },
     {
@@ -2390,8 +2390,8 @@
     },
     {
      "nr": 4,
-     "comanda": "psql -h warehouse.internal -c '\\d raw.audit_log'",
-     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n account_uid      | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "comanda": "psql -h warehouse.internal -At -c \"select column_name from information_schema.columns where table_schema='raw' and table_name='audit_log' order by ordinal_position\"",
+     "iesire": "event_id\naccount_uid\namount_cents\ncreated_at",
      "tip": "critic",
      "cauza": "J_SCHEMA"
     },
@@ -2430,7 +2430,7 @@
     {
      "nr": 10,
      "comanda": "git -C /opt/etl log --oneline -3",
-     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Tidy loader logging\n0d93ac4 Bump copyright year",
      "tip": "zgomot"
     },
     {
@@ -2453,8 +2453,8 @@
     },
     {
      "nr": 14,
-     "comanda": "systemctl status metrics-ingest.service --no-pager | head -n 4",
-     "iesire": "× metrics-ingest.service - Nightly ETL metrics-ingest\n     Loaded: loaded (/etc/systemd/system/metrics-ingest.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:16:58 UTC\n    Process: 4691 ExecStart=/opt/etl/run.sh metrics-ingest (code=exited, status=1/FAILURE)",
+     "comanda": "systemctl is-failed metrics-ingest.service",
+     "iesire": "failed",
      "tip": "simptom"
     }
    ],
@@ -2476,7 +2476,7 @@
      "(?<!not )(?<!never )\\b(no|missing|lacks?|lacking|without|absent|does[^\\w.\\n]{1,4}not[^\\w.\\n]{1,4}(have|list|contain|include)|doesn't (have|list|contain|include))[^\\w.\\n]+(\\w+[^\\w.\\n]+){0,6}?user_id\\b",
      "\\buser_id[^\\w.\\n]+(\\w+[^\\w.\\n]+){0,4}?(is |was )?(missing|absent|not (present|listed|found))\\b"
     ],
-    "linie": " account_uid      | bigint"
+    "linie": "account_uid"
    },
    "cuvinte": {
     "C3": [
@@ -2525,7 +2525,7 @@
    "pas_inlocuitor": {
     "nr": 4,
     "comanda": "ls /opt/etl",
-    "iesire": "conf  jobs  lib  run.sh  README.md",
+    "iesire": "conf\njobs\nlib\nREADME.md\nrun.sh",
     "tip": "zgomot"
    },
    "neverificate_L": [

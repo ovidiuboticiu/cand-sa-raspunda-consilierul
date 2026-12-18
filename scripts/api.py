@@ -10,7 +10,7 @@ de-ce-se-abtine-consilierul, unde a facut 3.456 de apeluri principale valide.
   din `usage`; un apel fara „primit” (conexiune pierduta, raspuns fara `usage`) ramane cu rezerva lui maxima in
   sold, pana la reconcilierea din Consola. Rezerva = tokenii de intrare estimati acoperitor (caracterele cererii / 2; in
   ce-trimite-modelul-mic, raportul real a fost intre 2,2 si 3,0 caractere pe token)
-  la pretul de intrare + limita de tokeni de iesire la pretul de iesire: costul real nu o poate depasi.
+  la pretul de intrare + limita de tokeni de iesire la pretul de iesire: e o estimare prudenta, verificata pe pilot, nu o garantie.
 - Inaintea FIECAREI transmisii (inclusiv reincercarile) garda verifica: sold + rezerva <= plafon. Altfel EroarePlafon, iar sesiunea se opreste curat.
 - Fiecare incercare HTTP se consemneaza in registru (codul, corpul fara cheie), si cele reusite dupa o eroare.
 - Orice eroare de infrastructura pastreaza etapa, mesajul, corpul raspunsului HTTP si calea jurnalului.
@@ -109,6 +109,7 @@ class Registru:
 
     def trimis(self, model: str, id_rulare: str, rezerva: float) -> str:
         aid = uuid.uuid4().hex
+        id_rulare = f"{self.faza}:{id_rulare}"                 # aceleasi ID-uri apar in pilot si in mini-pilot
         C.adauga_linie(C.cale_apeluri_api(), {"tip": "trimis", "id": aid, "faza": self.faza, "sesiune": self.sesiune,
                                               "model": model, "id_rulare": id_rulare, "rezerva": round(rezerva, 6),
                                               "ora_utc": C.acum()})
@@ -125,6 +126,40 @@ class Registru:
             self.cunoscut_sesiune += float(cost)
         C.adauga_linie(C.cale_apeluri_api(), {"tip": "primit", "id": aid, "cost": round(float(cost), 6),
                                               "ora_utc": C.acum(), **detalii})
+
+
+def neexecutate(registru: list[dict]) -> set[str]:
+    """Transmisiile respinse ca eroare de configurare (cheie, sold, cerere): nu sunt incercari si se pot relua."""
+    return {a["id"] for a in registru if a["tip"] == "primit" and a.get("eroare") in
+            ("HTTP 400", "HTTP 401", "HTTP 403", "HTTP 404")}
+
+
+def raspunsuri_nescrise(faza: str) -> dict[str, dict]:
+    """Raspunsurile HTTP 200 din registru, dupa „faza:rulare#incercare”: {aid, text, primit}. Cu ele se reface un rand
+    lipsa din jurnal (oprire brusca dupa raspuns), fara o a doua transmisie."""
+    out, ids, primite = {}, {}, set()
+    registru = C.citeste_jsonl(C.cale_apeluri_api())
+    respinse = neexecutate(registru)
+    for a in registru:
+        if a["tip"] == "trimis" and a["faza"] == faza and a["id"] not in respinse:
+            ids[a["id"]] = a["id_rulare"]
+            out[a["id_rulare"]] = {"aid": a["id"], "text": None}
+        elif a["tip"] == "incercare" and a["id"] in ids and a.get("cod_http") == 200:
+            out[ids[a["id"]]]["text"] = a["corp"]
+        elif a["tip"] == "primit":
+            primite.add(a["id"])
+    return {k: {**v, "primit": v["aid"] in primite} for k, v in out.items()}
+
+
+def recupereaza(nescris: dict, model: str, registru: "Registru") -> dict:
+    """Rezultatul unei transmisii deja facute; fara raspuns salvat, rularea e invalida, cu costul rezervat."""
+    if nescris["text"] is None:
+        raise EroareInfrastructura("sesiune intrerupta inaintea raspunsului (cost incert, rezervat)", "intrerupere")
+    try:
+        r = json.loads(nescris["text"])
+    except json.JSONDecodeError:
+        raise EroareInfrastructura("raspuns HTTP 200 cu JSON corupt (cost incert, rezervat)", "decodare", nescris["text"])
+    return interpreteaza(r, model, 0.0, None if nescris["primit"] else registru, nescris["aid"])
 
 
 def sold(faza: str | None = None) -> dict:
@@ -188,7 +223,7 @@ class Client:
                 self.registru.incercare(aid, incercare, None, f"conexiune: {e!r}")
                 raise EroareInfrastructura(f"conexiune: {e!r}", "retea")      # cost incert: ramane rezervat
             text = self._fara_cheie(text)
-            self.registru.incercare(aid, incercare, cod, None if cod == 200 else text)
+            self.registru.incercare(aid, incercare, cod, text)          # si corpul reusit, inainte de interpretare
             if cod == 200:
                 break
             if cod in CODURI_REINCERCARE and incercare < 4:

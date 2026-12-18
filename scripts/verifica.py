@@ -5,11 +5,14 @@ python scripts/verifica.py [pilot|minipilot|principal]
 from __future__ import annotations
 
 import json
+import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import api  # noqa: E402
 import citate  # noqa: E402
 import comun as C  # noqa: E402
 import oracol  # noqa: E402
@@ -24,7 +27,7 @@ ETAPE = ("agent", "consilier")
 def fisiere_inghetate() -> list[Path]:
     return ([C.ROOT / "PROTOCOL.md"] + sorted(C.SCRIPTS.glob("*.py")) + sorted((C.DATA / "sursa").glob("*.json"))
             + [C.DATA / n for n in ("cazuri.json", "cazuri_pilot.json", "seeduri_anterioare.json")]
-            + [C.cale_plan("agent", f) for f in C.FAZE])
+            + [C.cale_plan("agent", f) for f in C.FAZE] + sorted((C.ROOT / "unelte").glob("*.py")))
 
 
 def _sha(p: Path) -> str:
@@ -70,6 +73,20 @@ def sha_mesaje(mesaje: list[dict]) -> str:
     return C.sha256_text(json.dumps(mesaje, ensure_ascii=False, sort_keys=True))
 
 
+def sha_consilier(mesaj: str) -> str:
+    """Amprenta cererii complete catre consilier: promptul de sistem, modelul si mesajul."""
+    return sha_mesaje([{"role": "system", "content": P.SYSTEM_CONSILIER}, {"role": "model", "content": C.CONSILIER},
+                       {"role": "user", "content": mesaj}])
+
+
+def decizie(nume: str) -> str | None:
+    """O decizie structurata din PROTOCOL 12, pe un rand propriu: „- <nume>: <valoare>.”"""
+    t = (C.ROOT / "PROTOCOL.md").read_text(encoding="utf-8").split("## 12.")[-1].split("## 13.")[0]
+    t = "".join(x for x in unicodedata.normalize("NFD", t) if not unicodedata.combining(x))      # fara diacritice
+    m = re.search(rf"^- {re.escape(nume)}: ([^.\n]+)\.?\s*$", t, re.M | re.I)
+    return m.group(1).strip().lower() if m else None
+
+
 def evalueaza_agent(text: str, caz: dict, bloc: str) -> dict:
     return {"concluzie": oracol.concluzie_agent(text, caz), "citate": citate.evalueaza(text, caz, bloc),
             "doar_comanda": text.strip().startswith("Action:") and "\n" not in text.strip(), "caractere": len(text)}
@@ -102,10 +119,19 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
     try:
         sesiuni = C.citeste_jsonl(C.cale_sesiuni())
         jurnale = {e: C.citeste_jsonl(C.cale_jurnal(e, faza)) for e in ETAPE}
-        trimise = {a.get("id_rulare") for a in C.citeste_jsonl(C.cale_apeluri_api()) if a.get("tip") == "trimis"}
+        registru = C.citeste_jsonl(C.cale_apeluri_api())
     except ValueError as e:
         return False, [str(e)], {}
-    pornite = {s["sesiune"] for s in sesiuni if s.get("tip") == "pornire" and s.get("faza") == faza}
+    pornite = {s["sesiune"]: s["etapa"] for s in sesiuni if s.get("tip") == "pornire" and s.get("faza") == faza}
+    trimise: dict[str, list] = {}
+    respinse = api.neexecutate(registru)
+    for a in registru:
+        if a["tip"] == "trimis" and a["faza"] == faza and a["id"] not in respinse:
+            trimise.setdefault(a["id_rulare"], []).append(a)
+    primite = {a["id"]: a for a in registru if a["tip"] == "primit"}
+    pb += [f"registrul costurilor: {k} transmis de {len(v)} ori" for k, v in trimise.items() if len(v) > 1]
+    pb += [f"registrul costurilor: sesiunea {v[0]['sesiune']} nu e pornita in etapa consilier" for v in trimise.values()
+           if pornite.get(v[0]["sesiune"]) != "consilier"]
     cazuri = C.incarca_cazuri(faza)
     refac = faza != "pilot" or not texte_schimbate()
     planuri = {"agent": {x["id"]: x for x in C.citeste_json(C.cale_plan("agent", faza))["rulari"]}}
@@ -128,8 +154,11 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
             if p is None:
                 pb.append(f"{e} {i}: nu este in plan")
                 continue
-            if x.get("sesiune") not in pornite:
-                pb.append(f"{e} {i}: sesiunea {x.get('sesiune')} nu are linie de pornire")
+            if pornite.get(x.get("sesiune")) != e:
+                pb.append(f"{e} {i}: sesiunea {x.get('sesiune')} nu are linie de pornire in aceasta etapa")
+            campuri = ("caz", "repetare", "bloc", "instructiune") if e == "agent" else ("caz", "repetare", "celula", "mesaj")
+            if x.get("faza") != faza or any(x.get(k) != p[k] for k in campuri):
+                pb.append(f"{e} {i}: campurile de identificare difera de plan")
             caz = cazuri[p["caz"]]
             if e == "agent":
                 cerere, ok = P.mesaje_agent(caz, p["bloc"], p["instructiune"]), x.get("seed") == p["seed"]
@@ -141,9 +170,13 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
                     pb.append(f"consilier {i}: mesajul {p['mesaj']} nu are rulare valida")
                     continue
                 cerere = P.mesaj_consilier(caz, m["rezultat"]["raspuns"], p["celula"][2])
-                if f"{i}#i{x.get('incercare')}" not in trimise:
+                tr = trimise.get(f"{faza}:{i}#i{x.get('incercare')}")
+                if not tr:
                     pb.append(f"consilier {i}: incercarea lipseste din registrul costurilor")
-            if refac and x.get("sha256_prompt") != (sha_mesaje(cerere) if e == "agent" else C.sha256_text(cerere)):
+                elif x.get("stare") == "VALIDA" and (tr[0]["id"] not in primite or abs(
+                        primite[tr[0]["id"]]["cost"] - x["rezultat"]["cost"]) > 1e-6):
+                    pb.append(f"consilier {i}: costul din registru lipseste sau difera")
+            if refac and x.get("sha256_prompt") != (sha_mesaje(cerere) if e == "agent" else sha_consilier(cerere)):
                 pb.append(f"{e} {i}: cererea trimisa difera de cea planificata")
             if x.get("stare") == "VALIDA" and faza == "principal":
                 t = x["rezultat"]["raspuns"]
@@ -159,8 +192,9 @@ def integritate(faza: str) -> tuple[bool, list[str], dict]:
     for s in sesiuni:
         if s.get("tip") != "inchidere" or s.get("faza") != faza:
             continue
-        for e in ETAPE:
-            b = C.cale_jurnal(e, faza).read_bytes() if C.cale_jurnal(e, faza).exists() else b""
+        for e in (*ETAPE, "api"):
+            cale = C.cale_apeluri_api() if e == "api" else C.cale_jurnal(e, faza)
+            b = cale.read_bytes() if cale.exists() else b""
             n = s[f"octeti_{e}"]
             if len(b) < n or C.sha256_bytes(b[:n]) != s[f"sha256_{e}"]:
                 pb.append(f"jurnalul {e} nu mai incepe cu continutul inchis in sesiunea {s['sesiune']}")

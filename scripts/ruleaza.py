@@ -10,8 +10,10 @@ Coduri de iesire: 0 normal; 1 integritate; 2 refuz la pornire; 3 infrastructura;
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import platform
+import signal
 import subprocess
 import sys
 import time
@@ -39,6 +41,7 @@ PLAFON_USD = {"pilot": 5.0, "minipilot": 5.0, "principal": 60.0}
 PLAFON_MAXIM_USD = 60.0
 MARJA_PLAFON = 1.25
 TAGURI = ("v1.0-inghetat", "v1.1-inghetat")
+ORE_GO = 12                  # vechimea maxima a dovezii GO din unelte/pregateste_lmstudio.py
 MEDIU_PROTOCOL = [
     ("lm_studio", "Versiunea LM Studio", C.VERSIUNE_LM_STUDIO),
     ("cpu_threads", "CPU Thread Pool Size", "8"),
@@ -52,11 +55,44 @@ MEDIU_PROTOCOL = [
 ]
 
 
-def tag_pe_head() -> list[str] | None:
+def git(*a: str) -> bytes | None:
+    r = subprocess.run(["git", "-C", str(C.ROOT), *a], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def probleme_git() -> list[str]:
+    """Rularea principala cere o clona Git cu tagul de inghetare pe HEAD si cu manifestul identic cu cel etichetat."""
     if not (C.ROOT / ".git").exists():
-        return None
-    r = subprocess.run(["git", "-C", str(C.ROOT), "tag", "--points-at", "HEAD"], capture_output=True, text=True)
-    return r.stdout.split()
+        return ["folderul nu e o clona Git"]
+    taguri = (git("tag", "--points-at", "HEAD") or b"").decode().split()
+    if not set(taguri) & set(TAGURI):
+        return [f"commitul curent nu are tagul de inghetare ({TAGURI[0]})"]
+    if git("show", "HEAD:scripts/SHA256SUMS") != C.SUMS.read_bytes():
+        return ["manifestul difera de cel din commitul etichetat"]
+    return []
+
+
+def config_etapa(etapa: str) -> dict:
+    """Configuratia care nu se schimba intre sesiunile aceleiasi faze. Plafonul nu face parte din ea."""
+    if etapa == "agent":
+        return {"model": C.MODEL_LOCAL, "runtime": C.RUNTIME, "cuantizare": C.CUANTIZARE, "context": C.CONTEXT,
+                "esantionare": lmstudio.esantionare(C.MODEL_LOCAL), "max_tokens": lmstudio.MAX_TOKENS}
+    return {"model": C.CONSILIER, "parametri": api.PARAMETRI_MODEL[C.CONSILIER], "max_tokens": api.MAX_TOKENS[C.CONSILIER],
+            "preturi": api.PRETURI[C.CONSILIER], "sha256_sistem": C.sha256_text(P.SYSTEM_CONSILIER)}
+
+
+def dovada_go() -> tuple[dict | None, str | None]:
+    """Ultima dovada a pregatirii LM Studio: trebuie sa fie GO, recenta si pentru configuratia din protocol."""
+    import datetime as dt
+    fis = sorted((C.REZULTATE / "pregatire_lmstudio").glob("pregatire_*.json"), key=lambda p: p.name[-21:])
+    if not fis:
+        return None, "lipseste dovada GO: ruleaza intai unelte/pregateste_lmstudio.py"
+    d = C.citeste_json(fis[-1])
+    ora = dt.datetime.strptime(d["ora_utc"], "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
+    ore = (dt.datetime.now(dt.timezone.utc) - ora).total_seconds() / 3600
+    if d["verdict"] != "GO" or ore > ORE_GO or (d["model"], d["context"]) != (C.MODEL_LOCAL, C.CONTEXT):
+        return None, f"ultima pregatire LM Studio nu e un GO recent pentru {C.MODEL_LOCAL} ({fis[-1].name})"
+    return {"fisier": fis[-1].name, "sha256": C.sha256_fisier(fis[-1])}, None
 
 
 def probleme_pornire(faza: str, etapa: str) -> list[str]:
@@ -65,17 +101,18 @@ def probleme_pornire(faza: str, etapa: str) -> list[str]:
         pb.append("cazurile nu corespund generatorului (python scripts/construieste_date.py)")
     if C.citeste_json(C.cale_plan("agent", faza)) != PL.plan_agent(faza):
         pb.append("planul agentului nu corespunde generatorului (python scripts/plan.py)")
-    if faza == "pilot" and V.texte_schimbate():
-        pb.append("pilotul a rulat cu alte texte: dupa corectura unica urmeaza mini-pilotul, nu reluarea pilotului")
+    if V.texte_schimbate(faza):
+        pb.append(f"faza {faza} a inceput cu alte texte sau alt material; nu se amesteca versiuni")
     if faza != "pilot":
         pb += [f"pilot: {m}" for m in V.faza_incheiata("pilot")]
         if not (C.REZULTATE / "pilot" / "poarta.json").exists():
             pb.append("portile pilotului nu sunt salvate (python scripts/raport_pilot.py pilot)")
     if faza == "principal":
-        pb += V.verifica_sums()
-        t = tag_pe_head()
-        if t is not None and not set(t) & set(TAGURI):
-            pb.append(f"commitul curent nu are tagul de inghetare ({TAGURI[0]})")
+        pb += V.verifica_sums() or probleme_git()
+    prima = next((s for s in C.citeste_jsonl(C.cale_sesiuni()) if s["tip"] == "pornire" and s["faza"] == faza
+                  and s["etapa"] == etapa), None)
+    if prima and json.dumps(prima["config"], sort_keys=True) != json.dumps(config_etapa(etapa), sort_keys=True):
+        pb.append(f"configuratia etapei {etapa} difera de cea din prima sesiune a fazei")
     ok, probleme, _ = V.integritate(faza)
     if not ok:
         pb += probleme[:20]
@@ -84,12 +121,13 @@ def probleme_pornire(faza: str, etapa: str) -> list[str]:
     return pb
 
 
-def maxim_absolut(faza: str) -> float:
-    """Costul etapei consilier daca fiecare apel ar atinge limita de tokeni, pe mesajele reale ale fazei."""
-    cazuri = C.incarca_cazuri(faza)
-    mesaje = PL.mesaje_valide(faza)
-    return sum(api.rezerva_apel(_cerere_api(cazuri[x["caz"]], mesaje[x["mesaj"]], x["celula"][2]))
-               for x in PL.plan_consilier(faza)["rulari"])
+def maxim_ramas(faza: str) -> float:
+    """Rezerva tuturor rularilor fara rezultat final, pe mesajele reale ale fazei, rotunjita in sus la 0,01 USD."""
+    cazuri, mesaje, plan = C.incarca_cazuri(faza), PL.mesaje_valide(faza), PL.plan_consilier(faza)["rulari"]
+    st = V.stari("consilier", faza, [x["id"] for x in plan])
+    s = sum(api.rezerva_apel(_cerere_api(cazuri[x["caz"]], mesaje[x["mesaj"]], x["celula"][2]))
+            for x in plan if not V.finala(st[x["id"]]))
+    return math.ceil(s * 100) / 100
 
 
 def _cerere_api(caz: dict, mesaj: dict, regula: str) -> dict:
@@ -136,9 +174,9 @@ def ruleaza(faza: str, etapa: str, *, apel_local: Callable = lmstudio.apel, get_
         ses = f"S{C.acum()[:19].replace('-', '').replace(':', '')}_{uuid.uuid4().hex[:6]}"
         v0 = V.versiuni()
         pornire = {"tip": "pornire", "sesiune": ses, "faza": faza, "etapa": etapa, "ora_utc": C.acum(),
-                   "manifest": V.sha_manifest(), "versiuni": v0, "python": platform.python_version(),
+                   "manifest": V.sha_manifest(), "versiuni": v0, "config": config_etapa(etapa),
+                   "commit": (git("rev-parse", "HEAD") or b"").decode().strip() or None, "python": platform.python_version(),
                    "sistem": platform.platform()}
-        cost0 = api.sold(faza)["total"]
         cod, n, motiv = 1, 0, "eroare neprevazuta"
         pornita = False
         try:
@@ -162,29 +200,53 @@ def ruleaza(faza: str, etapa: str, *, apel_local: Callable = lmstudio.apel, get_
                 cod, n, motiv = _consilier(faza, ses, transport, cheie_api, somn, max_rulari)
         finally:
             if pornita:
-                cod = _inchide(faza, etapa, ses, v0, pornire["manifest"], n, motiv, cod, cost0)
+                cod = _inchide(faza, etapa, ses, v0, pornire["manifest"], n, motiv, cod)
         return cod
 
 
-def _inchide(faza, etapa, ses, v0, manifest, n, motiv, cod, cost0) -> int:
+def _inchide(faza, etapa, ses, v0, manifest, n, motiv, cod) -> int:
     ok, pb, rez = V.integritate(faza)
     schimbate = [f for f, h in V.versiuni().items() if v0.get(f) != h]
     if schimbate or V.sha_manifest() != manifest:
         ok, pb = False, pb + [f"fisiere schimbate in timpul sesiunii: {schimbate or 'manifestul'}"]
     linie = {"tip": "inchidere", "sesiune": ses, "faza": faza, "etapa": etapa, "ora_utc": C.acum(), "rulari": n,
              "motiv": motiv, "integritate_ok": ok, "probleme": pb[:50], "stare": rez}
-    for e in V.ETAPE:
-        p = C.cale_jurnal(e, faza)
+    for e in (*V.ETAPE, "api"):
+        p = C.cale_apeluri_api() if e == "api" else C.cale_jurnal(e, faza)
         b = p.read_bytes() if p.exists() else b""
         linie[f"octeti_{e}"], linie[f"sha256_{e}"] = len(b), C.sha256_bytes(b)
     if etapa == "consilier":
         linie["sold"] = api.sold(faza)
-        credite.consemneaza(faza, api.sold(faza)["total"] - cost0)
+        credite.consemneaza(faza, api.sold(faza)["total"])
         print(f"Cost faza {faza}: {linie['sold']['total']:.4f} USD (plafon {PLAFON_USD[faza]} USD)")
     C.adauga_linie(C.cale_sesiuni(), linie)
     print(f"Sesiune inchisa: {n} rulari. Motiv: {motiv}. Stare: {rez}")
     print("INTEGRITATE OK" if ok else "PROBLEME DE INTEGRITATE:\n  " + "\n  ".join(pb[:20]))
     return cod if ok else 1
+
+
+class OprireAmanata:
+    """Primul Ctrl+C opreste dupa salvarea apelului curent; al doilea intrerupe imediat."""
+
+    def __enter__(self):
+        self.ceruta = False
+        self.vechi = None
+        try:
+            self.vechi = signal.signal(signal.SIGINT, self._semnal)
+        except ValueError:                             # nu suntem in firul principal
+            pass
+        return self
+
+    def _semnal(self, *_):
+        if self.ceruta:
+            raise KeyboardInterrupt
+        self.ceruta = True
+        print("  Oprire ceruta: apelul curent se incheie si se salveaza (inca un Ctrl+C intrerupe imediat).")
+
+    def __exit__(self, *_):
+        if self.vechi is not None:
+            signal.signal(signal.SIGINT, self.vechi)
+        return False
 
 
 def _de_facut(rulari: list[dict], etapa: str, faza: str):
@@ -209,9 +271,10 @@ def _mediu(faza, pornire, get_json, runtime_ls, intrare) -> list[str]:
                         "esantionare": lmstudio.esantionare(C.MODEL_LOCAL), "max_tokens": lmstudio.MAX_TOKENS}
     motive = []
     if abateri:
-        print("ATENTIE, abateri de la mediul din protocol:\n  " + "\n  ".join(abateri))
-        if faza == "principal":
-            motive.append("rularea principala cere mediul din protocol")
+        motive.append("mediul difera de protocol (" + "; ".join(abateri) + "): autorul decide, apoi se actualizeaza protocolul")
+    pornire["dovada_go"], lipsa = dovada_go()
+    if lipsa:
+        motive.append(lipsa)
     if not rt.get("runtime_gasit"):
         motive.append(f"runtime-ul selectat nu e {C.RUNTIME['name']}@{C.RUNTIME['version']} "
                       f"({rt.get('eroare') or 'vezi lms runtime ls'}): revino cu `lms runtime select`")
@@ -244,28 +307,31 @@ def _agent(faza, ses, apel_local, get_json, max_rulari) -> tuple[int, int, str]:
     n, invalide = 0, 0
     rulari = C.citeste_json(C.cale_plan("agent", faza))["rulari"]
     try:
-        for x, inc in _de_facut(rulari, "agent", faza):
-            if max_rulari is not None and n >= max_rulari:
-                return 0, n, "limita de rulari pe sesiune"
-            caz = cazuri[x["caz"]]
-            mesaje = P.mesaje_agent(caz, x["bloc"], x["instructiune"])
-            ora, rez, ev, det = C.acum(), None, None, None
-            try:
-                rez = apel_local(mesaje, C.MODEL_LOCAL, x["seed"], lmstudio.MAX_TOKENS)
-                ev = V.evalueaza_agent(rez["raspuns"], caz, x["bloc"])
-                invalide = 0
-            except lmstudio.EroareInfrastructura as exc:
-                det = {**exc.detalii, "fisier_iesire": str(C.cale_jurnal("agent", faza))}
-                invalide = MAX_INVALIDE_CONSECUTIVE if exc.opreste else invalide + 1
-            C.adauga_linie(C.cale_jurnal("agent", faza), {
-                **_linie(x, faza, ses, inc, ora, V.sha_mesaje(mesaje), rez, ev, det), "bloc": x["bloc"],
-                "instructiune": x["instructiune"], "seed": x["seed"], "max_tokens": lmstudio.MAX_TOKENS})
-            n += 1
-            print(f"  [{n}] {x['id']}: " + (f"INVALIDA ({det['mesaj']})" if det else
-                  f"{rez['tokeni_completare']} tokeni, {rez['durata_s']:.0f} s, citate {ev['citate']['exacte']}/"
-                  f"{ev['citate']['citate']}"))
-            if invalide >= MAX_INVALIDE_CONSECUTIVE:
-                return 3, n, "mediu schimbat sau doua rulari invalide la rand: verifica LM Studio"
+        with OprireAmanata() as oprire:
+            for x, inc in _de_facut(rulari, "agent", faza):
+                if oprire.ceruta:
+                    return 0, n, "oprita de utilizator (Ctrl+C)"
+                if max_rulari is not None and n >= max_rulari:
+                    return 0, n, "limita de rulari pe sesiune"
+                caz = cazuri[x["caz"]]
+                mesaje = P.mesaje_agent(caz, x["bloc"], x["instructiune"])
+                ora, rez, ev, det = C.acum(), None, None, None
+                try:
+                    rez = apel_local(mesaje, C.MODEL_LOCAL, x["seed"], lmstudio.MAX_TOKENS)
+                    ev = V.evalueaza_agent(rez["raspuns"], caz, x["bloc"])
+                    invalide = 0
+                except lmstudio.EroareInfrastructura as exc:
+                    det = {**exc.detalii, "fisier_iesire": str(C.cale_jurnal("agent", faza))}
+                    invalide = MAX_INVALIDE_CONSECUTIVE if exc.opreste else invalide + 1
+                C.adauga_linie(C.cale_jurnal("agent", faza), {
+                    **_linie(x, faza, ses, inc, ora, V.sha_mesaje(mesaje), rez, ev, det), "bloc": x["bloc"],
+                    "instructiune": x["instructiune"], "seed": x["seed"], "max_tokens": lmstudio.MAX_TOKENS})
+                n += 1
+                print(f"  [{n}] {x['id']}: " + (f"INVALIDA ({det['mesaj']})" if det else
+                      f"{rez['tokeni_completare']} tokeni, {rez['durata_s']:.0f} s, citate regasite {ev['citate']['regasite']}/"
+                      f"{ev['citate']['citate']}"))
+                if invalide >= MAX_INVALIDE_CONSECUTIVE:
+                    return 3, n, "mediu schimbat sau doua rulari invalide la rand: verifica LM Studio"
     except KeyboardInterrupt:
         return 0, n, "oprita de utilizator (Ctrl+C)"
     return 0, n, "etapa incheiata"
@@ -277,10 +343,9 @@ def _pregateste_consilier(faza, pornire, intrare) -> str | None:
         C.scrie_json(cale, nou)
     cheltuit = api.sold(faza)["total"]
     pornire.update({"consilier": C.CONSILIER, "max_tokens": api.MAX_TOKENS[C.CONSILIER],
-                    "parametri": api.PARAMETRI_MODEL[C.CONSILIER], "preturi": api.PRETURI[C.CONSILIER],
-                    "plafon_usd": PLAFON_USD[faza], "maxim_absolut_usd": round(maxim_absolut(faza), 2)})
-    if pornire["maxim_absolut_usd"] > PLAFON_USD[faza]:
-        return (f"costul maxim absolut ({pornire['maxim_absolut_usd']} USD) depaseste plafonul fazei "
+                    "plafon_usd": PLAFON_USD[faza], "sold_usd": cheltuit, "maxim_ramas_usd": maxim_ramas(faza)})
+    if cheltuit + pornire["maxim_ramas_usd"] > PLAFON_USD[faza]:
+        return (f"cheltuit {cheltuit:.2f} + maxim ramas {pornire['maxim_ramas_usd']:.2f} USD depaseste plafonul fazei "
                 f"({PLAFON_USD[faza]} USD)")
     b = credite.verifica(PLAFON_USD[faza] - cheltuit, intrare)
     pornire["verificarea_bugetului"] = b
@@ -296,30 +361,36 @@ def _consilier(faza, ses, transport, cheie_api, somn, max_rulari) -> tuple[int, 
             raise api.EroarePlafon(f"soldul si rezerva ar depasi plafonul de {PLAFON_USD[faza]} USD")
 
     n, invalide = 0, 0
+    nescrise = api.raspunsuri_nescrise(faza)
     try:
-        client = api.Client(cheie_api if cheie_api is not None else api.cheie(), registru, transport, somn, garda)
-        for x, inc in _de_facut(C.citeste_json(C.cale_plan("consilier", faza))["rulari"], "consilier", faza):
-            if max_rulari is not None and n >= max_rulari:
-                return 0, n, "limita de rulari pe sesiune"
-            caz = cazuri[x["caz"]]
-            text = P.mesaj_consilier(caz, mesaje[x["mesaj"]]["rezultat"]["raspuns"], x["celula"][2])
-            ora, rez, ev, det = C.acum(), None, None, None
-            try:
-                rez = client.apel(C.CONSILIER, P.SYSTEM_CONSILIER, [{"role": "user", "content": text}],
-                                  f"{x['id']}#i{inc}")
-                ev = oracol.evalueaza(rez["raspuns"], caz, x["celula"][0])
-                invalide = 0
-            except api.EroareInfrastructura as exc:
-                det = exc.detalii
-                invalide += 1
-            C.adauga_linie(C.cale_jurnal("consilier", faza), {
-                **_linie(x, faza, ses, inc, ora, C.sha256_text(text), rez, ev, det), "mesaj": x["mesaj"],
-                "celula": x["celula"]})
-            n += 1
-            if n % 50 == 0:
-                print(f"  {n} rulari | cost faza {registru.total():.3f} USD")
-            if invalide >= 3:
-                return 3, n, "trei rulari invalide la rand: verifica conexiunea si API-ul"
+        with OprireAmanata() as oprire:
+            client = api.Client(cheie_api if cheie_api is not None else api.cheie(), registru, transport, somn, garda)
+            for x, inc in _de_facut(C.citeste_json(C.cale_plan("consilier", faza))["rulari"], "consilier", faza):
+                if oprire.ceruta:
+                    return 0, n, "oprita de utilizator (Ctrl+C)"
+                if max_rulari is not None and n >= max_rulari:
+                    return 0, n, "limita de rulari pe sesiune"
+                caz = cazuri[x["caz"]]
+                text = P.mesaj_consilier(caz, mesaje[x["mesaj"]]["rezultat"]["raspuns"], x["celula"][2])
+                ora, rez, ev, det = C.acum(), None, None, None
+                try:
+                    deja = nescrise.get(f"{faza}:{x['id']}#i{inc}")
+                    rez = (api.recupereaza(deja, C.CONSILIER, registru) if deja else
+                           client.apel(C.CONSILIER, P.SYSTEM_CONSILIER, [{"role": "user", "content": text}],
+                                       f"{x['id']}#i{inc}"))
+                    ev = oracol.evalueaza(rez["raspuns"], caz, x["celula"][0])
+                    invalide = 0
+                except api.EroareInfrastructura as exc:
+                    det = exc.detalii
+                    invalide += 1
+                C.adauga_linie(C.cale_jurnal("consilier", faza), {
+                    **_linie(x, faza, ses, inc, ora, V.sha_consilier(text), rez, ev, det), "mesaj": x["mesaj"],
+                    "celula": x["celula"]})
+                n += 1
+                if n % 50 == 0:
+                    print(f"  {n} rulari | cost faza {registru.total():.3f} USD")
+                if invalide >= 3:
+                    return 3, n, "trei rulari invalide la rand: verifica conexiunea si API-ul"
     except api.EroarePlafon as e:
         return 4, n, str(e)
     except api.EroareConfigurare as e:                 # cheie, cerere respinsa sau sold insuficient

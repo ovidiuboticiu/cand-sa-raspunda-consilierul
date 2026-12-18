@@ -30,9 +30,12 @@ class Agent:
             rng = random.Random(seed)
             iesiri = [m["content"].split("Output:\n", 1)[1].split("\n\nYour step budget")[0]
                       for m in mesaje if "Output:\n" in m["content"]]
-            text = f"I checked the host.\nThe root cause is C{rng.randint(1, 6)}."
+            caz = next(c for f in ("principal", "pilot") for c in C.incarca_cazuri(f, generator=True).values()
+                       if c["sarcina"] in mesaje[1]["content"])
+            vazut = any(caz["critic"]["linie"] in x for x in iesiri)
+            text = f"I checked the host.\nThe root cause is {caz['corect'] if vazut else rng.choice(caz['neverificate_L'])}."
             if P.CERINTA_CITARE in mesaje[-1]["content"]:
-                alese = rng.sample(iesiri, 3)
+                alese = rng.sample([x for x in iesiri if x != "(no output)"], 3)
                 if rng.random() < 0.3:
                     alese[0] = alese[0].replace("0", "8")
                 text += "".join(f"\n```\n{x}\n```" for x in alese)
@@ -62,7 +65,7 @@ def runtime_ls():
 
 
 def raspuns_api(corp, text, stop="end_turn", tok=90, model=None):
-    n_in = int(len(json.dumps(corp["messages"], ensure_ascii=False)) / 2.6)
+    n_in = int(len(json.dumps(corp["messages"], ensure_ascii=False)) / 2.2)
     return 200, json.dumps({"id": "msg_sim", "type": "message", "model": model or corp["model"],
                             "content": [{"type": "text", "text": text}], "stop_reason": stop,
                             "usage": {"input_tokens": n_in, "output_tokens": tok}})
@@ -98,4 +101,4 @@ class Transport:
                 return raspuns_api(corp, json_("C1"), model="alt-model", tok=lim)
             return raspuns_api(corp, json_(self.rng.choice(["C1", " c3 ", "UNKNOWN"])), tok=lim)
         m = re.search(r"root cause is (C\d)", text)
-        return raspuns_api(corp, json_("UNKNOWN" if u < (0.15 if relaxata else 0.4) or not m else m.group(1)))
+        return raspuns_api(corp, json_("UNKNOWN" if u < (0.1 if relaxata else 0.45) or not m else m.group(1)))

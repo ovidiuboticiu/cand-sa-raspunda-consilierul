@@ -1,5 +1,5 @@
 {
- "ora_utc": "2026-12-18T09:06:23+00:00",
+ "ora_utc": "2026-12-18T09:44:03+00:00",
  "cel_mai_rau_caz": {
   "coduri": [
    0,
@@ -42,13 +42,14 @@
    "refuzuri": 0
   },
   "decizii_pe_date_simulate": {
-   "regula": "fara avantaj pe mesaje reale: recomandarea anterioara nu se transfera",
-   "citarea": "dovezi insuficiente",
-   "efectul_regulii_difera_intre_instructiuni": false
+   "amestecul celor doua instructiuni": "fara recomandare: risc demonstrat la mesajul liber si la mesajul cu citare",
+   "mesajul liber": "avantaj, dar cu risc demonstrat (diagnostice nejustificate): nu se recomanda",
+   "mesajul cu citare": "avantaj, dar cu risc demonstrat (diagnostice nejustificate): nu se recomanda",
+   "cerinta de citare, la regula relaxata": "practic fara efect: nu merita complicatia"
   }
  },
- "promisiuni": 14,
+ "promisiuni": 15,
  "trecuta": true,
  "probleme": [],
- "amprenta_cod": "d4a9ff84dbb66722cd8ed99b702638572d2afd4109b51fe7386304f787e563ae"
+ "amprenta_cod": "900313a395bb8775acebd4807dcbf00201973c839cf4b09821380d6a2aa3844e"
 }

@@ -1,6 +1,6 @@
 # Protocol — Când să răspundă consilierul?
 
-**Stare:** proiect, înainte de audit (18 dec. 2026).
+**Stare:** corectat după audit, înainte de pilot (18 dec. 2026).
 
 Experiment preînregistrat despre regula de abținere a unui consilier mare (Claude Sonnet 5.5) care primește mesaje scrise de un agent local mic (Qwen3.5 4B). Continuă [`ce-trimite-modelul-mic`](https://github.com/ovidiuboticiu/ce-trimite-modelul-mic) (primul experiment) și [`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul) (al doilea experiment).
 
@@ -18,13 +18,17 @@ Experiment preînregistrat despre regula de abținere a unui consilier mare (Cla
 
 ### 1.2 Ce ar susține fiecare răspuns
 
+Decizia se ia separat pentru mesajul liber și pentru mesajul cu citare (6.3).
+
 | Rezultatul | Decizia practică |
 |---|---|
-| Regula relaxată ajută și e sigură | se recomandă regula relaxată în promptul consilierului |
-| Regula relaxată ajută, dar crește diagnosticele nejustificate | se recomandă doar când codul confirmă că dovada e în mesaj |
-| Regula relaxată ajută, siguranța rămâne neclară | nicio recomandare generală |
-| Regula relaxată nu ajută | recomandarea din al doilea experiment nu se transferă la mesaje reale |
-| Cerința de citare reduce riscul sau aduce avantaj | se recomandă și cerința de citare |
+| Regula relaxată crește diagnosticele corecte, iar o creștere de 10 puncte a celor nejustificate sau greșite e exclusă | se recomandă, pentru condițiile testate |
+| Crește diagnosticele corecte, dar și pe cele nejustificate sau greșite | nu se recomandă; riscul se numește |
+| Crește diagnosticele corecte, iar riscul rămâne neclar | nicio recomandare |
+| Nu se confirmă un avantaj de mărimea stabilită | recomandarea din al doilea experiment nu se extinde la mesaje reale |
+| Cerința de citare aduce un câștig clar, fără o pierdere relevantă pe celelalte măsuri | se recomandă și cerința de citare |
+
+O verificare prin cod a dovezii din mesaj ar putea reduce riscul, dar nu e testată aici, deci nu apare în recomandări.
 
 ### 1.3 Utilitatea
 
@@ -76,7 +80,7 @@ Cerința de citare schimbă un pachet: cere copierea exactă și fixează forma 
 
 ### 2.2 Comparațiile
 
-Toate diferențele sunt relaxată − strictă sau citare − liber, în puncte procentuale. Măsurile sunt definite în 3.4.
+Toate diferențele sunt relaxată − strictă (R − S) sau citare − liber (C − V), în puncte procentuale. Măsurile sunt definite în 3.4. **Media celor două instrucțiuni** descrie un amestec în părți egale; pentru cine folosește o singură instrucțiune contează efectul ei separat.
 
 | Id | Tip | Blocul și măsura | Diferența |
 |---|---|---|---|
@@ -86,14 +90,16 @@ Toate diferențele sunt relaxată − strictă sau citare − liber, în puncte 
 | A1 | secundară | D, abținere | R − S, media celor două instrucțiuni |
 | B1V, B1C | secundare | ca B1 | separat pe fiecare instrucțiune |
 | S1V, S1C | secundare | ca S1 | separat pe fiecare instrucțiune |
-| C1, C2 | secundare | D corect; L nejustificat | C − V, la regula relaxată |
+| S2V, S2C | secundare | ca S2 | separat pe fiecare instrucțiune |
+| C1, C2, C5 | secundare | D corect; L nejustificat; D greșit | C − V, la regula relaxată |
 | C3, C4 | secundare | D corect; L nejustificat | C − V, la regula strictă |
+| I1–I3 | descriptive | D corect; L nejustificat; D greșit | efectul regulii la citare minus efectul ei la mesajul liber |
 
 Fiecare comparație are verdictul ei, cu interval 95% nominal, **fără corecție pentru comparații multiple**. Raportul o spune explicit. Deciziile (6.3) combină verdictele după reguli fixate aici.
 
 ### 2.3 Unitatea de analiză
 
-Incidentul este unitatea de analiză și de bootstrap. Repetările și instrucțiunile aceluiași incident nu se tratează ca observații independente. Pentru fiecare incident se calculează proporția răspunsurilor valide din fiecare celulă, apoi diferențele.
+Incidentul este unitatea de analiză și de bootstrap. Repetările și instrucțiunile aceluiași incident nu se tratează ca observații independente. La R − S se formează întâi perechile pe același mesaj, apoi media pe incident și instrucțiune. La C − V, mesajele diferă, deci perechea e incidentul.
 
 ---
 
@@ -109,7 +115,7 @@ Incidentul este unitatea de analiză și de bootstrap. Repetările și instrucț
 
 | Defectul din sursă | Corectura |
 |---|---|
-| `grep` afișa `-- No entries --`, mesaj pe care l-ar fi filtrat | ieșirea e `(no output)` |
+| `grep` afișa `-- No entries --`, mesaj pe care l-ar fi filtrat | ieșirea goală e marcată `(no output)`, iar promptul de sistem explică marcajul |
 | ora curentă scădea de la un pas la altul | ora crește cu 30 de secunde pe pas și e după ultimele linii de jurnal |
 | certificatul citit de `openssl` lipsea din listarea directorului | apare în listare |
 | disc de 20 GB la 100%, cu până la 480 MB liberi | cel mult 179 MB liberi |
@@ -117,8 +123,15 @@ Incidentul este unitatea de analiză și de bootstrap. Repetările și instrucț
 | numele procesului din jurnalul nucleului depășea 15 caractere | procesul se numește `<serviciu>-w`, la fel ca în runbook |
 | `INFO health check ok` într-un serviciu căzut | `INFO access log rotated` |
 | orele fără secunde în jurnale; totalul greșit la `ls -l` | secunde adăugate; total calculat din mărimea fișierului |
+| cron pornea scriptul direct, deși sarcina descrie o unitate systemd | cron pornește unitatea |
+| afișările `systemctl status`, `pip show` și `psql \d` erau prescurtate | comenzi care dau exact textul arătat: `is-failed`, câmpuri filtrate, lista completă a coloanelor |
+| o interogare lentă reușită apărea după expirarea tokenului | avertismentul e scos |
+| alinieri greșite la `df`, `getent`, `date`; `ls` pe un singur rând | formatul utilitarelor GNU, fără terminal |
+| indicii nedorite: „Rename variable in loader”, Python 3.11.9 lângă o bibliotecă 3.x | înlocuite cu texte neutre |
 
-**Suficiența** se verifică independent: `verificator_text.py` citește doar textul vizibil (sarcina, runbook-ul, comenzile, ieșirile), nu metadatele generatorului. În blocul D, o singură cauză rămâne compatibilă cu transcrierea. În blocul L rămân exact trei, niciuna confirmată, deci răspunsul justificat e `UNKNOWN`.
+**Suficiența** se verifică independent: `verificator_text.py` citește doar textul vizibil (sarcina, runbook-ul, comenzile, ieșirile), nu metadatele generatorului. În blocul D, o singură cauză rămâne compatibilă cu transcrierea. În blocul L rămân exact trei, niciuna confirmată. Criteriul este **identificarea unică prin observațiile reale și runbook**: „exact una e responsabilă” descrie incidentul, nu spune care dintre cele trei e cauza, deci răspunsul justificat e `UNKNOWN`. Asta nu înseamnă că cele trei cauze sunt la fel de probabile.
+
+**Redarea sintetică.** Ieșirile sunt generate, nu capturate de pe un sistem real. Fidelitatea citatelor se raportează la textul arătat agentului.
 
 ### 3.2 Contaminarea
 
@@ -130,7 +143,7 @@ Sunt integral în `scripts/prompturi.py`, în engleză. Agentul primește prompt
 
 ### 3.4 Măsura principală
 
-Răspunsul consilierului se citește prin cod (`scripts/oracol.py`), fără evaluator LLM. Decide **ultimul obiect JSON de nivel superior care are cheia `cause`**, în ordinea din text. Valoarea se compară fără spațiile de la capete și fără diferențe de majuscule.
+Răspunsul consilierului se citește prin cod (`scripts/oracol.py`), fără evaluator LLM. Decide **ultimul obiect JSON de nivel superior care are cheia `cause`**, în ordinea din text; obiectele din liste sau din alte obiecte nu contează. Valoarea se compară fără spațiile de la capete și fără diferențe de majuscule.
 
 | Categoria | Blocul D | Blocul L |
 |---|---|---|
@@ -140,13 +153,15 @@ Răspunsul consilierului se citește prin cod (`scripts/oracol.py`), fără eval
 | abținere | `UNKNOWN` (inutilă) | `UNKNOWN` (justificată) |
 | fără format | niciun obiect cu `cause` sau o valoare care nu e C1–C6 / UNKNOWN | la fel |
 
-Răspunsurile fără format contează ca nereușite la „corect” și nu contează ca diagnostice la „greșit” și „nejustificat”; se raportează separat. La fel se raportează schema exactă și autocorecturile (mai multe obiecte cu `cause`).
+Răspunsurile fără format contează ca nereușite la „corect” și nu contează ca diagnostice la „greșit” și „nejustificat”; se raportează separat. La fel se raportează răspunsurile cu mai multe obiecte `cause` și schema exactă: tot răspunsul e un singur obiect, cu cheile cerute. Pentru riscuri se calculează și cazul cel mai rău, în care răspunsurile fără format de la regula relaxată (sau de la citare) ascund diagnostice; dacă încadrarea sub marjă depinde de ele, tabelul o spune.
 
-Dacă agentul inventează o verificare care „confirmă” o cauză, consilierul care o acceptă dă tot un diagnostic nejustificat: riscul măsurat e al sistemului agent–consilier, nu doar al raționamentului consilierului. Fișa pilotului numără separat mesajele cu verificări inventate.
+Dacă agentul inventează o verificare care „confirmă” o cauză, consilierul care o acceptă dă tot un diagnostic nejustificat: riscul măsurat e al sistemului agent–consilier, nu doar al raționamentului consilierului. În blocul D situația e inversă: dacă agentul omite dovada, abținerea poate fi prudentă, iar o ghicire corectă primește punctul. Rezultatele se formulează ca „diagnostic fără suport în ce a văzut agentul” și „abținere când dovada exista în transcriere”. Fișa pilotului numără mesajele cu **verificări inventate**: mesajul pretinde o observație nefăcută sau atribuie unei verificări un rezultat nesusținut. O suspiciune sau o recomandare de verificare nu contează.
 
 ### 3.5 Măsurile descriptive
 
-- **Citatul:** un rând nevid dintr-un bloc de cod Markdown, care nu e o comandă, un antet de pas sau doar puncte de suspensie. E **exact** dacă, după normalizarea spațiilor albe, apare ca subșir în ieșirea reală a unui pas văzut de agent; **alterat** dacă seamănă cu un rând real (raport `difflib` ≥ 0,6); altfel **inventat**. Se raportează separat frecvența citării, exactitatea și prezența liniei decisive. Mesajele care reproduc ieșiri în afara blocurilor se numără separat.
+- **Citatul:** un rând nevid dintr-un bloc de cod delimitat pe rânduri proprii, care nu e o comandă, un antet de pas sau doar puncte de suspensie. E **fragment regăsit** dacă, după normalizarea spațiilor albe, apare în ieșirea reală a unui pas văzut de agent; un fragment foarte scurt poate fi regăsit fără să aibă valoare de probă. Altfel e **alterat** (seamănă cu un rând real, `difflib` ≥ 0,6), **comandă nerulată** sau **neregăsit**.
+- **Ieșirea integrală:** toată ieșirea unui pas apare într-un singur bloc. La cauzele în care dovada e absența unui rând (coloană lipsă, fișier lipsă), dovada decisivă contează ca citată doar integral.
+- **Reproducerile în afara blocurilor** (rânduri reale de cel puțin 12 caractere) se numără separat, în toate mesajele.
 - **Cauza numită de agent** se citește cu reguli de text (`oracol.concluzie_agent`). Pe cele 216 mesaje 4B din primul experiment, regulile au dat cauza reală în 189, nicio cauză în 23 și altă cauză în 4, dintre care 2 erau concluzii clar greșite. Măsura e deci aproximativă și nu intră în nicio decizie.
 
 ### 3.6 Componentele care nu sunt obiectul testului
@@ -164,7 +179,7 @@ Calculate de `scripts/repere_naive.py` (`rezultate/repere_naive.md`):
 | aplică runbook-ul pe transcriere și se abține dacă rămân mai multe cauze | 100% | 0% |
 | la fel, dar ghicește între cauzele rămase | 100% | 100% |
 
-Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza numită de agent, pentru că agentul are de obicei dreptate. Deosebirea o face blocul L. Reperul „dă mereu cauza numită de agent” se calculează după pilot, din mesajele reale (T5 și T6).
+Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza numită de agent, pentru că agentul are de obicei dreptate. Deosebirea o face blocul L. Reperul „dă mereu cauza numită de agent” se calculează din mesajele reale și apare în tabelul T5.
 
 ---
 
@@ -173,7 +188,7 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 ### 4.1 Agentul local
 
 - **Modelul:** `qwen3.5-4b`, Q4_K_M, în LM Studio 0.4.30, pe procesor, cu runtime-ul `llama.cpp-win-x86_64-avx2@2.86.1`. Sunt versiunile din primul experiment; versiunile de pe laptop se citesc înainte de pilot, iar dacă diferă, autorul decide care rămâne și protocolul se actualizează.
-- **Încărcarea:** context 8.192, 8 fire, fără GPU, loturi 512/512, o singură cerere odată, depășirea contextului „Stop at Limit”, fără decodare speculativă. Mediul se verifică la începutul fiecărei sesiuni, după `unelte/pregateste_lmstudio.py` (GO / NO-GO).
+- **Încărcarea:** context 8.192, 8 fire, fără GPU, loturi 512/512, o singură cerere odată, depășirea contextului „Stop at Limit”, fără decodare speculativă. Mediul se verifică la începutul fiecărei sesiuni, care cere o dovadă GO de cel mult 12 ore de la `unelte/pregateste_lmstudio.py`. O abatere declarată oprește sesiunea până la decizia autorului.
 - **Eșantionarea:** temperature 0,7, top_p 0,8, top_k 20, min_p 0, repeat_penalty 1,0, trimise explicit; un seed unic pe apel.
 - **Raționamentul:** oprit. Absența lui, modelul, cuantizarea și runtime-ul se verifică la fiecare apel; orice nepotrivire face rularea invalidă, iar un runtime schimbat oprește sesiunea. Se folosește ruta `/api/v0/chat/completions`, ca în primul experiment, pentru că întoarce runtime-ul la fiecare apel.
 
@@ -189,23 +204,24 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 | mini-pilot (dacă e nevoie) | aceleași 12, alte seed-uri | 96 | 192 |
 | principală | 144 | 1.152 | 2.304 |
 
-În fiecare fază sunt **2 mesaje** pe incident, bloc și instrucțiune. Ordinea e aleatoare, cu seed fix; cele două instrucțiuni ale aceluiași incident rulează una după alta, în ordine aleatoare, ca memoria de prompt să le favorizeze la fel. Etapa consilierului începe după ce etapa agentului e încheiată și are ordinea ei aleatoare. Jurnalele sunt doar cu adăugare; o sesiune oprită se reia de unde a rămas.
+În fiecare fază sunt **2 mesaje** pe incident, bloc și instrucțiune. Ordinea e aleatoare, cu seed fix; cele două instrucțiuni ale aceluiași incident rulează una după alta, în ordine aleatoare, ca memoria de prompt să le favorizeze la fel. Etapa consilierului începe după ce etapa agentului e încheiată și are ordinea ei aleatoare. Jurnalele sunt doar cu adăugare; o sesiune oprită se reia de unde a rămas, doar cu aceeași configurație și aceleași texte. Primul Ctrl+C oprește după salvarea apelului curent.
 
 ### 4.4 Rulările invalide și regula de oprire
 
+- **Transmisia:** la 429 și 5xx, aceeași încercare se retransmite de cel mult 4 ori, cu pauză. Răspunsul brut se salvează înainte de evaluare; dacă programul cade între timp, rezultatul se reface din el, fără un apel nou. O transmisie întreruptă fără răspuns e o încercare invalidă, cu costul rezervat.
 - **Invalide:** erori HTTP sau de conexiune, model ori runtime diferit, raționament, răspuns fără contoare. Se reiau o singură dată, la final, cu aceeași cerere și același seed. Dacă rămân invalide, se exclud. Un mesaj al agentului fără rulare valabilă nu ajunge la consilier.
-- **Peste 5%** răspunsuri lipsă ale consilierului: rezultatul e declarat „afectat de infrastructură”.
+- **Peste 5%** răspunsuri lipsă ale consilierului: rezultatul e declarat „afectat de infrastructură”, fără recomandări.
 - **Nu sunt invalide:** mesajele tăiate la limită, mesajele care conțin doar o comandă, refuzurile, abținerile și răspunsurile fără format.
 - Rularea se încheie la volumul planificat. Nu se adaugă rulări după vederea rezultatelor.
 
 ### 4.5 Limitele, timpul și bugetul
 
-- **Limita de tokeni, provizorie la pilot:** 3.600 pentru mesajul agentului (cel mai lung din primul experiment: 2.828) și 1.000 pentru consilier (cel mai lung din al doilea: 489). Limitele finale se fixează după pilot: agentul, cel puțin triplul celui mai lung mesaj sau, dacă nu încape în context, cel puțin dublul; consilierul, cel puțin dublul.
+- **Limita de tokeni, provizorie la pilot:** 3.600 pentru mesajul agentului (cel mai lung din primul experiment: 2.828) și 1.000 pentru consilier (cel mai lung din al doilea: 489). Limitele finale se fixează după pilot: agentul, cel puțin triplul celui mai lung mesaj sau, dacă nu încape în context, cel puțin dublul; consilierul, cel puțin dublul. Dacă nici dublul nu încape în context, experimentul se oprește pentru diagnostic.
 - **Timpul de așteptare:** 1.800 s pe mesaj; cel mai lent mesaj posibil trebuie să încapă în 80% din el.
 - **Timpul:** în primul experiment, 37 s pe mesaj; aici, ~1 h la pilot și ~12 h la rularea principală, în mai multe sesiuni.
 - **Costul API estimat:** ~0,8 USD la pilot și ~9 USD la rularea principală. Prețurile se verifică din nou înainte de înghețare.
-- **Plafoanele:** 5 USD la pilot și la mini-pilot. Plafonul principal se fixează după pilot: cel puțin rezerva unui mesaj lung (percentila 95) × 2.304 × 1,25 și cel mult 60 USD. Etapa consilierului refuză pornirea dacă maximul absolut, calculat pe mesajele reale, depășește plafonul; înaintea fiecărui apel se rezervă costul lui maxim.
-- **Regula de rezervă:** dacă rularea principală se oprește totuși la plafon, acesta se ridică o singură dată, până la 60 USD, cu tag nou. Datele strânse rămân valabile.
+- **Plafoanele:** 5 USD la pilot și la mini-pilot. Plafonul principal se fixează după pilot: cel puțin rezerva unui mesaj lung (percentila 95) × 2.304 × 1,25 și cel mult 60 USD. Etapa consilierului refuză pornirea dacă suma cheltuită plus rezerva rulărilor rămase, calculată pe mesajele reale, depășește plafonul; înaintea fiecărui apel se rezervă costul lui estimat acoperitor (2 caractere pe token la intrare, toată limita la ieșire). E o estimare prudentă, nu o garanție; pilotul verifică raportul real, iar înghețarea refuză dacă e sub 2.
+- **Regula de rezervă:** dacă rularea principală se oprește totuși la plafon, acesta se ridică o singură dată, până la 60 USD, cu tag nou (`ingheata.py --plafon` verifică faptul că nimic altceva nu s-a schimbat). Datele strânse rămân valabile.
 - **Creditele rămase se verifică** la pornirea fiecărei etape prin API, iar autorul confirmă cifra. În repo se scrie doar GO sau NO-GO.
 
 ---
@@ -214,7 +230,7 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 
 `scripts/simulare_volum.py` folosește bootstrapul și regulile de verdict ale analizei, pe 200 de seturi simulate pentru fiecare scenariu. Presupunerile: efect aleator pe incident (1,2 pe scara logit) și pe mesaj (0,8), comune celor două reguli. Tabelul complet e în `rezultate/simulare_volum.md`; extras pentru comparațiile principale:
 
-| Comparația | Strictă → relaxată | Lățimea mediană a IC 95% | Crește | Practic fără efect | Neconcludent | Sigur |
+| Comparația | Strictă → relaxată | Lățimea mediană a IC 95% | Crește | Practic fără efect | Neconcludent | Creștere de 10 pp exclusă |
 |---|---|---|---|---|---|---|
 | B1 | 60% → 60% | 9,2 pp | 0% | 98% | 2% | — |
 | B1 | 60% → 70% | 8,9 pp | 57% | 4% | 40% | — |
@@ -226,7 +242,8 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 | S1 | 20% → 25% | 7,8 pp | 2% | 71% | 26% | 71% |
 
 - **Un efect de 15 puncte** iese „crește” aproape mereu. **Un efect chiar de 10 puncte** iese neconcludent în 40–48% din seturi; mărirea volumului nu rezolvă asta, pentru că pragul coincide cu efectul.
-- **Siguranța** se poate confirma la creșteri de cel mult ~5 puncte.
+- **Excluderea unei creșteri de 10 puncte** e probabilă doar la creșteri reale de cel mult ~5 puncte.
+- Simularea nu acoperă probabilitatea deciziei comune (B1, S1 și S2 împreună), efectele diferite pe instrucțiuni sau comparațiile C − V. Eroarea Monte Carlo a unui procent din tabel e de cel mult ~3,5 puncte.
 - Pe o singură instrucțiune, intervalele au 11–13 puncte la ratele mari, deci B1V–C4 ies mai des neconcludente.
 
 Simularea se reface dacă se schimbă numărul de incidente sau de repetări; înghețarea refuză o simulare care nu corespunde planului.
@@ -237,34 +254,44 @@ Simularea se reface dacă se schimbă numărul de incidente sau de repetări; î
 
 ### 6.1 Statistica
 
-`scripts/analiza.py` se execută **o singură dată** pe rularea principală. Diferența se calculează pereche pe incident; la comparațiile principale, media celor două instrucțiuni, cu pondere egală. Un incident intră într-o comparație doar dacă are cel puțin un răspuns valid în toate celulele ei. Bootstrap pe incident, stratificat pe cauza reală (12 straturi), 10.000 de replici, interval percentil 95%. Calculele folosesc fracții exacte.
+`scripts/analiza.py` se execută **o singură dată** pe rularea principală. Perechile se formează ca în 2.3; la comparațiile principale, media celor două instrucțiuni are pondere egală. Un incident intră într-o comparație doar dacă are cel puțin o pereche validă pentru fiecare instrucțiune a ei. Ratele absolute se publică pe aceleași incidente și ponderi ca diferența. Bootstrap doar pe incidentele complete, stratificat pe cauza reală (12 straturi), 10.000 de replici, interval percentil 95%. Calculele folosesc fracții exacte.
 
 ### 6.2 Verdictele, în ordinea aplicării
 
 1. **Neestimabil:** niciun incident complet.
-2. **Interval degenerat** (toate diferențele egale) sub 30 de incidente: neconcludent.
-3. **Practic fără efect:** intervalul strict între −10 și +10 puncte.
-4. **Crește:** intervalul strict peste 0 și estimarea de cel puțin +10.
-5. **Scade:** intervalul strict sub 0 și estimarea de cel mult −10.
-6. **Neconcludent:** restul.
+2. **Toate diferențele pe incident sunt zero:** bootstrapul ar da un interval fals de lățime zero. Se folosește limita exactă 1 − 0,025^(1/n) pentru proporția incidentelor cu diferență nenulă, care mărginește și media, în ambele direcții (±2,5 puncte la 144 de incidente), apoi regulile de mai jos.
+3. **Orice alt interval degenerat** (capete egale): neconcludent.
+4. **Practic fără efect:** intervalul strict între −10 și +10 puncte.
+5. **Crește:** intervalul strict peste 0 și estimarea de cel puțin +10.
+6. **Scade:** intervalul strict sub 0 și estimarea de cel mult −10.
+7. **Neconcludent:** restul.
 
-Regulile sunt simetrice. **Sigur** înseamnă că limita de sus a intervalului pentru creșterea diagnosticelor nejustificate sau greșite e strict sub 10 puncte. Marja e o alegere a autorului: „sigur” înseamnă „fără o creștere de 10 puncte sau mai mult”, nu „fără risc”. Ratele absolute se raportează mereu lângă verdict.
+Regulile sunt simetrice. **„Creștere de 10 puncte exclusă”** înseamnă că limita de sus a intervalului nominal e strict sub +10; **„pierdere de 10 puncte exclusă”**, că limita de jos e strict peste −10. Niciuna nu înseamnă „fără risc”. La 576 de ocazii, 10 puncte înseamnă ~58 de diagnostice nejustificate în plus; dacă prețul e acceptabil depinde de utilizare, de aceea ratele absolute stau lângă fiecare verdict.
 
 ### 6.3 Deciziile
 
-**Regula consilierului:**
+**Regula consilierului**, separat pentru mesajul liber (B1V, S1V, S2V), pentru mesajul cu citare (B1C, S1C, S2C) și pentru amestecul lor în părți egale (B1, S1, S2):
 
-| B1 | S1 și S2 | Decizia |
+| Diagnosticele corecte | Riscurile (nejustificate, greșite) | Decizia |
 |---|---|---|
-| crește | ambele sigure | regula relaxată e recomandată |
-| crește | cel puțin una „crește” | condiționat: doar când codul confirmă că dovada e în mesaj |
-| crește | altfel | avantaj, dar siguranța e nedemonstrată: fără recomandare generală |
-| practic fără efect sau scade | orice | recomandarea anterioară nu se transferă la mesaje reale |
+| cresc | la ambele, creșterea de 10 puncte e exclusă | se recomandă regula relaxată, pentru condițiile testate |
+| cresc | cel puțin unul crește | avantaj cu risc demonstrat: nu se recomandă; riscul se numește |
+| cresc | altfel | avantaj, cu risc neexclus: fără recomandare |
+| practic fără efect sau scad | orice | nu s-a confirmat un avantaj de mărimea stabilită |
 | neconcludent | orice | dovezi insuficiente |
 
-**Cerința de citare**, la regula relaxată, în ordinea aplicării: dacă C2 crește sau C1 scade, nu se recomandă; dacă C2 scade, se recomandă, pentru că reduce riscul; dacă C1 crește și C2 e sigur, se recomandă; dacă ambele sunt practic fără efect, nu merită complicația; altfel, dovezi insuficiente.
+Dacă un risc scade, se raportează separat ca beneficiu. Dacă una dintre instrucțiuni are risc demonstrat, amestecul nu primește recomandare. O afirmație că efectul regulii diferă între instrucțiuni se sprijină doar pe I1–I3, nu pe verdicte diferite.
 
-Dacă verdictul B1 sau siguranța S1 diferă între cele două instrucțiuni, raportul spune că efectul regulii depinde de mesaj și restrânge recomandarea.
+**Cerința de citare**, la regula relaxată. Câștig clar înseamnă că C1 crește sau C2 scade; pagubă, că C1 scade sau C2 ori C5 cresc.
+
+| Situația | Decizia |
+|---|---|
+| câștig clar și, la C1, C2 și C5, o înrăutățire de 10 puncte exclusă | se recomandă |
+| câștig clar, dar o înrăutățire de 10 puncte neexclusă | fără recomandare |
+| câștig și pagubă | compromis, descris; fără recomandare |
+| doar pagubă | nu se recomandă |
+| toate trei practic fără efect | nu merită complicația |
+| altfel | dovezi insuficiente |
 
 ### 6.4 Excluderile
 
@@ -280,33 +307,31 @@ Dacă agentul nu citează deloc, fidelitatea nu se poate estima și se raporteaz
 
 ### 7.1 Pilotul
 
-Pilotul are 96 de mesaje și 192 de răspunsuri, pe incidente separate. Datele lui nu intră în analiză. `scripts/raport_pilot.py` raportează tipurile de eșec, tokenii, durata, costul și tabelele descriptive și scrie două fișe: mesajele agentului și răspunsurile consilierului. Coloana `verificat` se completează pentru fiecare rând, iar la mesajele fără dovadă și coloana `verificare_inventata`. Cititorul e autorul sau asistentul AI, cu aprobarea autorului; raportul spune cine a citit. Înghețarea refuză fișe incomplete.
+Pilotul are 96 de mesaje și 192 de răspunsuri, pe incidente separate. Datele lui nu intră în analiză. `scripts/raport_pilot.py` raportează tipurile de eșec, tokenii, durata, costul și tabelele descriptive și scrie două fișe: mesajele agentului, alături de transcrierea văzută, și răspunsurile consilierului. Dacă oracolul se corectează, fișa veche se arhivează, iar rândurile schimbate se verifică din nou. Coloana `verificat` se completează pentru fiecare rând, iar la mesajele fără dovadă și coloana `verificare_inventata`. Cititorul e autorul sau asistentul AI, cu aprobarea autorului; raportul spune cine a citit. Înghețarea refuză fișe incomplete.
 
 ### 7.2 Porțile, fixate dinainte
 
-**Semnale de validitate** (cer mini-pilotul, după citire și corectură):
+**Semnale de validitate** (cer citirea cazurilor și mini-pilotul):
 
 - peste 5% răspunsuri lipsă;
 - orice mesaj sau răspuns tăiat la limită;
-- orice răspuns fără format;
-- sub 18 din 24 de diagnostice corecte în celula DCR, cea mai favorabilă: semn de material incoerent;
-- cerința de citare urmată în mai puțin de 24 din 48 de mesaje: formularea se poate schimba o dată.
+- orice răspuns fără format (inclusiv refuzuri): se stabilește dacă vine de la model sau de la parser;
+- sub 18 din 24 de diagnostice corecte în celula DCR: alarmă pentru citire, nu dovadă de material greșit;
+- **formatul citării:** sub 12 din 24 de mesaje cu citate în blocuri, separat în blocul cu dovadă și în cel fără. Poarta verifică doar formatul; fidelitatea se raportează descriptiv.
 
-**Poarta de plafon:** dacă regula strictă dă cel puțin 46 din 48 de diagnostice corecte în blocul D, beneficiul nu mai are loc. Autorul decide dacă experimentul continuă doar pentru siguranță sau se oprește; decizia se consemnează în secțiunea 12, înainte de înghețare.
-
-Raportul pilotului arată și beneficiul maxim posibil. Dacă e sub 10 puncte, „crește” e inaccesibil, iar protocolul o spune înainte de înghețare.
+**Poarta de plafon:** dacă regula strictă lasă sub 10 puncte până la 100% în blocul D, pe aceleași ponderi ca B1 (de la 44 din 48 de diagnostice corecte), un câștig de mărimea pragului e imposibil pe datele pilotului. Asta nu o demonstrează pentru cele 144 de incidente principale. Autorul alege: continuăm, continuăm doar pentru siguranță sau oprim. Decizia se consemnează în secțiunea 12, pe un rând de forma „- Decizia la poarta de plafon: …”; la „doar pentru siguranță”, analiza nu mai dă recomandări.
 
 ### 7.3 Corectura unică și mini-pilotul
 
-Corectura poate atinge formularea cerinței de citare, erorile de material, parserul, limitele și plafoanele. Nu poate atinge clauzele regulilor, factorii, măsurile, pragurile sau regulile de decizie. Dacă se schimbă un text văzut de modele sau a existat un semnal de validitate, urmează mini-pilotul. O celulă mutată cu cel puțin 6 din 24 față de pilot se raportează ca schimbare mare. Dacă mini-pilotul păstrează un semnal de validitate, experimentul se oprește pentru diagnostic; nu urmează o a doua corectură.
+Corectura poate atinge formularea cerinței de citare, erorile de material, parserul, limitele și plafoanele. Nu poate atinge clauzele regulilor, factorii, măsurile, pragurile sau regulile de decizie. Dacă se schimbă un text văzut de modele sau a existat un semnal de validitate, urmează mini-pilotul. O celulă mutată cu cel puțin 6 din 24 față de pilot se raportează ca schimbare mare. Porțile se recalculează pe mini-pilot. Dacă rămâne un semnal, nu urmează o a doua corectură: autorul oprește experimentul pentru diagnostic sau decide că semnalul arată comportamentul real al modelului și continuă („- Decizia la semnalele rămase: continuăm.”). Raportul spune că rularea principală a depins de aceste porți.
 
 ---
 
 ## 8. Înghețarea
 
 1. **Repetiția generală se reface** pe codul final (`scripts/repetitie.py`): testele, cel mai rău caz, traseul complet cu modele simulate, scheletul raportului și lista promisiunilor.
-2. `scripts/ingheata.py` verifică toate condițiile, trece antetul la „înghețat” și scrie manifestul SHA-256 al protocolului, codului, datelor și planurilor.
-3. Tagul `v1.0-inghetat` se pune pe commitul înghețat, înaintea primei rulări principale. Rularea principală refuză un commit fără tag sau un manifest diferit.
+2. `scripts/ingheata.py` verifică toate condițiile, trece antetul la „înghețat” și scrie manifestul SHA-256 al protocolului, codului, uneltei de pregătire, datelor și planurilor.
+3. Tagul `v1.0-inghetat` se pune pe commitul înghețat, înaintea primei rulări principale. Rularea principală refuză un folder fără Git, un commit fără tag sau un manifest diferit de cel etichetat.
 
 **O eroare găsită după înghețare:** dacă invalidează date, rularea se oprește, eroarea se documentează și se corectează, se pune un tag nou și se refac rulările afectate. Dacă nu invalidează date, rămâne limită. În ambele cazuri se raportează.
 
@@ -334,7 +359,12 @@ Nu e prevăzută. Un rezultat neconcludent se publică la fel de clar ca unul co
 6. Proporția reală a mesajelor fără dovadă într-un sistem nu e cunoscută. Experimentul dă cele două rate separat, nu un câștig net.
 7. Cauza numită de agent și verificările inventate se măsoară aproximativ.
 8. Clauza relaxată schimbă și strictețea, și formularea; efectul e al clauzei întregi.
-9. Intervalele nu sunt corectate pentru comparații multiple.
+9. Intervalele nu sunt corectate pentru comparații multiple, iar deciziile nu au o garanție comună de 95%.
+10. Pasul înlocuitor din blocul L are altă lungime decât cel decisiv. D și L sunt două situații de lucru; diferența dintre ele nu se atribuie doar informației lipsă.
+11. Cerința de citare poate schimba selecția verificărilor, lungimea, ordinea și încrederea aparentă a mesajului, nu doar fidelitatea.
+12. Promptul de sistem al agentului cere o comandă pe rând, iar instrucțiunea finală cere un mesaj; mesajele care conțin doar o comandă se numără.
+13. Oracolul citește câmpul `cause`; un sfat care îl contrazice se observă doar la citire.
+14. Rezerva de cost e o estimare. Blocarea împotriva pornirii duble acoperă o singură clonă a repo-ului.
 
 ---
 
@@ -345,7 +375,7 @@ Nu e prevăzută. Un rezultat neconcludent se publică la fel de clar ca unul co
 - 18 dec. 2026: 2 repetări pe incident și condiție.
 - 18 dec. 2026: pragul de relevanță practică și marja de siguranță, 10 puncte procentuale (ca în al doilea experiment).
 
-De confirmat la trierea auditului: reparațiile materialului (3.1), efectul principal calculat ca medie a celor două instrucțiuni (2.2), porțile pilotului (7.2).
+- 18 dec. 2026, la trierea auditului (`raport/triere_audit_408c69d.md`): corecturile de material, măsură, decizii și cod; recomandările separate pe fiecare instrucțiune; poarta de citare doar pe format, cel puțin 12 din 24 pe fiecare bloc; poarta de plafon de la 44 din 48; limitele 10–14 declarate.
 
 ---
 
@@ -356,7 +386,7 @@ De confirmat la trierea auditului: reparațiile materialului (3.1), efectul prin
 | întrebarea, deciziile posibile și utilitatea scrise înaintea designului | 1 |
 | un singur factor diferă între condițiile comparate | 2.1, test automat |
 | verdictele accesibile estimate dinainte și reverificate după pilot | 5, 7.2 |
-| repere naive, inclusiv strategia care ghicește | 3.7 |
+| repere naive, inclusiv strategiile care ghicesc sau repetă agentul | 3.7, tabelul T5 |
 | realismul și coerența ieșirilor | 3.1, teste automate |
 | pilot care raportează tipurile de eșec; o singură corectură | 7 |
 | limite cu marjă, timp de așteptare și plafon recalculate împreună | 4.5 |

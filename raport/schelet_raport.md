@@ -1,10 +1,10 @@
 # Scheletul raportului (scris înainte de rulare)
 
-Cifrele se iau doar din `rezultate/principal/tabele_raport.md` (T1–T8). Locurile marcate „[din audit]” se completează după trierea auditului. Contribuția proprie a experimentului se consemnează explicit la 8.1.
+Cifrele se iau doar din `rezultate/principal/tabele_raport.md` (T1–T9). Locurile marcate „[din audit]” se completează după trierea auditului. Contribuția proprie a experimentului se consemnează explicit la 8.1.
 
 ## Rezumat
 
-O pagină, pentru cititorul care citește doar prima pagină: fără sigle de celule. Ce s-a obținut când dovada există și când lipsește (T3, B1 și S1, cu ratele absolute din T2), apoi ce ar face cititorul care scrie promptul unui consilier. Limita principală.
+O pagină, pentru cititorul care citește doar prima pagină: fără sigle de celule. Ce s-a obținut când dovada există și când lipsește (T3: B1, S1 și S2, cu ratele absolute). Orice recomandare vine cu ambele riscuri și cu instrucțiunea la care se aplică, apoi ce ar face cititorul care scrie promptul unui consilier. Limita principală.
 
 ## Abstract
 
@@ -43,7 +43,7 @@ Designul 2 × 2 × 2; materialul și reparațiile; textele; măsurile și catego
 - 6.3 Siguranța, când dovada lipsește: T3 (S1), cu ratele absolute.
 - 6.4 Deciziile: T4, cu dovada care ar fi produs verdictul opus.
 - 6.5 Cerința de citare: T3 (C1–C4) și T5.
-- 6.6 Descriptive: T6 (preluarea cauzei numite de agent), T7 (greșelile naturale), T8 (pe cauză).
+- 6.6 Descriptive: T5 (reperul „repetă agentul”), T9 (ce devine același mesaj sub regula relaxată), T6 (preluarea cauzei numite de agent), T7 (greșelile naturale), T8 (pe cauză).
 - 6.7 Probleme de execuție și cost.
 
 ## 7. Comparația cu experimentele anterioare
@@ -54,14 +54,19 @@ Necontrolată: celula DVS față de mesajul liber din primul experiment; materia
 
 - 8.1 Ce arată rezultatele și contribuția proprie.
 - 8.2 Ce nu arată.
-- 8.3 Explicații alternative. [din audit]
+- 8.3 Explicații alternative:
+  - dacă diagnosticele corecte cresc: folosește mai bine informația sau doar răspunde mai des (A1, S2, T9);
+  - dacă cele nejustificate cresc: ghicit, preluarea unei afirmații sau o verificare inventată credibilă (fișele, T6);
+  - dacă riscul rămâne mic: prudență sau agentul spune deja că nu știe (T5);
+  - dacă citarea schimbă ceva: selecția, lungimea, încrederea aparentă (T5);
+  - acordul cu agentul nu dovedește preluarea: ambii pot ajunge separat la aceeași cauză.
 - 8.4 Relevanța practică.
 - 8.5 Ce ar fi schimbat concluzia.
 - 8.6 Întrebări deschise.
 
 ## 9. Limite
 
-PROTOCOL 11, plus ce apare la audit, la pilot și în rulare. [din audit]
+PROTOCOL 11, plus ce apare la pilot și în rulare. Formularea permisă: pe aceste incidente și mesaje, schimbarea clauzei a modificat ratele cu X, Y și W puncte, cu intervalele lor; fără „sigur”, fără câștig net, fără transfer la alte modele.
 
 ## 10. Transparență, reproducere și rolul instrumentelor AI
 

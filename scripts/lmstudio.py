@@ -139,7 +139,10 @@ def apel(messages: list[dict], model_id: str, seed: int, max_tokens: int) -> dic
         with urllib.request.urlopen(req, timeout=TIMEOUT_APEL_S) as reply:
             corp = reply.read()
     except urllib.error.HTTPError as exc:
-        text = exc.read().decode("utf-8", "replace")
+        try:
+            text = exc.read().decode("utf-8", "replace")
+        except (OSError, http.client.HTTPException) as exc2:
+            text = f"corpul erorii nu s-a putut citi: {exc2!r}"
         raise EroareInfrastructura(f"HTTP {exc.code} {exc.reason}", "http", text) from exc
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, http.client.HTTPException) as exc:
         raise EroareInfrastructura(f"retea/timeout: {exc!r}", "retea") from exc
@@ -215,7 +218,7 @@ def interpreteaza(raspuns, model_id: str, durata: float) -> dict:
             raise rau(f"message.{camp} are un tip neasteptat ({type(v).__name__})")
         if _nevid(v):
             raise rau(f"rationament detectat in message.{camp}", "rationament")
-    if "<think>" in continut:
+    if "<think>" in continut or "</think>" in continut:
         raise rau("rationament detectat in continut (<think>)", "rationament")
     rt = detalii.get("reasoning_tokens")
     if rt is not None and (not isinstance(rt, (int, float)) or isinstance(rt, bool)):

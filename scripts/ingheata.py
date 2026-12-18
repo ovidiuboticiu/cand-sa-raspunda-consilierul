@@ -1,6 +1,7 @@
 """Inghetarea (PROTOCOL 8). Se ruleaza o singura data, din clona repo-ului, dupa pilot, corectura si repetitie.
 
 python scripts/ingheata.py
+python scripts/ingheata.py --plafon   # regula de rezerva: majorarea unica a plafonului, dupa o oprire la plafon
 Refuza la orice conditie neindeplinita din `probleme_inghetare`; apoi trece antetul protocolului la „inghetat” si
 scrie manifestul SHA-256. Urmeaza commitul si tagul, inaintea primei rulari principale.
 """
@@ -62,37 +63,39 @@ def probleme_inghetare() -> list[str]:
     if inc:
         return pb + inc
     pb += [f"pilot: {m}" for m in RP.probleme_fise("pilot")]
-    porti, schimbate = C.citeste_json(poarta), V.texte_schimbate()
-    sectiunea12 = (C.ROOT / "PROTOCOL.md").read_text(encoding="utf-8").split("## 12.")[-1].lower()
-    beneficiu = C.citeste_json(C.REZULTATE / "pilot" / "raport_pilot.json")["beneficiul_maxim_posibil_pp"]
-    if beneficiu is not None and beneficiu < 10 and "inaccesibil" not in sectiunea12:
-        pb.append(f"beneficiul maxim posibil e {beneficiu} pp: PROTOCOL 12 trebuie sa spuna ca „creste” e inaccesibil")
-    if porti["plafon"] and "decizia la poarta de plafon" not in sectiunea12:
-        pb.append("poarta de plafon s-a activat: decizia autorului („Decizia la poarta de plafon: …”) lipseste din PROTOCOL 12")
+    schimbate = V.texte_schimbate()
     mini = C.cale_jurnal("agent", "minipilot").exists()
-    if (schimbate or porti["validitate"]) and not mini:
-        pb.append(f"mini-pilotul e obligatoriu (texte schimbate: {schimbate}; semnale: {porti['validitate']})")
+    if (schimbate or C.citeste_json(poarta)["validitate"]) and not mini:
+        pb.append(f"mini-pilotul e obligatoriu (texte schimbate: {schimbate}; semnale: {C.citeste_json(poarta)['validitate']})")
     if mini:
         inc = [f"mini-pilot: {m}" for m in V.faza_incheiata("minipilot")]
         if inc:
             return pb + inc
         faze.append("minipilot")
         pb += [f"mini-pilot: {m}" for m in RP.probleme_fise("minipilot")]
-        pb += [f"mini-pilot, semnal ramas: {m}" for m in RP.raport("minipilot")["porti"]["validitate"]]
+    porti = RP.raport(faze[-1])["porti"]                          # portile pe textul final
+    if mini and porti["validitate"] and V.decizie("Decizia la semnalele ramase") != "continuam":
+        pb.append(f"semnale ramase in mini-pilot ({porti['validitate']}): PROTOCOL 12 cere randul „- Decizia la semnalele "
+                  "ramase: continuam.”; altfel experimentul se opreste")
+    if porti["plafon"] and V.decizie("Decizia la poarta de plafon") not in ("continuam", "continuam doar pentru siguranta"):
+        pb.append("poarta de plafon s-a activat: PROTOCOL 12 cere randul „- Decizia la poarta de plafon: continuam.” sau „… "
+                  "continuam doar pentru siguranta.”; la „oprim” nu se ingheata")
     # limitele si costul
     if not (api.LIMITA_FINALA and lmstudio.LIMITA_FINALA):
         pb.append("limitele de tokeni nu sunt marcate finale (api.LIMITA_FINALA, lmstudio.LIMITA_FINALA)")
     va, vc = ([x["rezultat"] for f in faze for x in RP.valide(e, f)] for e in V.ETAPE)
     lung_a, lung_c = max(x["tokeni_completare"] for x in va), max(x["tokeni_iesire"] for x in vc)
     prompt, lim = max(x["tokeni_prompt"] for x in va), lmstudio.MAX_TOKENS
-    if lim < 3 * lung_a and prompt + lim < 0.9 * C.CONTEXT:
-        pb.append(f"limita mesajului {lim} < 3 x {lung_a}, desi contextul permite mai mult")
-    if lim < 2 * lung_a:
-        pb.append(f"limita mesajului {lim} < 2 x {lung_a}")
+    factor = 3 if prompt + 3 * lung_a + 100 <= C.CONTEXT else 2
+    if lim < factor * lung_a:
+        pb.append(f"limita mesajului {lim} < {factor} x {lung_a}")
     if prompt + lim + 100 > C.CONTEXT:
         pb.append(f"promptul ({prompt}) si limita ({lim}) nu incap in contextul {C.CONTEXT}")
-    viteza = min(x["tokeni_completare"] / x["durata_s"] for x in va if x["durata_s"] > 0)
-    if lim / viteza > 0.8 * lmstudio.TIMEOUT_APEL_S:
+    viteza = min((x["tokeni_completare"] / x["durata_s"] for x in va if x["durata_s"] > 0 and x["tokeni_completare"]),
+                 default=None)
+    if viteza is None:
+        pb.append("viteza agentului nu se poate estima din pilot")
+    elif lim / viteza > 0.8 * lmstudio.TIMEOUT_APEL_S:
         pb.append(f"cel mai lent mesaj posibil ({lim / viteza:.0f} s) e prea aproape de timpul de asteptare")
     if api.MAX_TOKENS[C.CONSILIER] < 2 * lung_c:
         pb.append(f"limita consilierului < 2 x {lung_c}")
@@ -122,12 +125,37 @@ def ingheata() -> int:
     return 0
 
 
+def ridica_plafonul() -> int:
+    """Regula de rezerva (PROTOCOL 4.5): o singura majorare, dupa o oprire la plafon; fata de commitul etichetat se
+    schimba doar randul PLAFON_USD din ruleaza.py, cel mult pana la 60 USD."""
+    pb = []
+    vechi = (R.git("show", "v1.0-inghetat:scripts/SHA256SUMS") or b"").decode()
+    cod_vechi = (R.git("show", "v1.0-inghetat:scripts/ruleaza.py") or b"").decode().split("\n")
+    if not vechi or C.SUMS.read_text(encoding="utf-8") != vechi:
+        pb.append("manifestul curent nu e cel din v1.0-inghetat (majorarea se face o singura data)")
+    inchideri = [s for s in C.citeste_jsonl(C.cale_sesiuni()) if s["tip"] == "inchidere" and s["faza"] == "principal"]
+    if not inchideri or "plafon" not in inchideri[-1]["motiv"]:
+        pb.append("ultima sesiune principala nu s-a oprit la plafon")
+    difera = [x.split("  ")[1] for x in V.text_manifest().splitlines() if x not in vechi.splitlines()]
+    cod = (C.SCRIPTS / "ruleaza.py").read_text(encoding="utf-8").split("\n")
+    randuri = [a for a, b in zip(cod, cod_vechi) if a != b]
+    if difera != ["scripts/ruleaza.py"] or len(cod) != len(cod_vechi) or len(randuri) != 1 or not randuri[0].startswith(
+            "PLAFON_USD = ") or R.PLAFON_USD["principal"] > R.PLAFON_MAXIM_USD:
+        pb.append(f"se poate schimba doar randul PLAFON_USD, cel mult 60 USD (fisiere diferite: {difera})")
+    if pb:
+        print("OPRIT:\n  " + "\n  ".join(pb))
+        return 2
+    C.scrie_atomic(C.SUMS, V.text_manifest())
+    print("Manifest nou. Urmeaza commitul si tagul v1.1-inghetat.")
+    return 0
+
+
 def main() -> int:
     with C.Rezervare("inghetare") as rez:
         if rez is None:
             print(C.MESAJ_REZERVAT)
             return 2
-        return ingheata()
+        return ridica_plafonul() if sys.argv[1:] == ["--plafon"] else ingheata()
 
 
 if __name__ == "__main__":

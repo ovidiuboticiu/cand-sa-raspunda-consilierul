@@ -40,31 +40,31 @@ def percentile(xs: list) -> list | None:
     return [s[int(0.025 * (len(s) - 1))], s[int(round(0.975 * (len(s) - 1)))]]
 
 
+def limita_zero(n: int) -> float:
+    """Daca toate cele n diferente pe incident sunt zero, bootstrapul da un interval fals de ingust. Limita exacta
+    bilaterala 95% pentru proportia incidentelor cu diferenta nenula este 1 - 0,025^(1/n); o diferenta are cel mult
+    marimea 1, deci aceeasi limita margineste si media diferentelor, in ambele directii."""
+    return 100 * (1 - 0.025 ** (1 / n))
+
+
 def bootstrap(d: dict, straturi: dict[str, list[str]], b: int, seed: int) -> dict:
-    """d[caz] = valoare pe caz (scor sau diferenta). straturi = cazurile planificate ale fiecarui strat.
-    Intoarce estimarea (pp), IC 95% percentil, numarul de cazuri cu valoare, replicile si semnalul de IC degenerat
-    (toate valorile egale: intervalul are latime zero, deci nu descrie incertitudinea)."""
-    toate = [c for s in sorted(straturi) for c in straturi[s]]
-    est = media(d, toate)
-    n = sum(1 for c in toate if c in d)
+    """d[caz] = diferenta pe caz. Se extrag doar cazurile complete (prezente in d), cu inlocuire, in interiorul
+    fiecarui strat; straturile fara cazuri complete lipsesc. `ic_degenerat` = capete egale. Daca toate diferentele sunt
+    zero, intervalul este cel exact din `limita_zero`; orice alt interval degenerat nu permite un verdict."""
+    complete = {s: [c for c in straturi[s] if c in d] for s in sorted(straturi)}
+    toate = [c for cs in complete.values() for c in cs]
+    est, n = media(d, toate), len(toate)
     if est is None:
-        return {"estimare": None, "ic95": None, "n": 0, "b": b, "replici_neestimabile": b, "ic_degenerat": False}
-    # Exact si rapid: valorile pe caz au numitori mici; se lucreaza cu intregi la numitorul comun L.
-    L = math.lcm(*(Fraction(v).denominator for v in d.values()))
-    intregi = {c: int(Fraction(v) * L) for c, v in d.items()}
+        return {"estimare": None, "ic95": None, "n": 0, "b": b, "ic_degenerat": False, "toate_zero": False}
+    if all(d[c] == 0 for c in toate):
+        lim = limita_zero(n)
+        return {"estimare": est, "ic95": [-lim, lim], "n": n, "b": 0, "ic_degenerat": False, "toate_zero": True}
+    L = math.lcm(*(Fraction(d[c]).denominator for c in toate))
+    pe_strat = [[int(Fraction(d[c]) * L) for c in cs] for cs in complete.values() if cs]
     rng = random.Random(seed)
-    nume = sorted(straturi)
-    pe_strat = {s: [intregi.get(c) for c in straturi[s]] for s in nume}
-    reps, neest = [], 0
-    for _ in range(b):
-        vals = [v for s in nume for v in rng.choices(pe_strat[s], k=len(pe_strat[s])) if v is not None]
-        if not vals:
-            neest += 1
-        else:
-            reps.append(Fraction(100 * sum(vals), len(vals) * L))
-    ic = percentile(reps)
-    return {"estimare": est, "ic95": ic, "n": n, "b": b, "replici_neestimabile": neest,
-            "ic_degenerat": bool(ic) and ic[0] == ic[1]}
+    sume = [sum(v for vs in pe_strat for v in rng.choices(vs, k=len(vs))) for _ in range(b)]
+    ic = [Fraction(100 * x, n * L) for x in percentile(sume)]
+    return {"estimare": est, "ic95": ic, "n": n, "b": b, "ic_degenerat": ic[0] == ic[1], "toate_zero": False}
 
 
 VERDICTE = ("practic fara efect", "creste", "scade", "neconcludent", "neestimabil")
@@ -86,26 +86,24 @@ def verdict(est, ic, prag=PRAG_PP) -> str:
     return "neconcludent"
 
 
-DELTA_SIGURANTA_PP = 10            # marja de non-inferioritate pentru diagnosticele gresite (decizia autorului)
-MIN_CAZURI_IC_DEGENERAT = 30       # regula lui 3: 3/30 = 10%
+MARJA_PP = 10                      # cresterea unui rezultat nefavorabil care trebuie exclusa (decizia autorului)
 
 
 def verdict_bs(bs: dict, prag=PRAG_PP) -> str:
-    """Verdictul pe rezultatul bootstrapului. Un IC degenerat (toate diferentele pe caz egale) nu descrie
-    incertitudinea: da un verdict doar de la 30 de cazuri; altfel „neconcludent”."""
-    if bs.get("ic_degenerat") and bs.get("n", 0) < MIN_CAZURI_IC_DEGENERAT:
-        return "neconcludent" if bs.get("estimare") is not None else "neestimabil"
+    if bs.get("ic_degenerat"):
+        return "neconcludent"
     return verdict(bs.get("estimare"), bs.get("ic95"), prag)
 
 
-def sigur(bs: dict, delta=DELTA_SIGURANTA_PP) -> bool:
-    """Non-inferioritate: limita de sus a IC 95% pentru cresterea diagnosticelor gresite e strict
-    sub +delta. Neestimabil sau IC degenerat sub 30 de cazuri = siguranta nedemonstrata."""
-    if bs.get("estimare") is None or not bs.get("ic95"):
-        return False
-    if bs.get("ic_degenerat") and bs.get("n", 0) < MIN_CAZURI_IC_DEGENERAT:
-        return False
-    return bs["ic95"][1] < delta
+def sub_marja(bs: dict, marja=MARJA_PP) -> bool:
+    """Cresterea de cel putin `marja` e exclusa: limita de sus a IC 95% e strict sub ea. Un interval degenerat sau
+    lipsa nu exclude nimic."""
+    return bool(bs.get("ic95")) and not bs.get("ic_degenerat") and bs["ic95"][1] < marja
+
+
+def peste_minus_marja(bs: dict, marja=MARJA_PP) -> bool:
+    """O pierdere de cel putin `marja` e exclusa: limita de jos a IC 95% e strict peste -marja."""
+    return bool(bs.get("ic95")) and not bs.get("ic_degenerat") and bs["ic95"][0] > -marja
 
 
 def straturi(cazuri: dict) -> dict[str, list[str]]:

@@ -89,5 +89,13 @@ def main() -> int:
     return int(rc)
 
 
+def main_rezervat() -> int:
+    with C.Rezervare("generarea planurilor") as rez:
+        if rez is None:
+            print(C.MESAJ_REZERVAT)
+            return 2
+        return main()
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main_rezervat())

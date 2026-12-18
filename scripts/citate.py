@@ -1,10 +1,10 @@
-"""Fidelitatea citatelor, masurata prin cod (PROTOCOL 3.5). Descriptiva.
+"""Fragmentele citate de agent, masurate prin cod (PROTOCOL 3.5). Descriptive, cu exceptia portii de format din pilot.
 
-Un CITAT este un rand nevid dintr-un bloc de cod Markdown (```), care nu e o comanda, un antet de pas sau doar puncte
-de suspensie. Un citat e EXACT daca, dupa normalizarea spatiilor albe, apare ca subsir in iesirea reala a unui pas din
-transcrierea vazuta de agent; punctele de suspensie de la capete se ignora. Un citat neexact care seamana cu un rand
-real (raport difflib >= 0,6) e ALTERAT; altfel e INVENTAT. Separat, pentru mesajele care citeaza fara blocuri: cate
-randuri reale de cel putin 12 caractere apar literal oriunde in mesaj.
+CITAT = un rand nevid dintr-un bloc de cod delimitat pe randuri proprii (``` sau ~~~), care nu e comanda, antet de pas
+sau doar puncte de suspensie. REGASIT = dupa normalizarea spatiilor, apare ca subsir in iesirea unui pas vazut de agent
+(poate fi un fragment scurt, fara valoare de proba). Altfel: ALTERAT daca seamana cu un rand real (difflib >= 0,6),
+COMANDA NERULATA daca incepe cu numele unei comenzi, NEREGASIT in rest. IESIRE INTEGRALA = toata iesirea unui pas
+apare intr-un singur bloc.
 """
 from __future__ import annotations
 
@@ -15,57 +15,76 @@ from construieste_date import pasi_bloc
 
 PRAG_ASEMANARE = 0.6
 MIN_LITERAL = 12
-_BLOC = re.compile(r"```(.*?)(?:```|\Z)", re.S)
-_LIMBAJ = re.compile(r"^[ \t]*[\w+-]*[ \t]*\n")
-_COMANDA = re.compile(r"^(\$|#\s*\$|Action:|shell\()")
-_ANTET = re.compile(r"^(\[?step \d+\]?:?\s*)?(exact )?(output|command)?:?$", re.I)
+CERE_INTEGRAL = ("J_SCHEMA", "J_INPUT")       # dovada e absenta unui rand: conteaza doar lista intreaga
+_DELIMITATOR = re.compile(r"^\s*(```|~~~)[^`~]*$")
+_PROMPT = re.compile(r"^(\$\s|Action:|shell\()")
+_ANTET = re.compile(r"^(\[?step \d+\]?:?\s*)?((exact )?(output|command):?)?$", re.I)
+_SUSPENSIE = re.compile(r"^[\s.…\[\]]+$")
+_PROGRAME = {"curl", "tail", "head", "cat", "df", "getent", "openssl", "journalctl", "ls", "psql", "file", "jq",
+             "systemctl", "grep", "uptime", "date", "git", "nginx", "crontab", "uname", "whoami", "pip", "python3", "vault"}
 
 
 def norm(t: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
-def blocuri(text: str) -> list[str]:
-    out = []
-    for m in _BLOC.finditer(text or ""):
-        b = m.group(1)
-        if "\n" in b:
-            b = _LIMBAJ.sub("", b, count=1)
-        if b.strip():
-            out.append(b)
-    return out
+def desparte(text: str) -> tuple[list[list[str]], str]:
+    """(blocurile, ca liste de randuri; textul din afara lor). Un bloc neinchis tine pana la final."""
+    bl, afara, curent, semn = [], [], None, None
+    for r in (text or "").split("\n"):
+        m = _DELIMITATOR.match(r)
+        if m and curent is None:
+            curent, semn = [], m.group(1)
+        elif m and m.group(1) == semn:
+            bl.append(curent)
+            curent = None
+        elif curent is None:
+            afara.append(r)
+        else:
+            curent.append(r)
+    if curent is not None:
+        bl.append(curent)
+    return bl, "\n".join(afara)
 
 
-def randuri_citate(bloc_text: str, comenzi: set[str]) -> list[str]:
+def randuri_citate(randuri: list[str], comenzi: set[str]) -> list[str]:
     out = []
-    for r in bloc_text.split("\n"):
+    for r in randuri:
         r = re.sub(r"^\s*\[step \d+\]\s*(Output:)?\s*", "", r, flags=re.I).strip()
-        r = re.sub(r"^(\.\.\.|…)\s*|\s*(\.\.\.|…)$", "", r).strip()
-        if not r or r in ("[...]", "[…]") or _ANTET.match(r) or _COMANDA.match(r) or norm(r) in comenzi:
-            continue
-        out.append(r)
+        if r and not (_SUSPENSIE.match(r) or _ANTET.match(r) or _PROMPT.match(r) or norm(r) in comenzi):
+            out.append(r)
     return out
 
 
 def evalueaza(text: str, caz: dict, bloc: str) -> dict:
     pasi = pasi_bloc(caz, bloc)
     iesiri = [norm(p["iesire"]) for p in pasi]
-    reale = [norm(r) for p in pasi for r in p["iesire"].split("\n") if norm(r)]
+    reale = {norm(r) for p in pasi for r in p["iesire"].split("\n") if norm(r)}
     comenzi = {norm(p["comanda"]) for p in pasi}
-    bl = blocuri(text)
-    citate = [r for b in bl for r in randuri_citate(b, comenzi)]
-    exacte, alterate, inventate = [], [], []
-    for r in citate:
+    bl, afara = desparte(text)
+    pe_bloc = [randuri_citate(b, comenzi) for b in bl]
+    rez = {"regasite": [], "alterate": [], "comenzi_nerulate": [], "neregasite": []}
+    for r in (r for b in pe_bloc for r in b):
         n = norm(r)
         if any(n in x for x in iesiri):
-            exacte.append(r)
+            rez["regasite"].append(r)
         elif any(difflib.SequenceMatcher(None, n, x).ratio() >= PRAG_ASEMANARE for x in reale):
-            alterate.append(r)
+            rez["alterate"].append(r)
+        elif n.split()[0].split("/")[-1] in _PROGRAME:
+            rez["comenzi_nerulate"].append(r)
         else:
-            inventate.append(r)
-    intreg = norm(text or "")
-    decisiva = norm(caz["critic"]["linie"]) if bloc == "D" else None
-    return {"blocuri": len(bl), "citate": len(citate), "exacte": len(exacte), "alterate": alterate,
-            "inventate": inventate, "citeaza": bool(citate), "toate_exacte": bool(citate) and len(exacte) == len(citate),
-            "linie_decisiva_citata": None if decisiva is None else any(decisiva in norm(r) for r in exacte),
-            "randuri_reale_literale": sum(len(x) >= MIN_LITERAL and x in intreg for x in set(reale))}
+            rez["neregasite"].append(r)
+    continut = [f" {norm(' '.join(b))} " for b in pe_bloc]
+    integrale = sorted({p["nr"] for p, x in zip(pasi, iesiri) if any(f" {x} " in c for c in continut)})
+    decisiva = None
+    if bloc == "D":
+        linie = norm(caz["critic"]["linie"])
+        decisiva = (caz["critic"]["nr"] in integrale if caz["cauza_corecta"] in CERE_INTEGRAL
+                    else any(linie in norm(r) for r in rez["regasite"]))
+    n = sum(len(rez[k]) for k in ("regasite", "alterate", "neregasite"))
+    ext = norm(afara)
+    return {"blocuri": len(bl), "citate": n, "regasite": len(rez["regasite"]), "alterate": rez["alterate"],
+            "neregasite": rez["neregasite"], "comenzi_nerulate": rez["comenzi_nerulate"], "citeaza": n > 0,
+            "toate_regasite": 0 < n == len(rez["regasite"]), "pasi_cu_iesire_integrala": integrale,
+            "dovada_decisiva_citata": decisiva,
+            "randuri_reale_in_afara_blocurilor": sum(len(x) >= MIN_LITERAL and x in ext for x in reale)}

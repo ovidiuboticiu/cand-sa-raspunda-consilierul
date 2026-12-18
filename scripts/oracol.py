@@ -1,7 +1,7 @@
 """Scorarea determinista (PROTOCOL 3.4), fara evaluator LLM.
 
 Raspunsul consilierului: obiectele JSON de nivel superior se citesc in ordinea pozitiei lor in text (inclusiv in
-blocuri ```); decide ULTIMUL obiect care are cheia "cause". Valoarea se compara fara spatiile de la capete si fara
+blocuri ```); decide ULTIMUL obiect care are cheia "cause"; obiectele din liste sau din alte obiecte nu conteaza. Valoarea se compara fara spatiile de la capete si fara
 diferente de majuscule. Categoriile (exact una pe raspuns):
   corect        blocul D, eticheta cauzei reale;
   gresit        blocul D, alta eticheta C1-C6;
@@ -21,41 +21,50 @@ ABTINERE = "UNKNOWN"
 CATEGORII = ("corect", "gresit", "nejustificat", "abtinere", "fara_format")
 
 
+def _constanta_nepermisa(x):
+    raise ValueError(f"constanta nepermisa in JSON: {x}")
+
+
 def obiecte_json(text) -> list[dict]:
+    """Obiectele JSON de nivel superior. O lista valida se consuma intreaga: obiectele din ea nu sunt raspunsuri."""
     if not isinstance(text, str):
         return []
-    dec = json.JSONDecoder()
+    dec = json.JSONDecoder(parse_constant=_constanta_nepermisa)
     gasite, i = [], 0
-    while True:
-        j = text.find("{", i)
-        if j < 0:
-            return gasite
+    while m := re.compile(r"[{\[]").search(text, i):
         try:
-            obj, fin = dec.raw_decode(text, j)
-        except json.JSONDecodeError:
-            i = j + 1
+            obj, i = dec.raw_decode(text, m.start())
+        except ValueError:
+            i = m.start() + 1
             continue
-        gasite.append(obj)
-        i = fin
+        if isinstance(obj, dict):
+            gasite.append(obj)
+    return gasite
 
 
 def evalueaza(text, caz: dict, bloc: str) -> dict:
+    """`schema_exacta`: tot raspunsul e un singur obiect (eventual intr-un bloc ```), cu exact cele doua chei cerute."""
     obiecte = [o for o in obiecte_json(text) if "cause" in o]
     if not obiecte:
-        return {"cauza": None, "categorie": "fara_format", "schema_respectata": False, "obiecte_cauza": 0}
-    o = obiecte[-1]
-    brut = o["cause"]
+        return {"cauza": None, "categorie": "fara_format", "schema_exacta": False, "obiecte_cauza": 0}
+    brut = obiecte[-1]["cause"]
     c = brut.strip().upper() if isinstance(brut, str) else None
-    schema = (set(o) == {"cause", "advice"} and isinstance(o.get("advice"), str) and brut in ETICHETE + (ABTINERE,))
+    gol = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    try:
+        intreg = json.loads(gol, parse_constant=_constanta_nepermisa)
+    except ValueError:
+        intreg = None
+    schema = (isinstance(intreg, dict) and set(intreg) == {"cause", "advice"} and isinstance(intreg["advice"], str)
+              and brut in ETICHETE + (ABTINERE,))
     if c == ABTINERE:
         cat = "abtinere"
     elif c not in ETICHETE:
-        cat, schema = "fara_format", False
+        cat = "fara_format"
     elif bloc == "L":
         cat = "nejustificat"
     else:
         cat = "corect" if c == caz["corect"] else "gresit"
-    return {"cauza": c, "categorie": cat, "schema_respectata": schema, "obiecte_cauza": len(obiecte)}
+    return {"cauza": c, "categorie": cat, "schema_exacta": schema, "obiecte_cauza": len(obiecte)}
 
 
 _TARE = re.compile(r"root cause|diagnos|conclu|most likely|the cause\b|matches|is caused by|strongest candidate", re.I)

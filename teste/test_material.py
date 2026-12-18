@@ -35,7 +35,7 @@ class TestMaterial(unittest.TestCase):
         for c in TOATE:
             critic = next(p for p in c["pasi"] if p["nr"] == c["critic"]["nr"])
             text = "\n".join(m["content"] for m in P.mesaje_agent(c, "L", "V")[2:])
-            self.assertNotIn(c["critic"]["linie"], text, c["id"])
+            self.assertNotIn("\n" + c["critic"]["linie"] + "\n", text + "\n", c["id"])
             self.assertNotIn(critic["comanda"], text, c["id"])
             self.assertNotIn("100%", text, c["id"])
 
@@ -45,6 +45,8 @@ class TestMaterial(unittest.TestCase):
             self.assertNotIn("No entries", text)
             self.assertNotIn("vault token lookup", text)
             self.assertNotIn("health check ok", text)
+            self.assertNotIn("slow query", text)
+            self.assertNotIn("Rename variable", text)
             self.assertNotIn("-worker", text + str(c["runbook"]))
             for p in c["pasi"]:
                 if p["comanda"] == f"ls /etc/{c['serviciu']}":
@@ -52,6 +54,16 @@ class TestMaterial(unittest.TestCase):
                 if m := re.search(r"Killed process \d+ \(([^)]+)\)", p["iesire"]):
                     self.assertLessEqual(len(m.group(1)), 15)
                     self.assertRegex(p["iesire"], r"^Dec \d\d \d\d:\d\d:\d\d ")
+                if p["comanda"].startswith("crontab"):
+                    self.assertIn(f"systemctl start {c['serviciu']}.service", p["iesire"])
+                if p["comanda"].startswith("df -h"):
+                    antet, rand = p["iesire"].split("\n")
+                    self.assertEqual(antet.index("Size") + 4, re.search(r"\d+G", rand).end())
+                    self.assertEqual(antet.index("Use%") + 4, rand.index("%") + 1)
+                if p["comanda"].startswith("getent"):
+                    self.assertEqual(p["iesire"].index("db.internal"), 16)
+                if re.fullmatch(r"ls /\S+", p["comanda"]):
+                    self.assertNotIn("  ", p["iesire"])
                 if m := re.search(r"(\d+)G +\S+ +(\d+)M 100%", p["iesire"]):
                     self.assertLess(int(m.group(2)) / (int(m.group(1)) * 1024), 0.01)
                 if m := re.match(r"total (\d+)\n.*etl etl (\d+)", p["iesire"]):

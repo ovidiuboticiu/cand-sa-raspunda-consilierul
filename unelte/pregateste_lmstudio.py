@@ -26,9 +26,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import comun as C  # noqa: E402  (fixeaza si consola pe UTF-8)
+import lmstudio  # noqa: E402
+
 GAZDA = "http://127.0.0.1:1234"
 RUTA_CHAT = "/api/v0/chat/completions"   # aceeasi familie de ruta ca experimentele anterioare ale autorului
-ESANTIONARE = {"qwen3.5": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0, "repeat_penalty": 1.0}}
 PROMPT_PROBA = ("A train leaves at 09:40 and arrives at 11:15. A second train leaves 25 minutes later and the trip "
                 "takes 10 minutes less. When does the second train arrive? Think carefully, then give the answer.")
 # Raport tokeni/caractere: in ce-trimite-modelul-mic (fara gandire), cel mult ~0,42 tokeni pe caracter. Peste prag, tokenii generati
@@ -51,13 +55,6 @@ def http_json(metoda: str, url: str, corp: dict | None = None, timeout: float = 
     cerere = urllib.request.Request(url, data=date, method=metoda, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(cerere, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
-
-
-def esantionare(model: str) -> dict:
-    for prefix, s in ESANTIONARE.items():
-        if model.startswith(prefix):
-            return dict(s)
-    raise SystemExit(f"model fara esantionare declarata in unealta: {model!r} (adauga-l in ESANTIONARE)")
 
 
 def verifica_incarcat(v0: dict, model: str, context: int, cuantizare: str | None) -> list[str]:
@@ -84,31 +81,21 @@ def verifica_runtime(iesire_ls: str, runtime: str | None) -> list[str]:
     return [] if runtime in selectat else [f"runtime selectat {selectat}, nu {runtime}"]
 
 
-def verifica_proba(raspuns: dict, model: str, max_tokens: int) -> tuple[list[str], dict]:
-    """Semnele de gandire: campuri de rationament, <think>, tokeni de rationament raportati, raportul tokeni/text."""
-    pb = []
-    mesaj = (raspuns.get("choices") or [{}])[0].get("message") or {}
-    text = mesaj.get("content") or ""
-    for camp in ("reasoning_content", "reasoning"):
-        if isinstance(mesaj.get(camp), str) and mesaj[camp].strip():
-            pb.append(f"rationament in message.{camp}")
-    if "<think>" in text or "</think>" in text:
-        pb.append("rationament in continut (<think>)")
-    usage = raspuns.get("usage") or {}
-    rt = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
-    if isinstance(rt, (int, float)) and rt > 0:
-        pb.append(f"serverul raporteaza {rt} tokeni de rationament")
-    tok = usage.get("completion_tokens")
-    if isinstance(tok, int) and tok > PRAG_TOKENI_PE_CARACTER * len(text) + MARJA_TOKENI:
-        pb.append(f"{tok} tokeni generati pentru {len(text)} caractere vizibile: posibila gandire ascunsa")
-    if raspuns.get("model") != model:
-        pb.append(f"raspunsul vine de la {raspuns.get('model')!r}, nu {model!r}")
-    fin = (raspuns.get("choices") or [{}])[0].get("finish_reason")
-    if fin != "stop":
-        pb.append(f"proba s-a oprit cu finish_reason={fin!r} (limita {max_tokens}): raspuns taiat, neconcludent")
-    rez = {"text": text, "tokeni_completare": tok, "caractere": len(text), "reasoning_tokens": rt,
-           "runtime": raspuns.get("runtime"), "model_info": raspuns.get("model_info"), "finish_reason": fin}
-    return pb, rez
+def verifica_proba(raspuns, model: str) -> tuple[list[str], dict]:
+    """Acelasi validator ca la rulari (modelul, runtime-ul, cuantizarea, contoarele, rationamentul), plus: text nevid,
+    oprire normala si un raport tokeni/text care nu ascunde rationament."""
+    try:
+        r = lmstudio.interpreteaza(raspuns, model, 0.0)
+    except lmstudio.EroareInfrastructura as e:
+        return [e.detalii["mesaj"]], {}
+    pb, text, tok = [], r["raspuns"], r["tokeni_completare"]
+    if not text.strip():
+        pb.append("proba a dat un raspuns gol")
+    if r["finish_reason"] != "stop":
+        pb.append("proba a fost taiata la limita: neconcludenta")
+    if tok > PRAG_TOKENI_PE_CARACTER * len(text) + MARJA_TOKENI:
+        pb.append(f"{tok} tokeni pentru {len(text)} caractere vizibile: posibil rationament ascuns")
+    return pb, r
 
 
 def main(argv=None, *, lms=ruleaza_lms, http=http_json) -> int:
@@ -119,9 +106,15 @@ def main(argv=None, *, lms=ruleaza_lms, http=http_json) -> int:
     ap.add_argument("--cuantizare", default=None, help="de ex. Q4_K_M")
     ap.add_argument("--max-tokens", type=int, default=2000)   # 600 a taiat proba la 4B (10 dec. 2026)
     ap.add_argument("--gazda", default=GAZDA)
-    ap.add_argument("--dosar", default="rezultate/pregatire_lmstudio", help="unde se salveaza dovada")
+    ap.add_argument("--dosar", default=str(C.REZULTATE / "pregatire_lmstudio"), help="unde se salveaza dovada")
     ap.add_argument("--fara-reincarcare", action="store_true", help="nu descarca/incarca; doar verifica si proba")
     a = ap.parse_args(argv)
+    if (C.DATA / ".rezervare.lock").exists():
+        print(C.MESAJ_REZERVAT)
+        return 1
+    if a.runtime and a.runtime != f"{C.RUNTIME['name']}@{C.RUNTIME['version']}":
+        print("Runtime-ul cerut difera de cel din scripts/comun.py")
+        return 2
 
     ora = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     dovada = {"ora_utc": ora, "model": a.model, "context": a.context, "pasi": []}
@@ -142,7 +135,7 @@ def main(argv=None, *, lms=ruleaza_lms, http=http_json) -> int:
             pb.append(f"lms load a esuat (cod {cod})")
     cod, out = lms(["runtime", "ls"])
     pas("lms runtime ls", out.strip())
-    pb += verifica_runtime(out, a.runtime)
+    pb += ([f"lms runtime ls a esuat (cod {cod})"] if cod else []) + verifica_runtime(out, a.runtime)
     try:
         v0 = http("GET", a.gazda + "/api/v0/models", timeout=30)
         dovada["api_v0_models"] = v0
@@ -151,19 +144,15 @@ def main(argv=None, *, lms=ruleaza_lms, http=http_json) -> int:
     except (urllib.error.URLError, OSError, ValueError) as e:
         pb.append(f"/api/v0/models inaccesibil: {e}")
     corp = {"model": a.model, "messages": [{"role": "user", "content": PROMPT_PROBA}], "max_tokens": a.max_tokens,
-            "seed": 1, "stream": False, **esantionare(a.model)}
+            "seed": 1, "stream": False, **lmstudio.esantionare(a.model)}
     dovada["cerere_proba"] = {"ruta": RUTA_CHAT, "corp": corp}
     try:
         raspuns = http("POST", a.gazda + RUTA_CHAT, corp)
         dovada["raspuns_proba_brut"] = raspuns
-        pb_proba, rez = verifica_proba(raspuns, a.model, a.max_tokens)
+        pb_proba, rez = verifica_proba(raspuns, a.model)
         dovada["proba"] = rez
         pb += pb_proba
-        pas("apel de proba", f"{rez['tokeni_completare']} tokeni, {rez['caractere']} caractere vizibile")
-        if a.runtime and rez.get("runtime"):
-            r = f"{rez['runtime'].get('name')}@{rez['runtime'].get('version')}"
-            if r != a.runtime:
-                pb.append(f"runtime-ul din raspuns e {r}, nu {a.runtime}")
+        pas("apel de proba", f"{rez.get('tokeni_completare')} tokeni")
     except (urllib.error.URLError, OSError, ValueError) as e:
         pb.append(f"apelul de proba a esuat: {e}")
     dovada["verdict"] = "NO-GO" if pb else "GO"

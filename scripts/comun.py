@@ -119,7 +119,7 @@ def scrie_json(p: Path, obiect) -> None:
 def scrie_atomic(p: Path, text: str) -> None:
     p = Path(p)
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp = p.with_suffix(f"{p.suffix}.{os.getpid()}.tmp")
     with tmp.open("w", encoding="utf-8", newline="\n") as f:
         f.write(text)
         f.flush()
@@ -166,6 +166,13 @@ def repara_ultima_linie(p: Path) -> str | None:
     if not b or b.endswith(b"\n"):
         return None
     taie = b.rfind(b"\n") + 1
+    try:
+        json.loads(b[taie:].decode("utf-8"))
+        with p.open("ab") as f:                          # linia e completa: lipsea doar finalul de rand
+            f.write(b"\n")
+        return f"ultimei linii din {p.name} i s-a adaugat finalul de rand"
+    except (ValueError, UnicodeDecodeError):
+        pass
     frag = p.with_name(p.name + ".fragment")
     with frag.open("ab") as f:
         f.write(b[taie:] + b"\n")

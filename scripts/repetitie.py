@@ -4,15 +4,14 @@ python scripts/repetitie.py
   0. testele automate;
   1. cel mai rau caz: mesaje la limita de tokeni, raspunsuri taiate, fara format, refuzuri, erori HTTP, conexiuni
      pierdute, model gresit; rularea se opreste curat la plafon, se reia si se incheie;
-  2. traseul complet: pilot, corectura, mini-pilot, inghetare, rulare principala, analiza o singura data, reproducere;
+  2. traseul complet, cu aceleasi functii ca in rularea reala: pilot, corectura, mini-pilot, inghetare, commit si tag
+     intr-un repo Git temporar, rulare principala, analiza o singura data, reproducere; si refuzurile asteptate;
   3. scheletul raportului are sectiunile si locul fiecarui tabel;
   4. fiecare promisiune din protocol are o verificare, iar fiecare definitie are functia si testul ei.
 Scrie rezultate/repetitie.json (inghetarea refuza fara el), promisiuni.md, definitii.md si repetitie/tabele_raport_simulat.md.
 """
 from __future__ import annotations
 
-import csv
-import io
 import json
 import os
 import re
@@ -38,6 +37,8 @@ SRC = C.ROOT
 CHEIE = "cheie-simulata"
 CUVINTE = ("se verifică", "se reface", "se completează", "se fixează", "se consemnează", "înainte de înghețare")
 PROMISIUNI = [
+    ("rezultatul se reface din el", "api.recupereaza; test_raspuns_platit_recuperat"),
+    ("rândurile schimbate se verifică din nou", "raport_pilot.reverifica; test_reverificarea_fiselor"),
     ("se verifică la fiecare apel", "lmstudio.interpreteaza, api.interpreteaza; teste/test_unitati"),
     ("se verifică la începutul fiecărei sesiuni", "ruleaza._mediu, lmstudio.verifica_model_incarcat"),
     ("se verifică independent", "verificator_text; teste/test_material"),
@@ -48,25 +49,27 @@ PROMISIUNI = [
     ("Prețurile se verifică din nou înainte de înghețare", "ingheata: api.PRETURI_REVERIFICATE"),
     ("Simularea se reface", "ingheata: simulare_volum.plan_simulare"),
     ("se completează pentru fiecare rând", "raport_pilot.probleme_fise, apelata de ingheata"),
-    ("„crește” e inaccesibil", "ingheata: beneficiul maxim posibil din raport_pilot.json"),
-    ("se consemnează în secțiunea 12", "ingheata: decizia la poarta de plafon"),
+    ("se consemnează în secțiunea 12", "ingheata: verifica.decizie, randurile structurate"),
     ("se consemnează în raport", "raport/schelet_raport.md, sectiunea 5"),
     ("Repetiția generală se reface", "ingheata: amprenta_cod din repetitie.json"),
 ]
 DEFINITII = [
-    ("3.4: decide ultimul obiect JSON cu cheia cause", "oracol.evalueaza", "test_ultimul_obiect_decide"),
+    ("3.4: decide ultimul obiect JSON de nivel superior cu cheia cause", "oracol.evalueaza", "test_ultimul_obiect_decide"),
+    ("3.4: obiectele din liste nu contează; schema exactă pe tot răspunsul", "oracol.evalueaza", "test_liste_si_schema"),
     ("3.4: fără spații la capete, fără diferențe de majuscule", "oracol.evalueaza", "test_majuscule_si_spatii"),
     ("3.4: categoriile, pe blocuri", "oracol.evalueaza", "test_categorii_pe_blocuri"),
-    ("3.5: ce este un citat și când e exact", "citate.evalueaza", "test_citate"),
+    ("3.5: citatul, fragmentul regăsit, ieșirea integrală", "citate.evalueaza", "test_citate"),
     ("3.1: o cauză compatibilă în D, trei în L", "verificator_text.cauze_compatibile", "test_suficienta"),
     ("3.1: reparațiile materialului", "construieste_date.repara", "test_reparatii"),
     ("2.1: blocurile diferă printr-un pas, instrucțiunile printr-o propoziție, regulile printr-o clauză", "prompturi",
      "test_un_singur_factor"),
-    ("4.4: reluarea unică a rulărilor invalide", "ruleaza._de_facut", "test_invalide_reluate_o_data"),
-    ("6.1: diferența pereche pe incident, media instrucțiunilor", "analiza.diferenta", "test_diferenta_pe_caz"),
+    ("4.4: reluarea unică; răspunsul salvat nu se cere din nou", "ruleaza, api.recupereaza", "test_raspuns_platit_recuperat"),
+    ("6.1: perechea pe mesaj, media pe incident și pe instrucțiuni", "analiza.rate", "test_diferenta_pe_caz"),
     ("6.2: regulile de verdict, cu limite stricte", "statistica.verdict", "test_verdicte_la_limite"),
-    ("6.2: siguranța", "statistica.sigur", "test_siguranta"),
-    ("6.3: deciziile", "analiza.decizii", "test_decizii"),
+    ("6.2: intervalul degenerat și limita exactă la zero", "statistica.bootstrap", "test_degenerat_si_zero"),
+    ("6.3: deciziile pe fiecare instrucțiune", "analiza.decizii", "test_decizii_regula"),
+    ("6.3: decizia despre citare", "analiza._citarea", "test_decizii_citare"),
+    ("7.2: porțile pilotului", "raport_pilot.raport", "test_portile_pilotului"),
 ]
 SECTIUNI = ["## Rezumat", "## Abstract", "## 1. ", "## 2. ", "## 3. ", "## 4. ", "## 5. ", "## 6. ", "## 7. ", "## 8. ",
             "## 9. ", "## 10. ", "## 11. ", "## Bibliografie", "## Anexe"]
@@ -85,7 +88,15 @@ def copie(dest: Path) -> None:
         shutil.copy2(SRC / "rezultate" / f, dest / "rezultate" / f)
 
 
+def scrie_go() -> None:
+    import datetime as dt
+    ora = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    C.scrie_json(C.REZULTATE / "pregatire_lmstudio" / f"pregatire_sim_{ora}.json",
+                 {"ora_utc": ora, "model": C.MODEL_LOCAL, "context": C.CONTEXT, "verdict": "GO"})
+
+
 def agent(faza, sim=None, **kw):
+    scrie_go()
     return R.ruleaza(faza, "agent", apel_local=sim or SIM.Agent(), get_json=SIM.get_json, runtime_ls=SIM.runtime_ls,
                      **{**TACUT, **kw})
 
@@ -99,33 +110,30 @@ def consilier(faza, tr, **kw):
 def completeaza_fise(faza: str) -> None:
     for nume in ("fisa_agent.csv", "fisa_consilier.csv"):
         p = C.REZULTATE / faza / nume
-        rs = list(csv.DictReader(io.StringIO(p.read_text(encoding="utf-8"), newline="")))
+        rs = RP._citeste_csv(p.read_text(encoding="utf-8"))
         for r in rs:
             r["verificat"] = "ok"
             if r.get("bloc") == "L":
                 r["verificare_inventata"] = "nu"
-        b = io.StringIO()
-        w = csv.DictWriter(b, list(rs[0]), lineterminator="\n")
-        w.writeheader()
-        w.writerows(rs)
-        C.scrie_atomic(p, b.getvalue())
+        C.scrie_atomic(p, RP._csv(list(rs[0]), [list(r.values()) for r in rs]))
 
 
-def scrie_raport_pilot(faza: str) -> None:
-    r = RP.raport(faza)
-    d = C.REZULTATE / faza
-    C.scrie_json(d / "raport_pilot.json", r)
-    if faza == "pilot":
-        C.scrie_json(d / "poarta.json", {"ora_utc": C.acum(), **r["porti"]})
-    RP.scrie_fise(faza, RP.valide("agent", faza), RP.valide("consilier", faza))
+def pilot(faza: str, seed: int) -> bool:
+    ok = agent(faza) == 0 and consilier(faza, SIM.Transport(seed=seed)) == 0 and RP.executa(faza) == 0
     completeaza_fise(faza)
+    return ok
+
+
+def git_temporar(*a: str) -> None:
+    subprocess.run(["git", "-C", str(C.ROOT), "-c", "user.name=sim", "-c", "user.email=sim@example.invalid", "-c",
+                    "commit.gpgsign=false", "-c", "core.autocrlf=false", *a], check=True, capture_output=True)
 
 
 def pas1(rap: dict) -> list[str]:
     pb, vechi = [], R.PLAFON_USD["pilot"]
     if agent("pilot", SIM.Agent(maxim=True)) != 0:
         pb.append("cel mai rau caz: etapa agent nu s-a incheiat")
-    maxim = R.maxim_absolut("pilot")
+    maxim = R.maxim_ramas("pilot")
     try:
         R.PLAFON_USD["pilot"] = 1.0
         if consilier("pilot", SIM.Transport("cel_mai_rau", 1)) != 4:
@@ -170,23 +178,26 @@ def pas2(rap: dict) -> list[str]:
         if not cond:
             pb.append("traseu complet: " + mesaj)
     try:
-        cere(agent("pilot") == 0 and consilier("pilot", SIM.Transport(seed=3)) == 0, "pilotul nu s-a incheiat")
-        scrie_raport_pilot("pilot")
+        cere(pilot("pilot", 3), "pilotul nu s-a incheiat")
+        initial = C.citeste_json(C.REZULTATE / "pilot" / "poarta.json")
+        cere(not initial["validitate"] and not initial["plafon"], f"porti activate pe date care trebuiau sa treaca: {initial}")
         m = C.SCRIPTS / "prompturi.py"
-        m.write_text(m.read_text(encoding="utf-8") + "\n# corectura simulata\n", encoding="utf-8")
-        C.scrie_json(C.REZULTATE / "repetitie.json", {"trecuta": True, "amprenta_cod": V.amprenta_cod()})
+        C.scrie_atomic(m, m.read_text(encoding="utf-8") + "\n# corectura simulata\n")
+        cere(agent("pilot") == 2, "pilotul se poate continua cu texte schimbate")
         cere(any("mini-pilotul e obligatoriu" in x for x in I.probleme_inghetare()), "mini-pilotul nu e cerut")
-        cere(agent("minipilot") == 0 and consilier("minipilot", SIM.Transport(seed=4)) == 0, "mini-pilotul nu s-a incheiat")
-        scrie_raport_pilot("minipilot")
+        cere(pilot("minipilot", 4), "mini-pilotul nu s-a incheiat")
+        cere(I.ingheata() == 2, "inghetarea trece fara limite finale, preturi si repetitie")
         api.LIMITA_FINALA = lmstudio.LIMITA_FINALA = True
         api.PRETURI_REVERIFICATE = "simulat"
-        # semnalele de validitate ale modelului simulat nu conteaza aici: se verifica doar restul conditiilor
-        ramase = [x for x in I.probleme_inghetare() if "semnal ramas" not in x]
-        cere(not ramase, f"inghetarea refuza: {ramase[:4]}")
-        C.scrie_atomic(C.ROOT / "PROTOCOL.md", I._RAND.sub(lambda _: I.STARE,
-                                                          (C.ROOT / "PROTOCOL.md").read_text(encoding="utf-8")))
-        C.scrie_atomic(C.SUMS, V.text_manifest())
-        cere(not V.verifica_sums(), "manifestul nu e valid")
+        # repetitia in curs nu se poate verifica pe sine: in copie, dovada ei se scrie aici
+        C.scrie_json(C.REZULTATE / "repetitie.json", {"trecuta": True, "amprenta_cod": V.amprenta_cod()})
+        cere(I.ingheata() == 0, f"inghetarea refuza: {I.probleme_inghetare()[:4]}")
+        cere(agent("principal") == 2, "rularea principala porneste fara Git")
+        git_temporar("init", "-q")
+        git_temporar("add", "-A")
+        git_temporar("commit", "-q", "-m", "inghetare simulata")
+        cere(agent("principal") == 2, "rularea principala porneste fara tag")
+        git_temporar("tag", I.TAG)
         cere(agent("principal") == 0, "etapa agent principala nu s-a incheiat")
         cere(consilier("principal", SIM.Transport(seed=5)) == 0, "etapa consilier principala nu s-a incheiat")
         cere(A.executa() == 0, "analiza a esuat")
@@ -196,8 +207,10 @@ def pas2(rap: dict) -> list[str]:
         cere(all(c["valide"] == 288 for c in a["celule"].values()), "celule incomplete")
         cere(all(c["verdict"] != "neestimabil" for c in a["comparatii"]), "comparatii neestimabile")
         tab = (C.REZULTATE / "principal" / "tabele_raport.md").read_text(encoding="utf-8")
-        cere(all(f"## T{i}." in tab for i in range(1, 9)), "tabele lipsa")
+        cere(all(f"## T{i}." in tab for i in range(1, 10)), "tabele lipsa")
         RP.scrie_fise("principal", *RP.esantion_validare())
+        (C.REZULTATE / "principal" / "analiza_incheiata.json").unlink()
+        cere(A.executa() == 2, "analiza se poate repeta dupa pierderea marcajului")
         C.scrie_atomic(SRC / "rezultate" / "repetitie" / "tabele_raport_simulat.md",
                        tab.replace("# Tabelele raportului", "# DATE SIMULATE, nu rezultate — tabelele raportului", 1))
         rap["traseu_complet"] = {"volum": a["volum"], "decizii_pe_date_simulate": a["decizii"]}
@@ -221,7 +234,7 @@ def pas3() -> list[str]:
     p = SRC / "raport" / "schelet_raport.md"
     t = p.read_text(encoding="utf-8") if p.exists() else ""
     return ([f"scheletul raportului nu are „{s.strip()}”" for s in SECTIUNI if s not in t]
-            + [f"scheletul nu indica tabelul T{i}" for i in range(1, 9) if f"T{i}" not in t])
+            + [f"scheletul nu indica tabelul T{i}" for i in range(1, 10) if f"T{i}" not in t])
 
 
 def pas4(rap: dict) -> list[str]:
