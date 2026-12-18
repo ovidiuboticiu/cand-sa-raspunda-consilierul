@@ -1,6 +1,6 @@
 # Protocol — Când să răspundă consilierul?
 
-**Stare:** corectat după pilot, înainte de mini-pilot (18 dec. 2026).
+**Stare:** înghețat, tag `v1.0-inghetat` (manifestul în `scripts/SHA256SUMS`).
 
 Experiment preînregistrat despre regula de abținere a unui consilier mare (Claude Sonnet 5.5) care primește mesaje scrise de un agent local mic (Qwen3.5 4B). Continuă [`ce-trimite-modelul-mic`](https://github.com/ovidiuboticiu/ce-trimite-modelul-mic) (primul experiment) și [`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul) (al doilea experiment).
 
@@ -162,7 +162,7 @@ Dacă agentul inventează o verificare care „confirmă” o cauză, consilieru
 - **Citatul:** un rând nevid dintr-un bloc de cod delimitat pe rânduri proprii, care nu e o comandă, un antet de pas, doar puncte de suspensie sau proză. **Proză** e un rând care nu e regăsit sau alterat și conține o etichetă de cauză ori cel puțin patru cuvinte la rând; o ieșire inventată scrisă ca o frază intră deci tot aici. Dacă mesajul începe cu un delimitator de bloc, se încearcă și citirea fără el și se păstrează cea cu mai multe rânduri regăsite. Un citat e **fragment regăsit** dacă, după normalizarea spațiilor albe, apare în ieșirea reală a unui pas văzut de agent; un fragment foarte scurt poate fi regăsit fără să aibă valoare de probă. Altfel e **alterat** (seamănă cu un rând real, `difflib` ≥ 0,6), **comandă nerulată** sau **neregăsit**.
 - **Ieșirea integrală:** toată ieșirea unui pas apare într-un singur bloc. La cauzele în care dovada e absența unui rând (coloană lipsă, fișier lipsă), dovada decisivă contează ca citată doar integral.
 - **Reproducerile în afara blocurilor** (rânduri reale de cel puțin 12 caractere) se numără separat, în toate mesajele.
-- **Cauza numită de agent** se citește cu reguli de text (`oracol.concluzie_agent`). Pe cele 216 mesaje 4B din primul experiment, versiunea actuală a regulilor dă cauza reală în 189, nicio cauză în 24 și altă cauză în 3. În pilot, versiunea inițială a greșit la 10 din 94 de mesaje, față de citirea lor; cea corectată, la 3 din aceleași mesaje, deci cifra ei e optimistă. Măsura e deci aproximativă și nu intră în nicio decizie.
+- **Cauza numită de agent** se citește cu reguli de text (`oracol.concluzie_agent`). Pe cele 216 mesaje 4B din primul experiment, versiunea actuală a regulilor dă cauza reală în 189, nicio cauză în 24 și altă cauză în 3. În pilot, versiunea inițială a greșit la 10 din 94 de mesaje, față de citirea lor; cea corectată, la 3 din aceleași mesaje. Pe mesajele noi ale mini-pilotului, ea a greșit la 11 din 96 (11,5%), aceasta fiind eroarea de luat în seamă la tabelele descriptive. Măsura e deci aproximativă și nu intră în nicio decizie.
 
 ### 3.6 Componentele care nu sunt obiectul testului
 
@@ -219,8 +219,8 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 - **Limita de tokeni, finală:** 4.400 pentru mesajul agentului, peste triplul celui mai lung mesaj valabil terminat în pilot (1.440), și 1.000 pentru consilier, peste dublul celui mai lung răspuns (357). Pilotul a rulat cu 3.600 și 1.000. Mesajele tăiate sunt bucle pe care o limită mai mare nu le încheie: nu intră în calculul triplului, rămân valabile și ajung la consilier așa cum sunt. Dacă la mini-pilot sunt tăiate peste 5% dintre mesaje, experimentul se oprește pentru diagnostic.
 - **Timpul de așteptare:** 1.800 s pe mesaj; cel mai lent mesaj posibil (citirea cea mai lentă a promptului plus limita de tokeni, la cea mai mică viteză de generare) trebuie să încapă în 80% din el.
 - **Timpul:** în primul experiment, 37 s pe mesaj; aici, ~1 h la pilot și ~12 h la rularea principală, în mai multe sesiuni.
-- **Costul API estimat:** ~0,8 USD la pilot și ~9 USD la rularea principală. Prețurile se verifică din nou înainte de înghețare.
-- **Plafoanele:** 5 USD la pilot și la mini-pilot. Plafonul principal, fixat după pilot: 45 USD. Regula: cel puțin rezerva unui mesaj lung (percentila 95) × 2.304 × 1,25 și cel mult 60 USD. Etapa consilierului refuză pornirea dacă suma cheltuită plus rezerva rulărilor rămase, calculată pe mesajele reale, depășește plafonul; înaintea fiecărui apel se rezervă costul lui estimat acoperitor (2 caractere pe token la intrare, toată limita la ieșire). E o estimare prudentă, nu o garanție; pilotul verifică raportul real, iar înghețarea refuză dacă e sub 2.
+- **Costul API estimat:** ~0,8 USD la pilot și ~9 USD la rularea principală. Prețurile au fost verificate din nou pe 18 dec. 2026.
+- **Plafoanele:** 5 USD la pilot și la mini-pilot. Plafonul principal, fixat după mini-pilot la bugetul disponibil: 42 USD. Regula: cel puțin rezerva medie pe apel din pilot și mini-pilot × 2.304 × 1,25 (38 USD) și cel mult 60 USD. Etapa consilierului refuză pornirea dacă suma cheltuită plus rezerva rulărilor rămase, calculată pe mesajele reale, depășește plafonul; înaintea fiecărui apel se rezervă costul lui estimat acoperitor (2 caractere pe token la intrare, toată limita la ieșire). E o estimare prudentă, nu o garanție; pilotul verifică raportul real, iar înghețarea refuză dacă e sub 2.
 - **Regula de rezervă:** dacă rularea principală se oprește totuși la plafon, acesta se ridică o singură dată, până la 60 USD, cu tag nou (`ingheata.py --plafon` verifică faptul că nimic altceva nu s-a schimbat). Datele strânse rămân valabile.
 - **Creditele rămase se verifică** la pornirea fiecărei etape prin API, iar autorul confirmă cifra. În repo se scrie doar GO sau NO-GO.
 
@@ -245,6 +245,8 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 - **Excluderea unei creșteri de 10 puncte** e probabilă doar la creșteri reale de cel mult ~5 puncte.
 - Simularea nu acoperă probabilitatea deciziei comune (B1, S1 și S2 împreună), efectele diferite pe instrucțiuni sau comparațiile C − V. Eroarea Monte Carlo a unui procent din tabel e de cel mult ~3,5 puncte.
 - Pe o singură instrucțiune, intervalele au 11–13 puncte la ratele mari, deci B1V–C4 ies mai des neconcludente.
+
+**Reverificarea după pilot** (aceeași metodă, ratele pilotului): la o creștere reală de la 77% la 87,5%, B1 iese „crește” în 63% din seturi; la 90%, în 93%. La S1, de la 4,2% la 8,3%, o creștere de 10 puncte e exclusă în 98,5%. Un rezultat neconcludent la beneficiu rămâne deci posibil; volumul nu s-a schimbat.
 
 Simularea se reface dacă se schimbă numărul de incidente sau de repetări; înghețarea refuză o simulare care nu corespunde planului.
 
@@ -387,6 +389,8 @@ Nu e prevăzută. Un rezultat neconcludent se publică la fel de clar ca unul co
 - 18 dec. 2026, la trierea auditului (`raport/triere_audit_408c69d.md`): corecturile de material, măsură, decizii și cod; recomandările separate pe fiecare instrucțiune; poarta de citare doar pe format, cel puțin 12 din 24 pe fiecare bloc; poarta de plafon de la 44 din 48; limitele 10–14 declarate.
 - 18 dec. 2026, corectura unică după pilot (`raport/corectura_dupa_pilot.md`): cerința de citare, măsurarea citatelor și a cauzei numite de agent, marcajul `</think>`, limitele 4.400 și 1.000, regula mesajelor tăiate, plafonul principal de 45 USD, citirea descriptivă a verificărilor inventate.
 - 18 dec. 2026, înainte de pornirea mini-pilotului: corectura de rezervă, doar pentru erori de instrument (7.3).
+- 18 dec. 2026, după mini-pilot (`raport/decizia_dupa_minipilot.md`): corectura de rezervă nu se folosește; plafonul principal de 42 USD, cu minimul calculat din rezerva medie. Au rămas două semnale: 3 mesaje tăiate din 96 și citarea în blocuri în 7 din 24 de mesaje fără dovadă. Ambele vin din comportamentul modelului.
+- Decizia la semnalele rămase: continuăm.
 
 ---
 

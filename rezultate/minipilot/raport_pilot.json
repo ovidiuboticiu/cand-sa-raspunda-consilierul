@@ -1119,7 +1119,7 @@
  "cost": {
   "maxim_pe_apel": 0.015246,
   "proiectie_principal_x1_5": 52.69,
-  "plafon_minim_principal": 44.0,
+  "plafon_minim_principal": 38.0,
   "sold_faza": {
    "cunoscut": 0.807082,
    "apeluri_incerte": 0,

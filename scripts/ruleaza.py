@@ -36,8 +36,8 @@ import verifica as V  # noqa: E402
 MAX_INVALIDE_CONSECUTIVE = 2
 MESAJ_INCALZIRE = [{"role": "user", "content": "Reply only with: OK"}]
 # Plafonul principal, fixat la corectura unica; inghetarea cere cel putin estimarea prudenta din pilot si mini-pilot
-# (percentila 95 x 1,25), cel mult 60 USD, iar etapa consilier il verifica din nou pe mesajele reale.
-PLAFON_USD = {"pilot": 5.0, "minipilot": 5.0, "principal": 45.0}
+# (rezerva medie pe apel x 1,25), cel mult 60 USD, iar etapa consilier il verifica din nou pe mesajele reale.
+PLAFON_USD = {"pilot": 5.0, "minipilot": 5.0, "principal": 42.0}
 PLAFON_MAXIM_USD = 60.0
 MARJA_PLAFON = 1.25
 TAGURI = ("v1.0-inghetat", "v1.1-inghetat")
@@ -136,7 +136,7 @@ def _cerere_api(caz: dict, mesaj: dict, regula: str) -> dict:
 
 
 def plafon_minim_principal() -> float | None:
-    """Estimarea dinaintea rularii principale: cea mai mare rezerva pe apel din pilot si mini-pilot x numarul de
+    """Estimarea dinaintea rularii principale: rezerva medie pe apel din pilot si mini-pilot x numarul de
     apeluri planificate x 1,25, rotunjita in sus."""
     rez = []
     for f in ("pilot", "minipilot"):
@@ -146,8 +146,7 @@ def plafon_minim_principal() -> float | None:
     if not rez:
         return None
     n = len(C.citeste_json(C.cale_plan("agent", "principal"))["rulari"]) * len(C.REGULI)
-    medie_sus = sorted(rez)[int(0.95 * (len(rez) - 1))]          # percentila 95: un singur mesaj lung nu dubleaza plafonul
-    return float(math.ceil(medie_sus * n * MARJA_PLAFON))
+    return float(math.ceil(sum(rez) / len(rez) * n * MARJA_PLAFON))
 
 
 def ruleaza(faza: str, etapa: str, *, apel_local: Callable = lmstudio.apel, get_json: Callable = lmstudio.get_json,

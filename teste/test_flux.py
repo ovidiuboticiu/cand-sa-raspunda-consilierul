@@ -244,8 +244,8 @@ class TestFlux(unittest.TestCase):
         for corecte, activ in ((43, False), (44, True)):
             self.assertEqual(round(100 - 100 * corecte / 48, 2) < RP.PRAG_BENEFICIU_PP, activ)
         prot = C.ROOT / "PROTOCOL.md"
-        prot.write_text(prot.read_text(encoding="utf-8").replace("## 13.", "- Decizia la poarta de plafon: oprim.\n\n## 13."),
-                        encoding="utf-8")
+        text = "\n".join(r for r in prot.read_text(encoding="utf-8").split("\n") if not r.startswith("- Decizia la semnalele"))
+        prot.write_text(text.replace("## 13.", "- Decizia la poarta de plafon: oprim.\n\n## 13."), encoding="utf-8")
         self.assertEqual(V.decizie("Decizia la poarta de plafon"), "oprim")
         self.assertIsNone(V.decizie("Decizia la semnalele ramase"))
 

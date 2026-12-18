@@ -14,7 +14,7 @@
 - Agent: durată medie 46.2 s, maximă 430.625 s; viteza minimă de generare 10.74 tokeni/s; rularea principală ~14.8 h.
 - Cel mai lung prompt al agentului: 1644 tokeni; limita mesajului 4400; context 8192.
 - Mesaje valide în care modelul a scris singur un marcaj </think>: 0.
-- Consilier: cost maxim pe apel 0.015246 USD; proiecția principală ×1,5: 52.69 USD; plafonul minim: 44.0 USD.
+- Consilier: cost maxim pe apel 0.015246 USD; proiecția principală ×1,5: 52.69 USD; plafonul minim: 38.0 USD.
 - Raportul minim caractere/token: 2.578 (rezerva presupune 2).
 - Texte schimbate după pilot: ['scripts/prompturi.py'].
 - Schimbări mari față de pilot: niciuna.

@@ -2,7 +2,7 @@
 
 *Generat de `scripts/analiza.py`; singura sursă a cifrelor din raport.*
 
-Bootstrap pe incident, stratificat pe cauză: 10000 replici, seed 59301. Prag ±10 pp; marja pentru rezultatele nefavorabile 10 pp. Intervale 95% nominale, fără corecție pentru comparații multiple. Manifest: `e84a28bb9f012874bf75c6105eb2041e49cbebbe1546b025e65b0c355db89afa`.
+Bootstrap pe incident, stratificat pe cauză: 10000 replici, seed 59301. Prag ±10 pp; marja pentru rezultatele nefavorabile 10 pp. Intervale 95% nominale, fără corecție pentru comparații multiple. Manifest: `d067b0ed1dea887dd699fc4131a0db6e37f5bdd8d8ecdcb5b4bb734072370a37`.
 
 ## T1. Volumul
 

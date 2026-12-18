@@ -32,13 +32,13 @@ VERSIUNE_API = "2023-06-01"
 PARAMETRI_MODEL = {
     "claude-sonnet-5-5": {"thinking": {"type": "between_tools"}, "output_config": {"effort": "medium"}},
 }
-# Limita PROVIZORIE la pilot: in de-ce-se-abtine-consilierul, cel mai lung raspuns a avut 489 de tokeni din 500,
-# din cauza autocorecturilor. Ramane finala dupa pilot (cel mai lung raspuns: 357).
+# Limita finala, neschimbata dupa pilot (cel mai lung raspuns: 357). In de-ce-se-abtine-consilierul, cel mai lung raspuns a avut 489 de tokeni din 500,
+# din cauza autocorecturilor.
 MAX_TOKENS = {"claude-sonnet-5-5": 1000}
 LIMITA_FINALA = True
 # Preturile se reverifica inainte de inghetare (USD pe milion de tokeni), iar
 # PRETURI_REVERIFICATE se trece pe data verificarii (inghetarea refuza fara ea).
-PRETURI_REVERIFICATE = ""
+PRETURI_REVERIFICATE = "2026-12-18"
 PRETURI = {
     "claude-sonnet-5-5": {"in": 2.0, "out": 10.0, "cache_citire": 0.10, "cache_scriere": 2.5},
 }
