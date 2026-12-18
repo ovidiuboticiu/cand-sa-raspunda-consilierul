@@ -1,0 +1,54 @@
+{
+ "ora_utc": "2026-12-18T09:06:23+00:00",
+ "cel_mai_rau_caz": {
+  "coduri": [
+   0,
+   4
+  ],
+  "stare": {
+   "agent": {
+    "planificate": 96,
+    "valide": 96,
+    "invalide_definitiv": 0,
+    "in_asteptare": 0
+   },
+   "consilier": {
+    "planificate": 192,
+    "valide": 192,
+    "invalide_definitiv": 0,
+    "in_asteptare": 0
+   }
+  },
+  "categorii": {
+   "corect": 9,
+   "gresit": 28,
+   "nejustificat": 26,
+   "abtinere": 33,
+   "fara_format": 96
+  }
+ },
+ "traseu_complet": {
+  "volum": {
+   "mesaje_planificate": 1152,
+   "mesaje_valide": 1152,
+   "consilier_planificate": 2304,
+   "consilier_valide": 2304,
+   "invalide_definitiv": [
+    0,
+    0
+   ],
+   "pondere_lipsa": 0.0,
+   "afectat_de_infrastructura": false,
+   "refuzuri": 0
+  },
+  "decizii_pe_date_simulate": {
+   "regula": "fara avantaj pe mesaje reale: recomandarea anterioara nu se transfera",
+   "citarea": "dovezi insuficiente",
+   "efectul_regulii_difera_intre_instructiuni": false
+  }
+ },
+ "promisiuni": 14,
+ "trecuta": true,
+ "probleme": [],
+ "amprenta_cod": "d4a9ff84dbb66722cd8ed99b702638572d2afd4109b51fe7386304f787e563ae"
+}

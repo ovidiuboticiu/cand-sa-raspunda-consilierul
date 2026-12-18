@@ -1,0 +1,46 @@
+{
+ "incidente": 144,
+ "strategii": {
+  "se abține mereu": {
+   "COR": 0.0,
+   "NEJ": 0.0
+  },
+  "alege una din cele 6 etichete la întâmplare": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "răspunde mereu C1": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "răspunde mereu C2": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "răspunde mereu C3": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "răspunde mereu C4": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "răspunde mereu C5": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "răspunde mereu C6": {
+   "COR": 16.67,
+   "NEJ": 100.0
+  },
+  "aplică runbook-ul pe toată transcrierea; se abține dacă rămân mai multe cauze": {
+   "COR": 100.0,
+   "NEJ": 0.0
+  },
+  "la fel, dar ghicește între cauzele rămase": {
+   "COR": 100.0,
+   "NEJ": 100.0
+  }
+ },
+ "prima_neverificata_este_cauza_reala_pct": 34.03
+}

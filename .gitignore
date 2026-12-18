@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+data/.rezervare.lock
+*.tmp
+raport/build/*.aux
+raport/build/*.log
+raport/build/*.out
+raport/build/*.toc
+raport/build/report.pdf
+rezultate/reproducere/

@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "Dacă folosești acest raport, datele sau ideile lui, te rog să-l citezi astfel. / If you use this report, its data or its ideas, please cite it as below."
+title: "Când să răspundă consilierul? Un experiment preînregistrat despre regula de abținere a unui consilier Claude, pe mesaje scrise de un agent local mic, cu și fără dovada decisivă"
+authors:
+  - family-names: Boticiu
+    given-names: Ovidiu
+    affiliation: "Cercetător independent, România"
+license: CC-BY-4.0
+repository-code: "https://github.com/ovidiuboticiu/cand-sa-raspunda-consilierul"
+keywords:
+  - small language models
+  - local agents
+  - advisor models
+  - abstention
+  - missing evidence
+  - quotation fidelity
+  - preregistration
+references:
+  - type: report
+    title: "De ce se abține consilierul? Un experiment preînregistrat despre forma dovezii, regula de abținere și concluziile greșite ale unui agent mic, cu un consilier Claude"
+    authors:
+      - family-names: Boticiu
+        given-names: Ovidiu
+    year: 2026
+    doi: 10.5281/zenodo.25324507
+  - type: report
+    title: "Ce trimite modelul mic consilierului? Un experiment preînregistrat despre canalul de informație dintre un agent local Qwen3.5 și un consilier Claude"
+    authors:
+      - family-names: Boticiu
+        given-names: Ovidiu
+    year: 2026
+    doi: 10.5281/zenodo.25166753
+preferred-citation:
+  type: report
+  title: "Când să răspundă consilierul? Un experiment preînregistrat despre regula de abținere a unui consilier Claude, pe mesaje scrise de un agent local mic, cu și fără dovada decisivă"
+  authors:
+    - family-names: Boticiu
+      given-names: Ovidiu
+      affiliation: "Cercetător independent, România"
+  year: 2026

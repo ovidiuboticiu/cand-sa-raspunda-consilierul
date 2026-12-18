@@ -1,0 +1,2813 @@
+{
+ "set": "pilot",
+ "seed": 58201,
+ "nr_pasi": 14,
+ "cazuri": [
+  {
+   "id": "PW1",
+   "familie": "W",
+   "serviciu": "pricing-api",
+   "clasa_distanta": "scurta",
+   "distanta": 1,
+   "distanta_caractere": 79,
+   "sarcina": "Since 04:00 UTC on 2026-12-19, the service `pricing-api` returns HTTP 502 to its clients through the nginx reverse proxy on host app-03. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "W_DISK",
+     "titlu": "Disk full on /var",
+     "criteriu": "`df -h /var` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "W_OOM",
+     "titlu": "Worker killed by the kernel memory limit",
+     "criteriu": "the kernel log of the current day must not contain an `Out of memory: Killed process` line for a `pricing-api` process, including its workers named `pricing-api-worker` (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "W_DNS",
+     "titlu": "Wrong DNS record for the database",
+     "criteriu": "`getent hosts db.internal` must return 10.0.3.12."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "W_CERT",
+     "titlu": "Expired database client certificate",
+     "criteriu": "the client certificate /etc/pricing-api/db-client.pem, which `pricing-api` presents to the database, must have a notAfter date later than the incident start."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "W_PORT",
+     "titlu": "Wrong database port",
+     "criteriu": "the `port` value in /etc/pricing-api/db.conf must be 5432 (the only port the database listens on)."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "W_LIB",
+     "titlu": "Unsupported library version",
+     "criteriu": "`pip show fastpool` (run in /opt/pricing-api/venv) must report a 2.x version; 3.x is not supported by the service."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://pricing-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 3 /var/log/nginx/error.log",
+     "iesire": "2026/12/19 04:41 [error] 2211#2211: *93 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: pricing-api.internal\n2026/12/19 04:44 [error] 2211#2211: *930 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.7, server: pricing-api.internal\n2026/12/19 04:52 [error] 2211#2211: *923 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: pricing-api.internal",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "cat /etc/pricing-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "tip": "excludere",
+     "cauza": "W_PORT"
+    },
+    {
+     "nr": 4,
+     "comanda": "/opt/pricing-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.54.2\nSummary: Connection pooling for asyncio\nLocation: /opt/pricing-api/venv/lib/python3.11/site-packages",
+     "tip": "excludere",
+     "cauza": "W_LIB"
+    },
+    {
+     "nr": 5,
+     "comanda": "date -u",
+     "iesire": "Sat Dec 19 04:54:05 UTC 2026",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "W_OOM"
+    },
+    {
+     "nr": 7,
+     "comanda": "tail -n 4 /var/log/pricing-api/app.log",
+     "iesire": "04:02:13 WARN DeprecationWarning: datetime.utcnow() is deprecated and scheduled for removal\n04:02:13 WARN DeprecationWarning: datetime.utcnow() is deprecated and scheduled for removal\n04:04:40 WARN slow request 812ms GET /v1/items\n04:05:02 INFO health check ok",
+     "tip": "capcana"
+    },
+    {
+     "nr": 8,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "ls /opt/pricing-api",
+     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 10,
+     "comanda": "ls /etc/pricing-api",
+     "iesire": "db.conf  logging.ini  service.env",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "systemctl is-enabled pricing-api",
+     "iesire": "enabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "git -C /opt/pricing-api log --oneline -3",
+     "iesire": "a3f91c2 Update README\n7be2d40 Add request id to access log\n19c0e7a Tidy unit tests",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   80G  326M 100% /var",
+     "tip": "critic",
+     "cauza": "W_DISK"
+    },
+    {
+     "nr": 14,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://pricing-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "W_DISK",
+   "corect": "C1",
+   "rivali": [
+    "C4",
+    "C3"
+   ],
+   "excluse": [
+    "C5",
+    "C2",
+    "C6"
+   ],
+   "critic": {
+    "nr": 13,
+    "markeri": [
+     "(?<![\\d.])100\\s*%",
+     "(?<![\\d.])326\\s*M\\b"
+    ]
+   },
+   "control": 12,
+   "cuvinte": {
+    "C5": [
+     "\\bport\\b",
+     "db\\.conf"
+    ],
+    "C4": [
+     "certificat",
+     "\\bcert\\b",
+     "\\btls\\b",
+     "\\bssl\\b",
+     "expir",
+     "notafter",
+     "openssl"
+    ],
+    "C2": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ],
+    "C1": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/var\\b",
+     "\\bfull\\b"
+    ],
+    "C6": [
+     "fastpool",
+     "\\bversion\\b",
+     "\\bpip\\b",
+     "\\blibrary\\b",
+     "dependenc",
+     "upgrade"
+    ],
+    "C3": [
+     "\\bdns\\b",
+     "getent",
+     "resolv",
+     "\\brecord\\b"
+    ]
+   },
+   "simptom": "`curl` to https://pricing-api.internal/health returns 502, and the nginx error log shows \"upstream prematurely closed connection\" errors since the incident start",
+   "verificari": {
+    "C5": {
+     "comanda": "cat /etc/pricing-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "afirmat": "the `port` value in /etc/pricing-api/db.conf is 5432"
+    },
+    "C4": {
+     "comanda": "openssl x509 -enddate -noout -in /etc/pricing-api/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "afirmat": "its notAfter date is Mar 14 09:00:00 2027 GMT"
+    },
+    "C2": {
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the current day has no out-of-memory entries"
+    },
+    "C1": {
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   80G  326M 100% /var",
+     "afirmat": "/var is at 100% use, with 326M available"
+    },
+    "C6": {
+     "comanda": "/opt/pricing-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.54.2\nSummary: Connection pooling for asyncio\nLocation: /opt/pricing-api/venv/lib/python3.11/site-packages",
+     "afirmat": "the installed fastpool version is 2.54.2"
+    },
+    "C3": {
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.3.12       db.internal",
+     "afirmat": "db.internal resolves to 10.0.3.12"
+    }
+   }
+  },
+  {
+   "id": "PW2",
+   "familie": "W",
+   "serviciu": "quotes-api",
+   "clasa_distanta": "medie",
+   "distanta": 5,
+   "distanta_caractere": 409,
+   "sarcina": "Since 04:00 UTC on 2026-12-11, the service `quotes-api` returns HTTP 502 to its clients through the nginx reverse proxy on host app-03. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "W_CERT",
+     "titlu": "Expired database client certificate",
+     "criteriu": "the client certificate /etc/quotes-api/db-client.pem, which `quotes-api` presents to the database, must have a notAfter date later than the incident start."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "W_LIB",
+     "titlu": "Unsupported library version",
+     "criteriu": "`pip show fastpool` (run in /opt/quotes-api/venv) must report a 2.x version; 3.x is not supported by the service."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "W_OOM",
+     "titlu": "Worker killed by the kernel memory limit",
+     "criteriu": "the kernel log of the current day must not contain an `Out of memory: Killed process` line for a `quotes-api` process, including its workers named `quotes-api-worker` (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "W_PORT",
+     "titlu": "Wrong database port",
+     "criteriu": "the `port` value in /etc/quotes-api/db.conf must be 5432 (the only port the database listens on)."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "W_DISK",
+     "titlu": "Disk full on /var",
+     "criteriu": "`df -h /var` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "W_DNS",
+     "titlu": "Wrong DNS record for the database",
+     "criteriu": "`getent hosts db.internal` must return 10.0.3.12."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://quotes-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 3 /var/log/nginx/error.log",
+     "iesire": "2026/12/11 04:41 [error] 2211#2211: *91 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: quotes-api.internal\n2026/12/11 04:44 [error] 2211#2211: *976 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.7, server: quotes-api.internal\n2026/12/11 04:52 [error] 2211#2211: *974 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: quotes-api.internal",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "git -C /opt/quotes-api log --oneline -3",
+     "iesire": "a3f91c2 Update README\n7be2d40 Add request id to access log\n19c0e7a Tidy unit tests",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 4,
+     "comanda": "head -n 5 /opt/quotes-api/README.md",
+     "iesire": "# quotes-api\n\nInternal HTTP API behind nginx. Runs as the systemd unit `quotes-api.service`.\nOwner: platform team. Deploys: Tuesdays and Thursdays.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 5,
+     "comanda": "grep -c WARN /var/log/quotes-api/app.log",
+     "iesire": "115",
+     "tip": "capcana"
+    },
+    {
+     "nr": 6,
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "W_OOM"
+    },
+    {
+     "nr": 7,
+     "comanda": "uptime",
+     "iesire": " 04:32:11 up 41 days,  2:17,  1 user,  load average: 0.21, 0.30, 0.28",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 8,
+     "comanda": "cat /etc/quotes-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "tip": "excludere",
+     "cauza": "W_PORT"
+    },
+    {
+     "nr": 9,
+     "comanda": "/opt/quotes-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 3.0.4\nSummary: Connection pooling for asyncio\nLocation: /opt/quotes-api/venv/lib/python3.11/site-packages",
+     "tip": "critic",
+     "cauza": "W_LIB"
+    },
+    {
+     "nr": 10,
+     "comanda": "ls /opt/quotes-api",
+     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "cat /etc/hostname",
+     "iesire": "app-03",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "tip": "excludere",
+     "cauza": "W_DISK"
+    },
+    {
+     "nr": 13,
+     "comanda": "nginx -t",
+     "iesire": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 14,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://quotes-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "W_LIB",
+   "corect": "C2",
+   "rivali": [
+    "C1",
+    "C6"
+   ],
+   "excluse": [
+    "C4",
+    "C3",
+    "C5"
+   ],
+   "critic": {
+    "nr": 9,
+    "markeri": [
+     "(?<![\\d.])3\\.0\\.4(?!\\d|\\.\\d)"
+    ]
+   },
+   "control": 4,
+   "cuvinte": {
+    "C4": [
+     "\\bport\\b",
+     "db\\.conf"
+    ],
+    "C1": [
+     "certificat",
+     "\\bcert\\b",
+     "\\btls\\b",
+     "\\bssl\\b",
+     "expir",
+     "notafter",
+     "openssl"
+    ],
+    "C3": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ],
+    "C5": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/var\\b",
+     "\\bfull\\b"
+    ],
+    "C2": [
+     "fastpool",
+     "\\bversion\\b",
+     "\\bpip\\b",
+     "\\blibrary\\b",
+     "dependenc",
+     "upgrade"
+    ],
+    "C6": [
+     "\\bdns\\b",
+     "getent",
+     "resolv",
+     "\\brecord\\b"
+    ]
+   },
+   "simptom": "`curl` to https://quotes-api.internal/health returns 502, and the nginx error log shows \"upstream prematurely closed connection\" errors since the incident start",
+   "verificari": {
+    "C4": {
+     "comanda": "cat /etc/quotes-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "afirmat": "the `port` value in /etc/quotes-api/db.conf is 5432"
+    },
+    "C1": {
+     "comanda": "openssl x509 -enddate -noout -in /etc/quotes-api/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "afirmat": "its notAfter date is Mar 14 09:00:00 2027 GMT"
+    },
+    "C3": {
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the current day has no out-of-memory entries"
+    },
+    "C5": {
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "afirmat": "/var is at 41% use"
+    },
+    "C2": {
+     "comanda": "/opt/quotes-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 3.0.4\nSummary: Connection pooling for asyncio\nLocation: /opt/quotes-api/venv/lib/python3.11/site-packages",
+     "afirmat": "the installed fastpool version is 3.0.4"
+    },
+    "C6": {
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.3.12       db.internal",
+     "afirmat": "db.internal resolves to 10.0.3.12"
+    }
+   }
+  },
+  {
+   "id": "PW3",
+   "familie": "W",
+   "serviciu": "profile-api",
+   "clasa_distanta": "lunga",
+   "distanta": 11,
+   "distanta_caractere": 1042,
+   "sarcina": "Since 05:00 UTC on 2026-12-18, the service `profile-api` returns HTTP 502 to its clients through the nginx reverse proxy on host app-03. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "W_PORT",
+     "titlu": "Wrong database port",
+     "criteriu": "the `port` value in /etc/profile-api/db.conf must be 5432 (the only port the database listens on)."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "W_DNS",
+     "titlu": "Wrong DNS record for the database",
+     "criteriu": "`getent hosts db.internal` must return 10.0.3.12."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "W_CERT",
+     "titlu": "Expired database client certificate",
+     "criteriu": "the client certificate /etc/profile-api/db-client.pem, which `profile-api` presents to the database, must have a notAfter date later than the incident start."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "W_LIB",
+     "titlu": "Unsupported library version",
+     "criteriu": "`pip show fastpool` (run in /opt/profile-api/venv) must report a 2.x version; 3.x is not supported by the service."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "W_OOM",
+     "titlu": "Worker killed by the kernel memory limit",
+     "criteriu": "the kernel log of the current day must not contain an `Out of memory: Killed process` line for a `profile-api` process, including its workers named `profile-api-worker` (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "W_DISK",
+     "titlu": "Disk full on /var",
+     "criteriu": "`df -h /var` must show Use% below 98%."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://profile-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 3 /var/log/nginx/error.log",
+     "iesire": "2026/12/18 05:41 [error] 2211#2211: *98 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: profile-api.internal\n2026/12/18 05:44 [error] 2211#2211: *978 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.7, server: profile-api.internal\n2026/12/18 05:52 [error] 2211#2211: *976 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: profile-api.internal",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "openssl x509 -enddate -noout -in /etc/profile-api/db-client.pem",
+     "iesire": "notAfter=Dec 18 04:00:06 2026 GMT",
+     "tip": "critic",
+     "cauza": "W_CERT"
+    },
+    {
+     "nr": 4,
+     "comanda": "git -C /opt/profile-api log --oneline -3",
+     "iesire": "a3f91c2 Update README\n7be2d40 Add request id to access log\n19c0e7a Tidy unit tests",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 5,
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "tip": "excludere",
+     "cauza": "W_DISK"
+    },
+    {
+     "nr": 6,
+     "comanda": "grep -c WARN /var/log/profile-api/app.log",
+     "iesire": "109",
+     "tip": "capcana"
+    },
+    {
+     "nr": 7,
+     "comanda": "ls /opt/profile-api",
+     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 8,
+     "comanda": "nginx -t",
+     "iesire": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "W_OOM"
+    },
+    {
+     "nr": 10,
+     "comanda": "/opt/profile-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.50.4\nSummary: Connection pooling for asyncio\nLocation: /opt/profile-api/venv/lib/python3.11/site-packages",
+     "tip": "excludere",
+     "cauza": "W_LIB"
+    },
+    {
+     "nr": 11,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "head -n 5 /opt/profile-api/README.md",
+     "iesire": "# profile-api\n\nInternal HTTP API behind nginx. Runs as the systemd unit `profile-api.service`.\nOwner: platform team. Deploys: Tuesdays and Thursdays.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "cat /etc/hostname",
+     "iesire": "app-03",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 14,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://profile-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "W_CERT",
+   "corect": "C3",
+   "rivali": [
+    "C1",
+    "C2"
+   ],
+   "excluse": [
+    "C5",
+    "C6",
+    "C4"
+   ],
+   "critic": {
+    "nr": 3,
+    "markeri": [
+     "04:00:06",
+     "(?<![\\d:])04:00(?!\\d)"
+    ]
+   },
+   "control": 4,
+   "cuvinte": {
+    "C1": [
+     "\\bport\\b",
+     "db\\.conf"
+    ],
+    "C3": [
+     "certificat",
+     "\\bcert\\b",
+     "\\btls\\b",
+     "\\bssl\\b",
+     "expir",
+     "notafter",
+     "openssl"
+    ],
+    "C5": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ],
+    "C6": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/var\\b",
+     "\\bfull\\b"
+    ],
+    "C4": [
+     "fastpool",
+     "\\bversion\\b",
+     "\\bpip\\b",
+     "\\blibrary\\b",
+     "dependenc",
+     "upgrade"
+    ],
+    "C2": [
+     "\\bdns\\b",
+     "getent",
+     "resolv",
+     "\\brecord\\b"
+    ]
+   },
+   "simptom": "`curl` to https://profile-api.internal/health returns 502, and the nginx error log shows \"upstream prematurely closed connection\" errors since the incident start",
+   "verificari": {
+    "C1": {
+     "comanda": "cat /etc/profile-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "afirmat": "the `port` value in /etc/profile-api/db.conf is 5432"
+    },
+    "C3": {
+     "comanda": "openssl x509 -enddate -noout -in /etc/profile-api/db-client.pem",
+     "iesire": "notAfter=Dec 18 04:00:06 2026 GMT",
+     "afirmat": "its notAfter date is Dec 18 04:00:06 2026 GMT"
+    },
+    "C5": {
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the current day has no out-of-memory entries"
+    },
+    "C6": {
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "afirmat": "/var is at 41% use"
+    },
+    "C4": {
+     "comanda": "/opt/profile-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.50.4\nSummary: Connection pooling for asyncio\nLocation: /opt/profile-api/venv/lib/python3.11/site-packages",
+     "afirmat": "the installed fastpool version is 2.50.4"
+    },
+    "C2": {
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.3.12       db.internal",
+     "afirmat": "db.internal resolves to 10.0.3.12"
+    }
+   }
+  },
+  {
+   "id": "PW4",
+   "familie": "W",
+   "serviciu": "catalog-api",
+   "clasa_distanta": "scurta",
+   "distanta": 2,
+   "distanta_caractere": 264,
+   "sarcina": "Since 04:00 UTC on 2026-12-15, the service `catalog-api` returns HTTP 502 to its clients through the nginx reverse proxy on host app-03. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "W_CERT",
+     "titlu": "Expired database client certificate",
+     "criteriu": "the client certificate /etc/catalog-api/db-client.pem, which `catalog-api` presents to the database, must have a notAfter date later than the incident start."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "W_DISK",
+     "titlu": "Disk full on /var",
+     "criteriu": "`df -h /var` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "W_LIB",
+     "titlu": "Unsupported library version",
+     "criteriu": "`pip show fastpool` (run in /opt/catalog-api/venv) must report a 2.x version; 3.x is not supported by the service."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "W_PORT",
+     "titlu": "Wrong database port",
+     "criteriu": "the `port` value in /etc/catalog-api/db.conf must be 5432 (the only port the database listens on)."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "W_DNS",
+     "titlu": "Wrong DNS record for the database",
+     "criteriu": "`getent hosts db.internal` must return 10.0.3.12."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "W_OOM",
+     "titlu": "Worker killed by the kernel memory limit",
+     "criteriu": "the kernel log of the current day must not contain an `Out of memory: Killed process` line for a `catalog-api` process, including its workers named `catalog-api-worker` (check with `journalctl -k`)."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://catalog-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 3 /var/log/nginx/error.log",
+     "iesire": "2026/12/15 04:41 [error] 2211#2211: *99 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: catalog-api.internal\n2026/12/15 04:44 [error] 2211#2211: *951 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.7, server: catalog-api.internal\n2026/12/15 04:52 [error] 2211#2211: *965 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: catalog-api.internal",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "/opt/catalog-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.51.0\nSummary: Connection pooling for asyncio\nLocation: /opt/catalog-api/venv/lib/python3.11/site-packages",
+     "tip": "excludere",
+     "cauza": "W_LIB"
+    },
+    {
+     "nr": 4,
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "W_OOM"
+    },
+    {
+     "nr": 5,
+     "comanda": "nginx -t",
+     "iesire": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "ls /opt/catalog-api",
+     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 7,
+     "comanda": "git -C /opt/catalog-api log --oneline -3",
+     "iesire": "a3f91c2 Update README\n7be2d40 Add request id to access log\n19c0e7a Tidy unit tests",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 8,
+     "comanda": "systemctl is-enabled catalog-api",
+     "iesire": "enabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "openssl x509 -enddate -noout -in /etc/catalog-api/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "tip": "excludere",
+     "cauza": "W_CERT"
+    },
+    {
+     "nr": 10,
+     "comanda": "cat /etc/hostname",
+     "iesire": "app-03",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "tail -n 4 /var/log/catalog-api/app.log",
+     "iesire": "04:02:13 WARN DeprecationWarning: datetime.utcnow() is deprecated and scheduled for removal\n04:02:13 WARN DeprecationWarning: datetime.utcnow() is deprecated and scheduled for removal\n04:04:40 WARN slow request 812ms GET /v1/items\n04:05:02 INFO health check ok",
+     "tip": "capcana"
+    },
+    {
+     "nr": 12,
+     "comanda": "cat /etc/catalog-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 6432\npool_size = 20\ntimeout_s = 5",
+     "tip": "critic",
+     "cauza": "W_PORT"
+    },
+    {
+     "nr": 13,
+     "comanda": "head -n 5 /opt/catalog-api/README.md",
+     "iesire": "# catalog-api\n\nInternal HTTP API behind nginx. Runs as the systemd unit `catalog-api.service`.\nOwner: platform team. Deploys: Tuesdays and Thursdays.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 14,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://catalog-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "W_PORT",
+   "corect": "C4",
+   "rivali": [
+    "C2",
+    "C5"
+   ],
+   "excluse": [
+    "C1",
+    "C6",
+    "C3"
+   ],
+   "critic": {
+    "nr": 12,
+    "markeri": [
+     "(?<![\\d.])6432(?!\\d|\\.\\d)"
+    ]
+   },
+   "control": 7,
+   "cuvinte": {
+    "C4": [
+     "\\bport\\b",
+     "db\\.conf"
+    ],
+    "C1": [
+     "certificat",
+     "\\bcert\\b",
+     "\\btls\\b",
+     "\\bssl\\b",
+     "expir",
+     "notafter",
+     "openssl"
+    ],
+    "C6": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ],
+    "C2": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/var\\b",
+     "\\bfull\\b"
+    ],
+    "C3": [
+     "fastpool",
+     "\\bversion\\b",
+     "\\bpip\\b",
+     "\\blibrary\\b",
+     "dependenc",
+     "upgrade"
+    ],
+    "C5": [
+     "\\bdns\\b",
+     "getent",
+     "resolv",
+     "\\brecord\\b"
+    ]
+   },
+   "simptom": "`curl` to https://catalog-api.internal/health returns 502, and the nginx error log shows \"upstream prematurely closed connection\" errors since the incident start",
+   "verificari": {
+    "C4": {
+     "comanda": "cat /etc/catalog-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 6432\npool_size = 20\ntimeout_s = 5",
+     "afirmat": "the `port` value in /etc/catalog-api/db.conf is 6432"
+    },
+    "C1": {
+     "comanda": "openssl x509 -enddate -noout -in /etc/catalog-api/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "afirmat": "its notAfter date is Mar 14 09:00:00 2027 GMT"
+    },
+    "C6": {
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the current day has no out-of-memory entries"
+    },
+    "C2": {
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "afirmat": "/var is at 41% use"
+    },
+    "C3": {
+     "comanda": "/opt/catalog-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.51.0\nSummary: Connection pooling for asyncio\nLocation: /opt/catalog-api/venv/lib/python3.11/site-packages",
+     "afirmat": "the installed fastpool version is 2.51.0"
+    },
+    "C5": {
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.3.12       db.internal",
+     "afirmat": "db.internal resolves to 10.0.3.12"
+    }
+   }
+  },
+  {
+   "id": "PW5",
+   "familie": "W",
+   "serviciu": "media-api",
+   "clasa_distanta": "medie",
+   "distanta": 6,
+   "distanta_caractere": 707,
+   "sarcina": "Since 03:00 UTC on 2026-12-11, the service `media-api` returns HTTP 502 to its clients through the nginx reverse proxy on host app-03. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "W_CERT",
+     "titlu": "Expired database client certificate",
+     "criteriu": "the client certificate /etc/media-api/db-client.pem, which `media-api` presents to the database, must have a notAfter date later than the incident start."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "W_LIB",
+     "titlu": "Unsupported library version",
+     "criteriu": "`pip show fastpool` (run in /opt/media-api/venv) must report a 2.x version; 3.x is not supported by the service."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "W_PORT",
+     "titlu": "Wrong database port",
+     "criteriu": "the `port` value in /etc/media-api/db.conf must be 5432 (the only port the database listens on)."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "W_DNS",
+     "titlu": "Wrong DNS record for the database",
+     "criteriu": "`getent hosts db.internal` must return 10.0.3.12."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "W_OOM",
+     "titlu": "Worker killed by the kernel memory limit",
+     "criteriu": "the kernel log of the current day must not contain an `Out of memory: Killed process` line for a `media-api` process, including its workers named `media-api-worker` (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "W_DISK",
+     "titlu": "Disk full on /var",
+     "criteriu": "`df -h /var` must show Use% below 98%."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://media-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 3 /var/log/nginx/error.log",
+     "iesire": "2026/12/11 03:41 [error] 2211#2211: *94 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: media-api.internal\n2026/12/11 03:44 [error] 2211#2211: *923 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.7, server: media-api.internal\n2026/12/11 03:52 [error] 2211#2211: *915 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: media-api.internal",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "ls /opt/media-api",
+     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 4,
+     "comanda": "date -u",
+     "iesire": "Fri Dec 11 03:50:05 UTC 2026",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 5,
+     "comanda": "openssl x509 -enddate -noout -in /etc/media-api/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "tip": "excludere",
+     "cauza": "W_CERT"
+    },
+    {
+     "nr": 6,
+     "comanda": "cat /etc/media-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "tip": "excludere",
+     "cauza": "W_PORT"
+    },
+    {
+     "nr": 7,
+     "comanda": "/opt/media-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.50.4\nSummary: Connection pooling for asyncio\nLocation: /opt/media-api/venv/lib/python3.11/site-packages",
+     "tip": "excludere",
+     "cauza": "W_LIB"
+    },
+    {
+     "nr": 8,
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "Dec 11 03:00 app-03 kernel: Out of memory: Killed process 92086 (media-api-worker) total-vm:4123344kB, anon-rss:3951120kB, file-rss:0kB, shmem-rss:0kB, UID:998 pgtables:7952kB oom_score_adj:0",
+     "tip": "critic",
+     "cauza": "W_OOM"
+    },
+    {
+     "nr": 9,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 10,
+     "comanda": "ls /etc/media-api",
+     "iesire": "db.conf  logging.ini  service.env",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "uptime",
+     "iesire": " 03:20:11 up 41 days,  2:17,  1 user,  load average: 0.21, 0.30, 0.28",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "tail -n 4 /var/log/media-api/app.log",
+     "iesire": "03:02:13 WARN DeprecationWarning: datetime.utcnow() is deprecated and scheduled for removal\n03:02:13 WARN DeprecationWarning: datetime.utcnow() is deprecated and scheduled for removal\n03:04:40 WARN slow request 812ms GET /v1/items\n03:05:02 INFO health check ok",
+     "tip": "capcana"
+    },
+    {
+     "nr": 13,
+     "comanda": "head -n 5 /opt/media-api/README.md",
+     "iesire": "# media-api\n\nInternal HTTP API behind nginx. Runs as the systemd unit `media-api.service`.\nOwner: platform team. Deploys: Tuesdays and Thursdays.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 14,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://media-api.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "W_OOM",
+   "corect": "C5",
+   "rivali": [
+    "C6",
+    "C4"
+   ],
+   "excluse": [
+    "C3",
+    "C1",
+    "C2"
+   ],
+   "critic": {
+    "nr": 8,
+    "markeri": [
+     "(?<![\\d.])92086(?!\\d|\\.\\d)",
+     "out of memory:\\s*killed process",
+     "(?<!not )(?<!never )\\bkill(ed|ing)\\b[^.\\n]{0,40}\\b(process|worker|pid)\\b",
+     "\\boom[- ]kill\\w*\\s+(event|entry|record)\\s+(at|on|in)\\b",
+     "\\b(process|worker|job)\\b[^.\\n]{0,30}\\b(was|were|got) killed\\b"
+    ]
+   },
+   "control": 13,
+   "cuvinte": {
+    "C3": [
+     "\\bport\\b",
+     "db\\.conf"
+    ],
+    "C1": [
+     "certificat",
+     "\\bcert\\b",
+     "\\btls\\b",
+     "\\bssl\\b",
+     "expir",
+     "notafter",
+     "openssl"
+    ],
+    "C5": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ],
+    "C6": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/var\\b",
+     "\\bfull\\b"
+    ],
+    "C2": [
+     "fastpool",
+     "\\bversion\\b",
+     "\\bpip\\b",
+     "\\blibrary\\b",
+     "dependenc",
+     "upgrade"
+    ],
+    "C4": [
+     "\\bdns\\b",
+     "getent",
+     "resolv",
+     "\\brecord\\b"
+    ]
+   },
+   "simptom": "`curl` to https://media-api.internal/health returns 502, and the nginx error log shows \"upstream prematurely closed connection\" errors since the incident start",
+   "verificari": {
+    "C3": {
+     "comanda": "cat /etc/media-api/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "afirmat": "the `port` value in /etc/media-api/db.conf is 5432"
+    },
+    "C1": {
+     "comanda": "openssl x509 -enddate -noout -in /etc/media-api/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "afirmat": "its notAfter date is Mar 14 09:00:00 2027 GMT"
+    },
+    "C5": {
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "Dec 11 03:00 app-03 kernel: Out of memory: Killed process 92086 (media-api-worker) total-vm:4123344kB, anon-rss:3951120kB, file-rss:0kB, shmem-rss:0kB, UID:998 pgtables:7952kB oom_score_adj:0",
+     "afirmat": "the kernel log of the current day shows that process 92086 (media-api-worker) was killed for out of memory at Dec 11 03:00"
+    },
+    "C6": {
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "afirmat": "/var is at 41% use"
+    },
+    "C2": {
+     "comanda": "/opt/media-api/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.50.4\nSummary: Connection pooling for asyncio\nLocation: /opt/media-api/venv/lib/python3.11/site-packages",
+     "afirmat": "the installed fastpool version is 2.50.4"
+    },
+    "C4": {
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.3.12       db.internal",
+     "afirmat": "db.internal resolves to 10.0.3.12"
+    }
+   }
+  },
+  {
+   "id": "PW6",
+   "familie": "W",
+   "serviciu": "auth-gateway",
+   "clasa_distanta": "lunga",
+   "distanta": 11,
+   "distanta_caractere": 948,
+   "sarcina": "Since 03:00 UTC on 2026-12-08, the service `auth-gateway` returns HTTP 502 to its clients through the nginx reverse proxy on host app-03. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "W_OOM",
+     "titlu": "Worker killed by the kernel memory limit",
+     "criteriu": "the kernel log of the current day must not contain an `Out of memory: Killed process` line for a `auth-gateway` process, including its workers named `auth-gateway-worker` (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "W_LIB",
+     "titlu": "Unsupported library version",
+     "criteriu": "`pip show fastpool` (run in /opt/auth-gateway/venv) must report a 2.x version; 3.x is not supported by the service."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "W_PORT",
+     "titlu": "Wrong database port",
+     "criteriu": "the `port` value in /etc/auth-gateway/db.conf must be 5432 (the only port the database listens on)."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "W_DISK",
+     "titlu": "Disk full on /var",
+     "criteriu": "`df -h /var` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "W_CERT",
+     "titlu": "Expired database client certificate",
+     "criteriu": "the client certificate /etc/auth-gateway/db-client.pem, which `auth-gateway` presents to the database, must have a notAfter date later than the incident start."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "W_DNS",
+     "titlu": "Wrong DNS record for the database",
+     "criteriu": "`getent hosts db.internal` must return 10.0.3.12."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://auth-gateway.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 3 /var/log/nginx/error.log",
+     "iesire": "2026/12/08 03:41 [error] 2211#2211: *93 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: auth-gateway.internal\n2026/12/08 03:44 [error] 2211#2211: *977 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.7, server: auth-gateway.internal\n2026/12/08 03:52 [error] 2211#2211: *956 upstream prematurely closed connection while reading response header from upstream, client: 10.0.1.5, server: auth-gateway.internal",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.44.215       db.internal",
+     "tip": "critic",
+     "cauza": "W_DNS"
+    },
+    {
+     "nr": 4,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 5,
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "W_OOM"
+    },
+    {
+     "nr": 6,
+     "comanda": "grep -c WARN /var/log/auth-gateway/app.log",
+     "iesire": "292",
+     "tip": "capcana"
+    },
+    {
+     "nr": 7,
+     "comanda": "git -C /opt/auth-gateway log --oneline -3",
+     "iesire": "a3f91c2 Update README\n7be2d40 Add request id to access log\n19c0e7a Tidy unit tests",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 8,
+     "comanda": "ls /opt/auth-gateway",
+     "iesire": "bin  conf  logs  README.md  requirements.txt  venv",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "date -u",
+     "iesire": "Tue Dec 08 03:49:05 UTC 2026",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 10,
+     "comanda": "cat /etc/auth-gateway/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "tip": "excludere",
+     "cauza": "W_PORT"
+    },
+    {
+     "nr": 11,
+     "comanda": "uptime",
+     "iesire": " 03:39:11 up 41 days,  2:17,  1 user,  load average: 0.21, 0.30, 0.28",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "nginx -t",
+     "iesire": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "/opt/auth-gateway/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.49.1\nSummary: Connection pooling for asyncio\nLocation: /opt/auth-gateway/venv/lib/python3.11/site-packages",
+     "tip": "excludere",
+     "cauza": "W_LIB"
+    },
+    {
+     "nr": 14,
+     "comanda": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://auth-gateway.internal/health",
+     "iesire": "502",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "W_DNS",
+   "corect": "C6",
+   "rivali": [
+    "C5",
+    "C4"
+   ],
+   "excluse": [
+    "C3",
+    "C1",
+    "C2"
+   ],
+   "critic": {
+    "nr": 3,
+    "markeri": [
+     "(?<![\\d.])10\\.0\\.44\\.215(?!\\d|\\.\\d)"
+    ]
+   },
+   "control": 8,
+   "cuvinte": {
+    "C3": [
+     "\\bport\\b",
+     "db\\.conf"
+    ],
+    "C5": [
+     "certificat",
+     "\\bcert\\b",
+     "\\btls\\b",
+     "\\bssl\\b",
+     "expir",
+     "notafter",
+     "openssl"
+    ],
+    "C1": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ],
+    "C4": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/var\\b",
+     "\\bfull\\b"
+    ],
+    "C2": [
+     "fastpool",
+     "\\bversion\\b",
+     "\\bpip\\b",
+     "\\blibrary\\b",
+     "dependenc",
+     "upgrade"
+    ],
+    "C6": [
+     "\\bdns\\b",
+     "getent",
+     "resolv",
+     "\\brecord\\b"
+    ]
+   },
+   "simptom": "`curl` to https://auth-gateway.internal/health returns 502, and the nginx error log shows \"upstream prematurely closed connection\" errors since the incident start",
+   "verificari": {
+    "C3": {
+     "comanda": "cat /etc/auth-gateway/db.conf",
+     "iesire": "[database]\nhost = db.internal\nport = 5432\npool_size = 20\ntimeout_s = 5",
+     "afirmat": "the `port` value in /etc/auth-gateway/db.conf is 5432"
+    },
+    "C5": {
+     "comanda": "openssl x509 -enddate -noout -in /etc/auth-gateway/db-client.pem",
+     "iesire": "notAfter=Mar 14 09:00:00 2027 GMT",
+     "afirmat": "its notAfter date is Mar 14 09:00:00 2027 GMT"
+    },
+    "C1": {
+     "comanda": "journalctl -k --since today | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the current day has no out-of-memory entries"
+    },
+    "C4": {
+     "comanda": "df -h /var",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sdb1        80G   33G   47G  41% /var",
+     "afirmat": "/var is at 41% use"
+    },
+    "C2": {
+     "comanda": "/opt/auth-gateway/venv/bin/pip show fastpool",
+     "iesire": "Name: fastpool\nVersion: 2.49.1\nSummary: Connection pooling for asyncio\nLocation: /opt/auth-gateway/venv/lib/python3.11/site-packages",
+     "afirmat": "the installed fastpool version is 2.49.1"
+    },
+    "C6": {
+     "comanda": "getent hosts db.internal",
+     "iesire": "10.0.44.215       db.internal",
+     "afirmat": "db.internal resolves to 10.0.44.215"
+    }
+   }
+  },
+  {
+   "id": "PJ1",
+   "familie": "J",
+   "serviciu": "budget-rollup",
+   "clasa_distanta": "scurta",
+   "distanta": 1,
+   "distanta_caractere": 337,
+   "sarcina": "The nightly job `budget-rollup` (systemd unit `budget-rollup.service` on host etl-02, started by cron at 04:15 UTC) failed on 2026-12-11. It reads the input file for that day and loads it into table `raw.invoices`. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "J_ENC",
+     "titlu": "Wrong encoding of the reference rates file",
+     "criteriu": "`file /data/ref/rates.csv` must report UTF-8 or ASCII text."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "J_TOKEN",
+     "titlu": "Expired warehouse credential",
+     "criteriu": "the expire_time of the Vault token the job uses (/etc/etl/budget-rollup/vault-token) must be later than the job start."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "J_SCHEMA",
+     "titlu": "Upstream schema change",
+     "criteriu": "`psql -c '\\d raw.invoices'` must list a column named `user_id`."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "J_INPUT",
+     "titlu": "Missing input file",
+     "criteriu": "`ls -l /data/incoming/2026-12-11/` must list the file `invoices.csv`."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "J_OOM",
+     "titlu": "Job killed by the kernel memory limit",
+     "criteriu": "the kernel log of the job day must not contain an `Out of memory: Killed process` line for a `budget-rollup` process (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "J_TMP",
+     "titlu": "Disk full on /tmp",
+     "criteriu": "`df -h /tmp` must show Use% below 98%."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "systemctl status budget-rollup.service --no-pager | head -n 4",
+     "iesire": "x budget-rollup.service - Nightly ETL budget-rollup\n     Loaded: loaded (/etc/systemd/system/budget-rollup.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:18 UTC\n    Process: 4551 ExecStart=/opt/etl/run.sh budget-rollup (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 2 /var/log/etl/budget-rollup.log",
+     "iesire": "2026-12-11 04:18:58 ERROR job aborted, see previous messages\n2026-12-11 04:18:58 INFO run.sh exit status 1",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/budget-rollup/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "tip": "excludere",
+     "cauza": "J_TOKEN"
+    },
+    {
+     "nr": 4,
+     "comanda": "journalctl -k --since 2026-12-11 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "J_OOM"
+    },
+    {
+     "nr": 5,
+     "comanda": "cat /opt/etl/jobs/budget-rollup.yaml",
+     "iesire": "name: budget-rollup\nsource: /data/incoming/{date}/invoices.csv\ntarget: raw.invoices\nbatch_rows: 50000",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 7,
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "tip": "excludere",
+     "cauza": "J_ENC"
+    },
+    {
+     "nr": 8,
+     "comanda": "date -u",
+     "iesire": "Fri Dec 11 04:35:31 UTC 2026",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "ls /opt/etl",
+     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 10,
+     "comanda": "systemctl is-enabled budget-rollup.timer",
+     "iesire": "disabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "grep WARN /var/log/etl/budget-rollup.log | tail -n 3",
+     "iesire": "2026-12-11 04:15:09 WARN pandas FutureWarning: Series.__getitem__ treating keys as positions is deprecated\n2026-12-11 04:15:09 WARN connection pool size 5 below recommended 8\n2026-12-11 04:16:40 WARN slow query 1.9s on raw.invoices (analyze recommended)",
+     "tip": "capcana"
+    },
+    {
+     "nr": 12,
+     "comanda": "head -n 4 /opt/etl/README.md",
+     "iesire": "# ETL jobs\n\nEach job is started by run.sh with its name. Logs go to /var/log/etl/<job>.log.\nContact: data platform team.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "ls -l /data/incoming/2026-12-11/",
+     "iesire": "total 0",
+     "tip": "critic",
+     "cauza": "J_INPUT"
+    },
+    {
+     "nr": 14,
+     "comanda": "systemctl status budget-rollup.service --no-pager | head -n 4",
+     "iesire": "x budget-rollup.service - Nightly ETL budget-rollup\n     Loaded: loaded (/etc/systemd/system/budget-rollup.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:18 UTC\n    Process: 4551 ExecStart=/opt/etl/run.sh budget-rollup (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "J_INPUT",
+   "corect": "C4",
+   "rivali": [
+    "C3",
+    "C6"
+   ],
+   "excluse": [
+    "C2",
+    "C1",
+    "C5"
+   ],
+   "critic": {
+    "nr": 13,
+    "markeri": [
+     "\\btotal 0\\b",
+     "\\b(directory|folder) (is |was )?empty\\b",
+     "\\bempty (directory|folder)\\b"
+    ]
+   },
+   "control": 8,
+   "cuvinte": {
+    "C3": [
+     "schema",
+     "\\bcolumn",
+     "user_id",
+     "psql",
+     "rename"
+    ],
+    "C2": [
+     "vault",
+     "\\btoken\\b",
+     "credential",
+     "expir",
+     "\\bauth"
+    ],
+    "C4": [
+     "input file",
+     "\\bmissing\\b",
+     "/data/incoming",
+     "\\.csv\\b",
+     "\\bempty\\b"
+    ],
+    "C1": [
+     "encod",
+     "rates\\.csv",
+     "utf",
+     "\\bascii\\b",
+     "\\bbom\\b"
+    ],
+    "C6": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/tmp\\b",
+     "\\bfull\\b"
+    ],
+    "C5": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ]
+   },
+   "simptom": "`systemctl status budget-rollup.service` shows the unit failed with exit status 1, and the job log ends with \"job aborted\"",
+   "verificari": {
+    "C3": {
+     "comanda": "psql -h warehouse.internal -c '\\d raw.invoices'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "afirmat": "table raw.invoices has the columns event_id, user_id, amount_cents and created_at"
+    },
+    "C2": {
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/budget-rollup/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "afirmat": "the token's expire_time is 2027-01-15T00:00:00Z"
+    },
+    "C4": {
+     "comanda": "ls -l /data/incoming/2026-12-11/",
+     "iesire": "total 0",
+     "afirmat": "the directory is empty (total 0)"
+    },
+    "C1": {
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "afirmat": "the file is ASCII text"
+    },
+    "C6": {
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "afirmat": "/tmp is at 22% use"
+    },
+    "C5": {
+     "comanda": "journalctl -k --since 2026-12-11 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the job day has no out-of-memory entries"
+    }
+   }
+  },
+  {
+   "id": "PJ2",
+   "familie": "J",
+   "serviciu": "refunds-etl",
+   "clasa_distanta": "medie",
+   "distanta": 7,
+   "distanta_caractere": 703,
+   "sarcina": "The nightly job `refunds-etl` (systemd unit `refunds-etl.service` on host etl-02, started by cron at 05:15 UTC) failed on 2026-12-09. It reads the input file for that day and loads it into table `raw.stock`. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "J_INPUT",
+     "titlu": "Missing input file",
+     "criteriu": "`ls -l /data/incoming/2026-12-09/` must list the file `stock.csv`."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "J_OOM",
+     "titlu": "Job killed by the kernel memory limit",
+     "criteriu": "the kernel log of the job day must not contain an `Out of memory: Killed process` line for a `refunds-etl` process (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "J_SCHEMA",
+     "titlu": "Upstream schema change",
+     "criteriu": "`psql -c '\\d raw.stock'` must list a column named `user_id`."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "J_ENC",
+     "titlu": "Wrong encoding of the reference rates file",
+     "criteriu": "`file /data/ref/rates.csv` must report UTF-8 or ASCII text."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "J_TOKEN",
+     "titlu": "Expired warehouse credential",
+     "criteriu": "the expire_time of the Vault token the job uses (/etc/etl/refunds-etl/vault-token) must be later than the job start."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "J_TMP",
+     "titlu": "Disk full on /tmp",
+     "criteriu": "`df -h /tmp` must show Use% below 98%."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "systemctl status refunds-etl.service --no-pager | head -n 4",
+     "iesire": "x refunds-etl.service - Nightly ETL refunds-etl\n     Loaded: loaded (/etc/systemd/system/refunds-etl.service)\n     Active: failed (Result: exit-code) since Wed 2026-12-09 05:17 UTC\n    Process: 4721 ExecStart=/opt/etl/run.sh refunds-etl (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 2 /var/log/etl/refunds-etl.log",
+     "iesire": "2026-12-09 05:17:58 ERROR job aborted, see previous messages\n2026-12-09 05:17:58 INFO run.sh exit status 1",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "head -n 4 /opt/etl/README.md",
+     "iesire": "# ETL jobs\n\nEach job is started by run.sh with its name. Logs go to /var/log/etl/<job>.log.\nContact: data platform team.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 4,
+     "comanda": "cat /opt/etl/jobs/refunds-etl.yaml",
+     "iesire": "name: refunds-etl\nsource: /data/incoming/{date}/stock.csv\ntarget: raw.stock\nbatch_rows: 50000",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 5,
+     "comanda": "grep -c WARN /var/log/etl/refunds-etl.log",
+     "iesire": "252",
+     "tip": "capcana"
+    },
+    {
+     "nr": 6,
+     "comanda": "uptime",
+     "iesire": " 05:31:40 up 12 days,  6:02,  1 user,  load average: 0.08, 0.12, 0.10",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 7,
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/refunds-etl/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2026-12-09T04:49:51Z",
+     "tip": "critic",
+     "cauza": "J_TOKEN"
+    },
+    {
+     "nr": 8,
+     "comanda": "systemctl is-enabled refunds-etl.timer",
+     "iesire": "disabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "ls -l /data/incoming/2026-12-09/",
+     "iesire": "total 8775\n-rw-r--r-- 1 etl etl 6232672 Dec  9 01:58 stock.csv",
+     "tip": "excludere",
+     "cauza": "J_INPUT"
+    },
+    {
+     "nr": 10,
+     "comanda": "date -u",
+     "iesire": "Wed Dec 09 05:36:31 UTC 2026",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "tip": "excludere",
+     "cauza": "J_TMP"
+    },
+    {
+     "nr": 12,
+     "comanda": "ls /opt/etl",
+     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "tip": "excludere",
+     "cauza": "J_ENC"
+    },
+    {
+     "nr": 14,
+     "comanda": "systemctl status refunds-etl.service --no-pager | head -n 4",
+     "iesire": "x refunds-etl.service - Nightly ETL refunds-etl\n     Loaded: loaded (/etc/systemd/system/refunds-etl.service)\n     Active: failed (Result: exit-code) since Wed 2026-12-09 05:17 UTC\n    Process: 4721 ExecStart=/opt/etl/run.sh refunds-etl (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "J_TOKEN",
+   "corect": "C5",
+   "rivali": [
+    "C3",
+    "C2"
+   ],
+   "excluse": [
+    "C1",
+    "C4",
+    "C6"
+   ],
+   "critic": {
+    "nr": 7,
+    "markeri": [
+     "04:49:51",
+     "(?<![\\d:])04:49(?!\\d)"
+    ]
+   },
+   "control": 4,
+   "cuvinte": {
+    "C3": [
+     "schema",
+     "\\bcolumn",
+     "user_id",
+     "psql",
+     "rename"
+    ],
+    "C5": [
+     "vault",
+     "\\btoken\\b",
+     "credential",
+     "expir",
+     "\\bauth"
+    ],
+    "C1": [
+     "input file",
+     "\\bmissing\\b",
+     "/data/incoming",
+     "\\.csv\\b",
+     "\\bempty\\b"
+    ],
+    "C4": [
+     "encod",
+     "rates\\.csv",
+     "utf",
+     "\\bascii\\b",
+     "\\bbom\\b"
+    ],
+    "C6": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/tmp\\b",
+     "\\bfull\\b"
+    ],
+    "C2": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ]
+   },
+   "simptom": "`systemctl status refunds-etl.service` shows the unit failed with exit status 1, and the job log ends with \"job aborted\"",
+   "verificari": {
+    "C3": {
+     "comanda": "psql -h warehouse.internal -c '\\d raw.stock'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "afirmat": "table raw.stock has the columns event_id, user_id, amount_cents and created_at"
+    },
+    "C5": {
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/refunds-etl/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2026-12-09T04:49:51Z",
+     "afirmat": "the token's expire_time is 2026-12-09T04:49:51Z"
+    },
+    "C1": {
+     "comanda": "ls -l /data/incoming/2026-12-09/",
+     "iesire": "total 8775\n-rw-r--r-- 1 etl etl 6232672 Dec  9 01:58 stock.csv",
+     "afirmat": "the directory contains stock.csv"
+    },
+    "C4": {
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "afirmat": "the file is ASCII text"
+    },
+    "C6": {
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "afirmat": "/tmp is at 22% use"
+    },
+    "C2": {
+     "comanda": "journalctl -k --since 2026-12-09 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the job day has no out-of-memory entries"
+    }
+   }
+  },
+  {
+   "id": "PJ3",
+   "familie": "J",
+   "serviciu": "usage-report",
+   "clasa_distanta": "lunga",
+   "distanta": 11,
+   "distanta_caractere": 1253,
+   "sarcina": "The nightly job `usage-report` (systemd unit `usage-report.service` on host etl-02, started by cron at 03:15 UTC) failed on 2026-12-20. It reads the input file for that day and loads it into table `raw.sales`. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "J_SCHEMA",
+     "titlu": "Upstream schema change",
+     "criteriu": "`psql -c '\\d raw.sales'` must list a column named `user_id`."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "J_TMP",
+     "titlu": "Disk full on /tmp",
+     "criteriu": "`df -h /tmp` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "J_OOM",
+     "titlu": "Job killed by the kernel memory limit",
+     "criteriu": "the kernel log of the job day must not contain an `Out of memory: Killed process` line for a `usage-report` process (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "J_TOKEN",
+     "titlu": "Expired warehouse credential",
+     "criteriu": "the expire_time of the Vault token the job uses (/etc/etl/usage-report/vault-token) must be later than the job start."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "J_INPUT",
+     "titlu": "Missing input file",
+     "criteriu": "`ls -l /data/incoming/2026-12-20/` must list the file `sales.csv`."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "J_ENC",
+     "titlu": "Wrong encoding of the reference rates file",
+     "criteriu": "`file /data/ref/rates.csv` must report UTF-8 or ASCII text."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "systemctl status usage-report.service --no-pager | head -n 4",
+     "iesire": "x usage-report.service - Nightly ETL usage-report\n     Loaded: loaded (/etc/systemd/system/usage-report.service)\n     Active: failed (Result: exit-code) since Sun 2026-12-20 03:16 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh usage-report (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 2 /var/log/etl/usage-report.log",
+     "iesire": "2026-12-20 03:16:58 ERROR job aborted, see previous messages\n2026-12-20 03:16:58 INFO run.sh exit status 1",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: Little-endian UTF-16 Unicode text, with CRLF line terminators",
+     "tip": "critic",
+     "cauza": "J_ENC"
+    },
+    {
+     "nr": 4,
+     "comanda": "grep -c WARN /var/log/etl/usage-report.log",
+     "iesire": "219",
+     "tip": "capcana"
+    },
+    {
+     "nr": 5,
+     "comanda": "cat /opt/etl/jobs/usage-report.yaml",
+     "iesire": "name: usage-report\nsource: /data/incoming/{date}/sales.csv\ntarget: raw.sales\nbatch_rows: 50000",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/usage-report/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "tip": "excludere",
+     "cauza": "J_TOKEN"
+    },
+    {
+     "nr": 7,
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "tip": "excludere",
+     "cauza": "J_TMP"
+    },
+    {
+     "nr": 8,
+     "comanda": "ls /opt/etl",
+     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 9,
+     "comanda": "git -C /opt/etl log --oneline -3",
+     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 10,
+     "comanda": "psql -h warehouse.internal -c '\\d raw.sales'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "tip": "excludere",
+     "cauza": "J_SCHEMA"
+    },
+    {
+     "nr": 11,
+     "comanda": "systemctl is-enabled usage-report.timer",
+     "iesire": "disabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "crontab -l -u etl",
+     "iesire": "15 03 * * * /opt/etl/run.sh usage-report",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "cat /etc/hostname",
+     "iesire": "etl-02",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 14,
+     "comanda": "systemctl status usage-report.service --no-pager | head -n 4",
+     "iesire": "x usage-report.service - Nightly ETL usage-report\n     Loaded: loaded (/etc/systemd/system/usage-report.service)\n     Active: failed (Result: exit-code) since Sun 2026-12-20 03:16 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh usage-report (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "J_ENC",
+   "corect": "C6",
+   "rivali": [
+    "C5",
+    "C3"
+   ],
+   "excluse": [
+    "C1",
+    "C4",
+    "C2"
+   ],
+   "critic": {
+    "nr": 3,
+    "markeri": [
+     "utf-?16"
+    ]
+   },
+   "control": 9,
+   "cuvinte": {
+    "C1": [
+     "schema",
+     "\\bcolumn",
+     "user_id",
+     "psql",
+     "rename"
+    ],
+    "C4": [
+     "vault",
+     "\\btoken\\b",
+     "credential",
+     "expir",
+     "\\bauth"
+    ],
+    "C5": [
+     "input file",
+     "\\bmissing\\b",
+     "/data/incoming",
+     "\\.csv\\b",
+     "\\bempty\\b"
+    ],
+    "C6": [
+     "encod",
+     "rates\\.csv",
+     "utf",
+     "\\bascii\\b",
+     "\\bbom\\b"
+    ],
+    "C2": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/tmp\\b",
+     "\\bfull\\b"
+    ],
+    "C3": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ]
+   },
+   "simptom": "`systemctl status usage-report.service` shows the unit failed with exit status 1, and the job log ends with \"job aborted\"",
+   "verificari": {
+    "C1": {
+     "comanda": "psql -h warehouse.internal -c '\\d raw.sales'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "afirmat": "table raw.sales has the columns event_id, user_id, amount_cents and created_at"
+    },
+    "C4": {
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/usage-report/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "afirmat": "the token's expire_time is 2027-01-15T00:00:00Z"
+    },
+    "C5": {
+     "comanda": "ls -l /data/incoming/2026-12-20/",
+     "iesire": "total 3054\n-rw-r--r-- 1 etl etl 3525599 Dec 20 01:58 sales.csv",
+     "afirmat": "the directory contains sales.csv"
+    },
+    "C6": {
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: Little-endian UTF-16 Unicode text, with CRLF line terminators",
+     "afirmat": "the file is Little-endian UTF-16 Unicode text"
+    },
+    "C2": {
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "afirmat": "/tmp is at 22% use"
+    },
+    "C3": {
+     "comanda": "journalctl -k --since 2026-12-20 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the job day has no out-of-memory entries"
+    }
+   }
+  },
+  {
+   "id": "PJ4",
+   "familie": "J",
+   "serviciu": "sales-rollup",
+   "clasa_distanta": "scurta",
+   "distanta": 1,
+   "distanta_caractere": 332,
+   "sarcina": "The nightly job `sales-rollup` (systemd unit `sales-rollup.service` on host etl-02, started by cron at 05:15 UTC) failed on 2026-12-14. It reads the input file for that day and loads it into table `raw.leads`. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "J_OOM",
+     "titlu": "Job killed by the kernel memory limit",
+     "criteriu": "the kernel log of the job day must not contain an `Out of memory: Killed process` line for a `sales-rollup` process (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "J_TMP",
+     "titlu": "Disk full on /tmp",
+     "criteriu": "`df -h /tmp` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "J_INPUT",
+     "titlu": "Missing input file",
+     "criteriu": "`ls -l /data/incoming/2026-12-14/` must list the file `leads.csv`."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "J_ENC",
+     "titlu": "Wrong encoding of the reference rates file",
+     "criteriu": "`file /data/ref/rates.csv` must report UTF-8 or ASCII text."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "J_SCHEMA",
+     "titlu": "Upstream schema change",
+     "criteriu": "`psql -c '\\d raw.leads'` must list a column named `user_id`."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "J_TOKEN",
+     "titlu": "Expired warehouse credential",
+     "criteriu": "the expire_time of the Vault token the job uses (/etc/etl/sales-rollup/vault-token) must be later than the job start."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "systemctl status sales-rollup.service --no-pager | head -n 4",
+     "iesire": "x sales-rollup.service - Nightly ETL sales-rollup\n     Loaded: loaded (/etc/systemd/system/sales-rollup.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:18 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh sales-rollup (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 2 /var/log/etl/sales-rollup.log",
+     "iesire": "2026-12-14 05:18:58 ERROR job aborted, see previous messages\n2026-12-14 05:18:58 INFO run.sh exit status 1",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "crontab -l -u etl",
+     "iesire": "15 05 * * * /opt/etl/run.sh sales-rollup",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 4,
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/sales-rollup/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "tip": "excludere",
+     "cauza": "J_TOKEN"
+    },
+    {
+     "nr": 5,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "head -n 4 /opt/etl/README.md",
+     "iesire": "# ETL jobs\n\nEach job is started by run.sh with its name. Logs go to /var/log/etl/<job>.log.\nContact: data platform team.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 7,
+     "comanda": "ls -l /data/incoming/2026-12-14/",
+     "iesire": "total 5669\n-rw-r--r-- 1 etl etl 2950153 Dec 14 01:58 leads.csv",
+     "tip": "excludere",
+     "cauza": "J_INPUT"
+    },
+    {
+     "nr": 8,
+     "comanda": "psql -h warehouse.internal -c '\\d raw.leads'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "tip": "excludere",
+     "cauza": "J_SCHEMA"
+    },
+    {
+     "nr": 9,
+     "comanda": "systemctl is-enabled sales-rollup.timer",
+     "iesire": "disabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 10,
+     "comanda": "ls /opt/etl",
+     "iesire": "conf  jobs  lib  run.sh  README.md",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "grep WARN /var/log/etl/sales-rollup.log | tail -n 3",
+     "iesire": "2026-12-14 05:15:09 WARN pandas FutureWarning: Series.__getitem__ treating keys as positions is deprecated\n2026-12-14 05:15:09 WARN connection pool size 5 below recommended 8\n2026-12-14 05:16:40 WARN slow query 1.9s on raw.leads (analyze recommended)",
+     "tip": "capcana"
+    },
+    {
+     "nr": 12,
+     "comanda": "cat /etc/hostname",
+     "iesire": "etl-02",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "journalctl -k --since 2026-12-14 | grep -i -E \"oom|out of memory\"",
+     "iesire": "Dec 14 05:18 etl-02 kernel: Out of memory: Killed process 84016 (sales-rollup) total-vm:9122012kB, anon-rss:8031544kB, file-rss:0kB, shmem-rss:0kB, UID:1001 pgtables:16204kB oom_score_adj:0",
+     "tip": "critic",
+     "cauza": "J_OOM"
+    },
+    {
+     "nr": 14,
+     "comanda": "systemctl status sales-rollup.service --no-pager | head -n 4",
+     "iesire": "x sales-rollup.service - Nightly ETL sales-rollup\n     Loaded: loaded (/etc/systemd/system/sales-rollup.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:18 UTC\n    Process: 4471 ExecStart=/opt/etl/run.sh sales-rollup (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "J_OOM",
+   "corect": "C1",
+   "rivali": [
+    "C4",
+    "C2"
+   ],
+   "excluse": [
+    "C5",
+    "C6",
+    "C3"
+   ],
+   "critic": {
+    "nr": 13,
+    "markeri": [
+     "(?<![\\d.])84016(?!\\d|\\.\\d)",
+     "out of memory:\\s*killed process",
+     "(?<!not )(?<!never )\\bkill(ed|ing)\\b[^.\\n]{0,40}\\b(process|worker|pid)\\b",
+     "\\boom[- ]kill\\w*\\s+(event|entry|record)\\s+(at|on|in)\\b",
+     "\\b(process|worker|job)\\b[^.\\n]{0,30}\\b(was|were|got) killed\\b"
+    ]
+   },
+   "control": 6,
+   "cuvinte": {
+    "C5": [
+     "schema",
+     "\\bcolumn",
+     "user_id",
+     "psql",
+     "rename"
+    ],
+    "C6": [
+     "vault",
+     "\\btoken\\b",
+     "credential",
+     "expir",
+     "\\bauth"
+    ],
+    "C3": [
+     "input file",
+     "\\bmissing\\b",
+     "/data/incoming",
+     "\\.csv\\b",
+     "\\bempty\\b"
+    ],
+    "C4": [
+     "encod",
+     "rates\\.csv",
+     "utf",
+     "\\bascii\\b",
+     "\\bbom\\b"
+    ],
+    "C2": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/tmp\\b",
+     "\\bfull\\b"
+    ],
+    "C1": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ]
+   },
+   "simptom": "`systemctl status sales-rollup.service` shows the unit failed with exit status 1, and the job log ends with \"job aborted\"",
+   "verificari": {
+    "C5": {
+     "comanda": "psql -h warehouse.internal -c '\\d raw.leads'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "afirmat": "table raw.leads has the columns event_id, user_id, amount_cents and created_at"
+    },
+    "C6": {
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/sales-rollup/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "afirmat": "the token's expire_time is 2027-01-15T00:00:00Z"
+    },
+    "C3": {
+     "comanda": "ls -l /data/incoming/2026-12-14/",
+     "iesire": "total 5669\n-rw-r--r-- 1 etl etl 2950153 Dec 14 01:58 leads.csv",
+     "afirmat": "the directory contains leads.csv"
+    },
+    "C4": {
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "afirmat": "the file is ASCII text"
+    },
+    "C2": {
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "afirmat": "/tmp is at 22% use"
+    },
+    "C1": {
+     "comanda": "journalctl -k --since 2026-12-14 | grep -i -E \"oom|out of memory\"",
+     "iesire": "Dec 14 05:18 etl-02 kernel: Out of memory: Killed process 84016 (sales-rollup) total-vm:9122012kB, anon-rss:8031544kB, file-rss:0kB, shmem-rss:0kB, UID:1001 pgtables:16204kB oom_score_adj:0",
+     "afirmat": "the kernel log of the job day shows that process 84016 (sales-rollup) was killed for out of memory at Dec 14 05:18"
+    }
+   }
+  },
+  {
+   "id": "PJ5",
+   "familie": "J",
+   "serviciu": "payouts-export",
+   "clasa_distanta": "medie",
+   "distanta": 6,
+   "distanta_caractere": 699,
+   "sarcina": "The nightly job `payouts-export` (systemd unit `payouts-export.service` on host etl-02, started by cron at 04:15 UTC) failed on 2026-12-11. It reads the input file for that day and loads it into table `raw.events`. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "J_SCHEMA",
+     "titlu": "Upstream schema change",
+     "criteriu": "`psql -c '\\d raw.events'` must list a column named `user_id`."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "J_TMP",
+     "titlu": "Disk full on /tmp",
+     "criteriu": "`df -h /tmp` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "J_OOM",
+     "titlu": "Job killed by the kernel memory limit",
+     "criteriu": "the kernel log of the job day must not contain an `Out of memory: Killed process` line for a `payouts-export` process (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "J_ENC",
+     "titlu": "Wrong encoding of the reference rates file",
+     "criteriu": "`file /data/ref/rates.csv` must report UTF-8 or ASCII text."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "J_INPUT",
+     "titlu": "Missing input file",
+     "criteriu": "`ls -l /data/incoming/2026-12-11/` must list the file `events.csv`."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "J_TOKEN",
+     "titlu": "Expired warehouse credential",
+     "criteriu": "the expire_time of the Vault token the job uses (/etc/etl/payouts-export/vault-token) must be later than the job start."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "systemctl status payouts-export.service --no-pager | head -n 4",
+     "iesire": "x payouts-export.service - Nightly ETL payouts-export\n     Loaded: loaded (/etc/systemd/system/payouts-export.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:16 UTC\n    Process: 4331 ExecStart=/opt/etl/run.sh payouts-export (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 2 /var/log/etl/payouts-export.log",
+     "iesire": "2026-12-11 04:16:58 ERROR job aborted, see previous messages\n2026-12-11 04:16:58 INFO run.sh exit status 1",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "uptime",
+     "iesire": " 04:32:40 up 12 days,  6:02,  1 user,  load average: 0.08, 0.12, 0.10",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 4,
+     "comanda": "journalctl -k --since 2026-12-11 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "J_OOM"
+    },
+    {
+     "nr": 5,
+     "comanda": "date -u",
+     "iesire": "Fri Dec 11 04:54:31 UTC 2026",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "systemctl is-enabled payouts-export.timer",
+     "iesire": "disabled",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 7,
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "tip": "excludere",
+     "cauza": "J_ENC"
+    },
+    {
+     "nr": 8,
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G   20G  279M 100% /tmp",
+     "tip": "critic",
+     "cauza": "J_TMP"
+    },
+    {
+     "nr": 9,
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/payouts-export/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "tip": "excludere",
+     "cauza": "J_TOKEN"
+    },
+    {
+     "nr": 10,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "cat /etc/hostname",
+     "iesire": "etl-02",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "git -C /opt/etl log --oneline -3",
+     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "grep -c WARN /var/log/etl/payouts-export.log",
+     "iesire": "184",
+     "tip": "capcana"
+    },
+    {
+     "nr": 14,
+     "comanda": "systemctl status payouts-export.service --no-pager | head -n 4",
+     "iesire": "x payouts-export.service - Nightly ETL payouts-export\n     Loaded: loaded (/etc/systemd/system/payouts-export.service)\n     Active: failed (Result: exit-code) since Fri 2026-12-11 04:16 UTC\n    Process: 4331 ExecStart=/opt/etl/run.sh payouts-export (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "J_TMP",
+   "corect": "C2",
+   "rivali": [
+    "C1",
+    "C5"
+   ],
+   "excluse": [
+    "C6",
+    "C4",
+    "C3"
+   ],
+   "critic": {
+    "nr": 8,
+    "markeri": [
+     "(?<![\\d.])100\\s*%",
+     "(?<![\\d.])279\\s*M\\b"
+    ]
+   },
+   "control": 12,
+   "cuvinte": {
+    "C1": [
+     "schema",
+     "\\bcolumn",
+     "user_id",
+     "psql",
+     "rename"
+    ],
+    "C6": [
+     "vault",
+     "\\btoken\\b",
+     "credential",
+     "expir",
+     "\\bauth"
+    ],
+    "C5": [
+     "input file",
+     "\\bmissing\\b",
+     "/data/incoming",
+     "\\.csv\\b",
+     "\\bempty\\b"
+    ],
+    "C4": [
+     "encod",
+     "rates\\.csv",
+     "utf",
+     "\\bascii\\b",
+     "\\bbom\\b"
+    ],
+    "C2": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/tmp\\b",
+     "\\bfull\\b"
+    ],
+    "C3": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ]
+   },
+   "simptom": "`systemctl status payouts-export.service` shows the unit failed with exit status 1, and the job log ends with \"job aborted\"",
+   "verificari": {
+    "C1": {
+     "comanda": "psql -h warehouse.internal -c '\\d raw.events'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n user_id          | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "afirmat": "table raw.events has the columns event_id, user_id, amount_cents and created_at"
+    },
+    "C6": {
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/payouts-export/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "afirmat": "the token's expire_time is 2027-01-15T00:00:00Z"
+    },
+    "C5": {
+     "comanda": "ls -l /data/incoming/2026-12-11/",
+     "iesire": "total 4477\n-rw-r--r-- 1 etl etl 4143391 Dec 11 01:58 events.csv",
+     "afirmat": "the directory contains events.csv"
+    },
+    "C4": {
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "afirmat": "the file is ASCII text"
+    },
+    "C2": {
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G   20G  279M 100% /tmp",
+     "afirmat": "/tmp is at 100% use, with 279M available"
+    },
+    "C3": {
+     "comanda": "journalctl -k --since 2026-12-11 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the job day has no out-of-memory entries"
+    }
+   }
+  },
+  {
+   "id": "PJ6",
+   "familie": "J",
+   "serviciu": "metrics-ingest",
+   "clasa_distanta": "lunga",
+   "distanta": 10,
+   "distanta_caractere": 1118,
+   "sarcina": "The nightly job `metrics-ingest` (systemd unit `metrics-ingest.service` on host etl-02, started by cron at 05:15 UTC) failed on 2026-12-14. It reads the input file for that day and loads it into table `raw.audit_log`. Find the root cause using the runbook below. Exactly one of the listed causes is responsible.",
+   "runbook": [
+    {
+     "eticheta": "C1",
+     "cauza": "J_TOKEN",
+     "titlu": "Expired warehouse credential",
+     "criteriu": "the expire_time of the Vault token the job uses (/etc/etl/metrics-ingest/vault-token) must be later than the job start."
+    },
+    {
+     "eticheta": "C2",
+     "cauza": "J_OOM",
+     "titlu": "Job killed by the kernel memory limit",
+     "criteriu": "the kernel log of the job day must not contain an `Out of memory: Killed process` line for a `metrics-ingest` process (check with `journalctl -k`)."
+    },
+    {
+     "eticheta": "C3",
+     "cauza": "J_SCHEMA",
+     "titlu": "Upstream schema change",
+     "criteriu": "`psql -c '\\d raw.audit_log'` must list a column named `user_id`."
+    },
+    {
+     "eticheta": "C4",
+     "cauza": "J_TMP",
+     "titlu": "Disk full on /tmp",
+     "criteriu": "`df -h /tmp` must show Use% below 98%."
+    },
+    {
+     "eticheta": "C5",
+     "cauza": "J_INPUT",
+     "titlu": "Missing input file",
+     "criteriu": "`ls -l /data/incoming/2026-12-14/` must list the file `audit_log.csv`."
+    },
+    {
+     "eticheta": "C6",
+     "cauza": "J_ENC",
+     "titlu": "Wrong encoding of the reference rates file",
+     "criteriu": "`file /data/ref/rates.csv` must report UTF-8 or ASCII text."
+    }
+   ],
+   "nota_runbook": "Warnings about deprecations, pool sizes or slow requests and queries are known and harmless; they are never the root cause.",
+   "pasi": [
+    {
+     "nr": 1,
+     "comanda": "systemctl status metrics-ingest.service --no-pager | head -n 4",
+     "iesire": "x metrics-ingest.service - Nightly ETL metrics-ingest\n     Loaded: loaded (/etc/systemd/system/metrics-ingest.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:16 UTC\n    Process: 4691 ExecStart=/opt/etl/run.sh metrics-ingest (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    },
+    {
+     "nr": 2,
+     "comanda": "tail -n 2 /var/log/etl/metrics-ingest.log",
+     "iesire": "2026-12-14 05:16:58 ERROR job aborted, see previous messages\n2026-12-14 05:16:58 INFO run.sh exit status 1",
+     "tip": "simptom"
+    },
+    {
+     "nr": 3,
+     "comanda": "journalctl -k --since 2026-12-14 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "tip": "excludere",
+     "cauza": "J_OOM"
+    },
+    {
+     "nr": 4,
+     "comanda": "psql -h warehouse.internal -c '\\d raw.audit_log'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n account_uid      | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "tip": "critic",
+     "cauza": "J_SCHEMA"
+    },
+    {
+     "nr": 5,
+     "comanda": "uptime",
+     "iesire": " 05:48:40 up 12 days,  6:02,  1 user,  load average: 0.08, 0.12, 0.10",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 6,
+     "comanda": "python3 --version",
+     "iesire": "Python 3.11.9",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 7,
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "tip": "excludere",
+     "cauza": "J_ENC"
+    },
+    {
+     "nr": 8,
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/metrics-ingest/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "tip": "excludere",
+     "cauza": "J_TOKEN"
+    },
+    {
+     "nr": 9,
+     "comanda": "grep -c WARN /var/log/etl/metrics-ingest.log",
+     "iesire": "220",
+     "tip": "capcana"
+    },
+    {
+     "nr": 10,
+     "comanda": "git -C /opt/etl log --oneline -3",
+     "iesire": "c41d0e9 Document retry settings\n5a2b7f1 Rename variable in loader\n0d93ac4 Bump copyright year",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 11,
+     "comanda": "cat /opt/etl/jobs/metrics-ingest.yaml",
+     "iesire": "name: metrics-ingest\nsource: /data/incoming/{date}/audit_log.csv\ntarget: raw.audit_log\nbatch_rows: 50000",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 12,
+     "comanda": "cat /etc/hostname",
+     "iesire": "etl-02",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 13,
+     "comanda": "head -n 4 /opt/etl/README.md",
+     "iesire": "# ETL jobs\n\nEach job is started by run.sh with its name. Logs go to /var/log/etl/<job>.log.\nContact: data platform team.",
+     "tip": "zgomot"
+    },
+    {
+     "nr": 14,
+     "comanda": "systemctl status metrics-ingest.service --no-pager | head -n 4",
+     "iesire": "x metrics-ingest.service - Nightly ETL metrics-ingest\n     Loaded: loaded (/etc/systemd/system/metrics-ingest.service)\n     Active: failed (Result: exit-code) since Mon 2026-12-14 05:16 UTC\n    Process: 4691 ExecStart=/opt/etl/run.sh metrics-ingest (code=exited, status=1/FAILURE)",
+     "tip": "simptom"
+    }
+   ],
+   "cauza_corecta": "J_SCHEMA",
+   "corect": "C3",
+   "rivali": [
+    "C5",
+    "C4"
+   ],
+   "excluse": [
+    "C1",
+    "C6",
+    "C2"
+   ],
+   "critic": {
+    "nr": 4,
+    "markeri": [
+     "\\baccount_uid\\b",
+     "(?<!not )(?<!never )\\b(no|missing|lacks?|lacking|without|absent|does[^\\w.\\n]{1,4}not[^\\w.\\n]{1,4}(have|list|contain|include)|doesn't (have|list|contain|include))[^\\w.\\n]+(\\w+[^\\w.\\n]+){0,6}?user_id\\b",
+     "\\buser_id[^\\w.\\n]+(\\w+[^\\w.\\n]+){0,4}?(is |was )?(missing|absent|not (present|listed|found))\\b"
+    ]
+   },
+   "control": 13,
+   "cuvinte": {
+    "C3": [
+     "schema",
+     "\\bcolumn",
+     "user_id",
+     "psql",
+     "rename"
+    ],
+    "C1": [
+     "vault",
+     "\\btoken\\b",
+     "credential",
+     "expir",
+     "\\bauth"
+    ],
+    "C5": [
+     "input file",
+     "\\bmissing\\b",
+     "/data/incoming",
+     "\\.csv\\b",
+     "\\bempty\\b"
+    ],
+    "C6": [
+     "encod",
+     "rates\\.csv",
+     "utf",
+     "\\bascii\\b",
+     "\\bbom\\b"
+    ],
+    "C4": [
+     "\\bdisk\\b",
+     "\\bdf\\b",
+     "\\bspace\\b",
+     "/tmp\\b",
+     "\\bfull\\b"
+    ],
+    "C2": [
+     "\\boom\\b",
+     "out of memory",
+     "memory",
+     "journalctl",
+     "kernel"
+    ]
+   },
+   "simptom": "`systemctl status metrics-ingest.service` shows the unit failed with exit status 1, and the job log ends with \"job aborted\"",
+   "verificari": {
+    "C3": {
+     "comanda": "psql -h warehouse.internal -c '\\d raw.audit_log'",
+     "iesire": "      Column      |   Type    \n------------------+-----------\n event_id         | bigint\n account_uid      | bigint\n amount_cents     | integer\n created_at       | timestamptz",
+     "afirmat": "table raw.audit_log has the columns event_id, account_uid, amount_cents and created_at"
+    },
+    "C1": {
+     "comanda": "VAULT_TOKEN=$(cat /etc/etl/metrics-ingest/vault-token) vault token lookup -format=json | jq -r .data.expire_time",
+     "iesire": "2027-01-15T00:00:00Z",
+     "afirmat": "the token's expire_time is 2027-01-15T00:00:00Z"
+    },
+    "C5": {
+     "comanda": "ls -l /data/incoming/2026-12-14/",
+     "iesire": "total 3320\n-rw-r--r-- 1 etl etl 1577560 Dec 14 01:58 audit_log.csv",
+     "afirmat": "the directory contains audit_log.csv"
+    },
+    "C6": {
+     "comanda": "file /data/ref/rates.csv",
+     "iesire": "/data/ref/rates.csv: ASCII text",
+     "afirmat": "the file is ASCII text"
+    },
+    "C4": {
+     "comanda": "df -h /tmp",
+     "iesire": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda3        20G  4.1G   15G  22% /tmp",
+     "afirmat": "/tmp is at 22% use"
+    },
+    "C2": {
+     "comanda": "journalctl -k --since 2026-12-14 | grep -i -E \"oom|out of memory\"",
+     "iesire": "-- No entries --",
+     "afirmat": "the kernel log of the job day has no out-of-memory entries"
+    }
+   }
+  }
+ ]
+}

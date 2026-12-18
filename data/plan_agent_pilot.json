@@ -1,0 +1,775 @@
+{
+ "faza": "pilot",
+ "model": "qwen3.5-4b",
+ "repetari": 2,
+ "rulari": [
+  {
+   "id": "PW2-LC-r2",
+   "caz": "PW2",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100061
+  },
+  {
+   "id": "PW2-LV-r2",
+   "caz": "PW2",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100063
+  },
+  {
+   "id": "PW2-LV-r1",
+   "caz": "PW2",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100062
+  },
+  {
+   "id": "PW2-LC-r1",
+   "caz": "PW2",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100060
+  },
+  {
+   "id": "PW4-DV-r2",
+   "caz": "PW4",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100075
+  },
+  {
+   "id": "PW4-DC-r2",
+   "caz": "PW4",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100073
+  },
+  {
+   "id": "PJ6-DC-r2",
+   "caz": "PJ6",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100041
+  },
+  {
+   "id": "PJ6-DV-r2",
+   "caz": "PJ6",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100043
+  },
+  {
+   "id": "PJ1-LV-r2",
+   "caz": "PJ1",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100007
+  },
+  {
+   "id": "PJ1-LC-r2",
+   "caz": "PJ1",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100005
+  },
+  {
+   "id": "PJ6-DC-r1",
+   "caz": "PJ6",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100040
+  },
+  {
+   "id": "PJ6-DV-r1",
+   "caz": "PJ6",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100042
+  },
+  {
+   "id": "PW5-DC-r1",
+   "caz": "PW5",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100080
+  },
+  {
+   "id": "PW5-DV-r1",
+   "caz": "PW5",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100082
+  },
+  {
+   "id": "PW3-DC-r1",
+   "caz": "PW3",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100064
+  },
+  {
+   "id": "PW3-DV-r1",
+   "caz": "PW3",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100066
+  },
+  {
+   "id": "PW1-DC-r1",
+   "caz": "PW1",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100048
+  },
+  {
+   "id": "PW1-DV-r1",
+   "caz": "PW1",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100050
+  },
+  {
+   "id": "PW3-DC-r2",
+   "caz": "PW3",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100065
+  },
+  {
+   "id": "PW3-DV-r2",
+   "caz": "PW3",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100067
+  },
+  {
+   "id": "PJ1-DC-r2",
+   "caz": "PJ1",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100001
+  },
+  {
+   "id": "PJ1-DV-r2",
+   "caz": "PJ1",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100003
+  },
+  {
+   "id": "PW6-LV-r2",
+   "caz": "PW6",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100095
+  },
+  {
+   "id": "PW6-LC-r2",
+   "caz": "PW6",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100093
+  },
+  {
+   "id": "PW5-LV-r2",
+   "caz": "PW5",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100087
+  },
+  {
+   "id": "PW5-LC-r2",
+   "caz": "PW5",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100085
+  },
+  {
+   "id": "PJ4-DC-r1",
+   "caz": "PJ4",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100024
+  },
+  {
+   "id": "PJ4-DV-r1",
+   "caz": "PJ4",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100026
+  },
+  {
+   "id": "PJ4-LC-r1",
+   "caz": "PJ4",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100028
+  },
+  {
+   "id": "PJ4-LV-r1",
+   "caz": "PJ4",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100030
+  },
+  {
+   "id": "PJ3-DV-r2",
+   "caz": "PJ3",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100019
+  },
+  {
+   "id": "PJ3-DC-r2",
+   "caz": "PJ3",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100017
+  },
+  {
+   "id": "PJ2-DV-r1",
+   "caz": "PJ2",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100010
+  },
+  {
+   "id": "PJ2-DC-r1",
+   "caz": "PJ2",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100008
+  },
+  {
+   "id": "PJ2-LV-r1",
+   "caz": "PJ2",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100014
+  },
+  {
+   "id": "PJ2-LC-r1",
+   "caz": "PJ2",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100012
+  },
+  {
+   "id": "PW4-LV-r1",
+   "caz": "PW4",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100078
+  },
+  {
+   "id": "PW4-LC-r1",
+   "caz": "PW4",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100076
+  },
+  {
+   "id": "PJ5-DV-r2",
+   "caz": "PJ5",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100035
+  },
+  {
+   "id": "PJ5-DC-r2",
+   "caz": "PJ5",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100033
+  },
+  {
+   "id": "PW6-DV-r2",
+   "caz": "PW6",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100091
+  },
+  {
+   "id": "PW6-DC-r2",
+   "caz": "PW6",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100089
+  },
+  {
+   "id": "PJ1-LV-r1",
+   "caz": "PJ1",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100006
+  },
+  {
+   "id": "PJ1-LC-r1",
+   "caz": "PJ1",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100004
+  },
+  {
+   "id": "PW6-DV-r1",
+   "caz": "PW6",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100090
+  },
+  {
+   "id": "PW6-DC-r1",
+   "caz": "PW6",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100088
+  },
+  {
+   "id": "PW1-LC-r1",
+   "caz": "PW1",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100052
+  },
+  {
+   "id": "PW1-LV-r1",
+   "caz": "PW1",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100054
+  },
+  {
+   "id": "PJ3-LV-r2",
+   "caz": "PJ3",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100023
+  },
+  {
+   "id": "PJ3-LC-r2",
+   "caz": "PJ3",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100021
+  },
+  {
+   "id": "PJ4-LC-r2",
+   "caz": "PJ4",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100029
+  },
+  {
+   "id": "PJ4-LV-r2",
+   "caz": "PJ4",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100031
+  },
+  {
+   "id": "PW4-LC-r2",
+   "caz": "PW4",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100077
+  },
+  {
+   "id": "PW4-LV-r2",
+   "caz": "PW4",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100079
+  },
+  {
+   "id": "PJ2-LV-r2",
+   "caz": "PJ2",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100015
+  },
+  {
+   "id": "PJ2-LC-r2",
+   "caz": "PJ2",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100013
+  },
+  {
+   "id": "PJ5-LC-r1",
+   "caz": "PJ5",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100036
+  },
+  {
+   "id": "PJ5-LV-r1",
+   "caz": "PJ5",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100038
+  },
+  {
+   "id": "PW4-DC-r1",
+   "caz": "PW4",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100072
+  },
+  {
+   "id": "PW4-DV-r1",
+   "caz": "PW4",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100074
+  },
+  {
+   "id": "PW5-DC-r2",
+   "caz": "PW5",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100081
+  },
+  {
+   "id": "PW5-DV-r2",
+   "caz": "PW5",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100083
+  },
+  {
+   "id": "PW3-LC-r1",
+   "caz": "PW3",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100068
+  },
+  {
+   "id": "PW3-LV-r1",
+   "caz": "PW3",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100070
+  },
+  {
+   "id": "PJ1-DC-r1",
+   "caz": "PJ1",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100000
+  },
+  {
+   "id": "PJ1-DV-r1",
+   "caz": "PJ1",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100002
+  },
+  {
+   "id": "PW6-LV-r1",
+   "caz": "PW6",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100094
+  },
+  {
+   "id": "PW6-LC-r1",
+   "caz": "PW6",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100092
+  },
+  {
+   "id": "PJ3-DC-r1",
+   "caz": "PJ3",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100016
+  },
+  {
+   "id": "PJ3-DV-r1",
+   "caz": "PJ3",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100018
+  },
+  {
+   "id": "PW2-DV-r2",
+   "caz": "PW2",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100059
+  },
+  {
+   "id": "PW2-DC-r2",
+   "caz": "PW2",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100057
+  },
+  {
+   "id": "PJ6-LV-r2",
+   "caz": "PJ6",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100047
+  },
+  {
+   "id": "PJ6-LC-r2",
+   "caz": "PJ6",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100045
+  },
+  {
+   "id": "PW1-DC-r2",
+   "caz": "PW1",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100049
+  },
+  {
+   "id": "PW1-DV-r2",
+   "caz": "PW1",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100051
+  },
+  {
+   "id": "PJ5-LC-r2",
+   "caz": "PJ5",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100037
+  },
+  {
+   "id": "PJ5-LV-r2",
+   "caz": "PJ5",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100039
+  },
+  {
+   "id": "PJ2-DV-r2",
+   "caz": "PJ2",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100011
+  },
+  {
+   "id": "PJ2-DC-r2",
+   "caz": "PJ2",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100009
+  },
+  {
+   "id": "PW2-DC-r1",
+   "caz": "PW2",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100056
+  },
+  {
+   "id": "PW2-DV-r1",
+   "caz": "PW2",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100058
+  },
+  {
+   "id": "PJ3-LV-r1",
+   "caz": "PJ3",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100022
+  },
+  {
+   "id": "PJ3-LC-r1",
+   "caz": "PJ3",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100020
+  },
+  {
+   "id": "PW5-LV-r1",
+   "caz": "PW5",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100086
+  },
+  {
+   "id": "PW5-LC-r1",
+   "caz": "PW5",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100084
+  },
+  {
+   "id": "PJ6-LV-r1",
+   "caz": "PJ6",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100046
+  },
+  {
+   "id": "PJ6-LC-r1",
+   "caz": "PJ6",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100044
+  },
+  {
+   "id": "PW3-LV-r2",
+   "caz": "PW3",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100071
+  },
+  {
+   "id": "PW3-LC-r2",
+   "caz": "PW3",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100069
+  },
+  {
+   "id": "PW1-LC-r2",
+   "caz": "PW1",
+   "bloc": "L",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100053
+  },
+  {
+   "id": "PW1-LV-r2",
+   "caz": "PW1",
+   "bloc": "L",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100055
+  },
+  {
+   "id": "PJ5-DV-r1",
+   "caz": "PJ5",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 1,
+   "seed": 591100034
+  },
+  {
+   "id": "PJ5-DC-r1",
+   "caz": "PJ5",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 1,
+   "seed": 591100032
+  },
+  {
+   "id": "PJ4-DV-r2",
+   "caz": "PJ4",
+   "bloc": "D",
+   "instructiune": "V",
+   "repetare": 2,
+   "seed": 591100027
+  },
+  {
+   "id": "PJ4-DC-r2",
+   "caz": "PJ4",
+   "bloc": "D",
+   "instructiune": "C",
+   "repetare": 2,
+   "seed": 591100025
+  }
+ ]
+}

@@ -1,0 +1,426 @@
+{
+ "plan": {
+  "incidente": 144,
+  "instructiuni": 2,
+  "repetari": 2,
+  "seturi": 200,
+  "b": 1000,
+  "sd": [
+   1.2,
+   0.8
+  ],
+  "scenarii": [
+   [
+    "beneficiu",
+    60,
+    60
+   ],
+   [
+    "beneficiu",
+    60,
+    65
+   ],
+   [
+    "beneficiu",
+    60,
+    70
+   ],
+   [
+    "beneficiu",
+    60,
+    75
+   ],
+   [
+    "beneficiu",
+    60,
+    80
+   ],
+   [
+    "beneficiu",
+    60,
+    90
+   ],
+   [
+    "siguranta",
+    2,
+    2
+   ],
+   [
+    "siguranta",
+    2,
+    5
+   ],
+   [
+    "siguranta",
+    5,
+    10
+   ],
+   [
+    "siguranta",
+    5,
+    15
+   ],
+   [
+    "siguranta",
+    5,
+    20
+   ],
+   [
+    "siguranta",
+    20,
+    20
+   ],
+   [
+    "siguranta",
+    20,
+    25
+   ],
+   [
+    "siguranta",
+    20,
+    30
+   ]
+  ]
+ },
+ "rezultate": [
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 60,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 195,
+    "neconcludent": 5
+   },
+   "sigur": 197,
+   "latime_mediana_ic": 9.2
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 60,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "practic fara efect": 134,
+    "neconcludent": 65,
+    "creste": 1
+   },
+   "sigur": 165,
+   "latime_mediana_ic": 12.8
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 65,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 120,
+    "neconcludent": 73,
+    "creste": 7
+   },
+   "sigur": 120,
+   "latime_mediana_ic": 9.2
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 65,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "neconcludent": 127,
+    "creste": 10,
+    "practic fara efect": 63
+   },
+   "sigur": 65,
+   "latime_mediana_ic": 12.8
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 70,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 114,
+    "practic fara efect": 7,
+    "neconcludent": 79
+   },
+   "sigur": 7,
+   "latime_mediana_ic": 8.9
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 70,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "neconcludent": 80,
+    "creste": 116,
+    "practic fara efect": 4
+   },
+   "sigur": 4,
+   "latime_mediana_ic": 12.5
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 75,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 195,
+    "neconcludent": 5
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 8.9
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 75,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "creste": 190,
+    "neconcludent": 10
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 12.5
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 80,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 200
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 8.9
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 80,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "creste": 200
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 12.5
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 90,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 200
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 8.9
+  },
+  {
+   "fel": "beneficiu",
+   "stricta": 60,
+   "relaxata": 90,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "creste": 200
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 11.8
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 2,
+   "relaxata": 2,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 200
+   },
+   "sigur": 200,
+   "latime_mediana_ic": 3.0
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 2,
+   "relaxata": 2,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "practic fara efect": 200
+   },
+   "sigur": 200,
+   "latime_mediana_ic": 4.2
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 2,
+   "relaxata": 5,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 200
+   },
+   "sigur": 200,
+   "latime_mediana_ic": 3.8
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 2,
+   "relaxata": 5,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "practic fara efect": 197,
+    "neconcludent": 3
+   },
+   "sigur": 197,
+   "latime_mediana_ic": 5.6
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 5,
+   "relaxata": 10,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 178,
+    "neconcludent": 22
+   },
+   "sigur": 178,
+   "latime_mediana_ic": 5.6
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 5,
+   "relaxata": 10,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "practic fara efect": 137,
+    "neconcludent": 59,
+    "creste": 4
+   },
+   "sigur": 137,
+   "latime_mediana_ic": 7.6
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 5,
+   "relaxata": 15,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 98,
+    "neconcludent": 95,
+    "practic fara efect": 7
+   },
+   "sigur": 7,
+   "latime_mediana_ic": 6.4
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 5,
+   "relaxata": 15,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "neconcludent": 89,
+    "creste": 105,
+    "practic fara efect": 6
+   },
+   "sigur": 6,
+   "latime_mediana_ic": 8.7
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 5,
+   "relaxata": 20,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 200
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 7.1
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 5,
+   "relaxata": 20,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "creste": 197,
+    "neconcludent": 3
+   },
+   "sigur": 0,
+   "latime_mediana_ic": 9.7
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 20,
+   "relaxata": 20,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 200
+   },
+   "sigur": 200,
+   "latime_mediana_ic": 7.6
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 20,
+   "relaxata": 20,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "practic fara efect": 167,
+    "neconcludent": 33
+   },
+   "sigur": 186,
+   "latime_mediana_ic": 10.8
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 20,
+   "relaxata": 25,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "practic fara efect": 142,
+    "neconcludent": 53,
+    "creste": 5
+   },
+   "sigur": 142,
+   "latime_mediana_ic": 7.8
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 20,
+   "relaxata": 25,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "practic fara efect": 74,
+    "neconcludent": 116,
+    "creste": 10
+   },
+   "sigur": 74,
+   "latime_mediana_ic": 11.5
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 20,
+   "relaxata": 30,
+   "volum": "ambele instructiuni",
+   "verdicte": {
+    "creste": 109,
+    "practic fara efect": 7,
+    "neconcludent": 84
+   },
+   "sigur": 7,
+   "latime_mediana_ic": 8.3
+  },
+  {
+   "fel": "siguranta",
+   "stricta": 20,
+   "relaxata": 30,
+   "volum": "o singura instructiune",
+   "verdicte": {
+    "creste": 84,
+    "neconcludent": 105,
+    "practic fara efect": 11
+   },
+   "sigur": 11,
+   "latime_mediana_ic": 11.8
+  }
+ ]
+}

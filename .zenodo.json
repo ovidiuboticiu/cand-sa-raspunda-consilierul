@@ -1,0 +1,37 @@
+{
+  "upload_type": "publication",
+  "publication_type": "report",
+  "language": "ron",
+  "title": "Când să răspundă consilierul? Un experiment preînregistrat despre regula de abținere a unui consilier Claude, pe mesaje scrise de un agent local mic, cu și fără dovada decisivă",
+  "creators": [
+    {
+      "name": "Boticiu, Ovidiu",
+      "affiliation": "Cercetător independent, România"
+    }
+  ],
+  "description": "<p><strong>Background.</strong> A small local AI agent can ask a large cloud model for help. In an earlier experiment by the author, a more permissive abstention rule made the advisor answer more often on messages built by code that always contained the decisive evidence.</p><p><strong>Question.</strong> Does the permissive rule still help on messages written by a real small agent, and does it make the advisor give unjustified diagnoses when the evidence is missing?</p><p><strong>Design.</strong> Preregistered 2 x 2 x 2 design on 144 generated IT incidents: evidence present or missing, free message or exact quoting, strict or permissive rule. Agent: Qwen3.5 4B, run locally; advisor: Claude Sonnet 5.5.</p><p>Results and conclusion are added after the preregistered analysis. AI-assisted independent research; not human peer-reviewed.</p>",
+  "keywords": [
+    "small language models",
+    "local agents",
+    "advisor models",
+    "abstention",
+    "missing evidence",
+    "quotation fidelity",
+    "preregistration"
+  ],
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25324507",
+      "relation": "continues",
+      "scheme": "doi",
+      "resource_type": "publication-report"
+    },
+    {
+      "identifier": "10.5281/zenodo.25166753",
+      "relation": "continues",
+      "scheme": "doi",
+      "resource_type": "publication-report"
+    }
+  ]
+}
