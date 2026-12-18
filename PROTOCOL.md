@@ -323,7 +323,15 @@ Pilotul are 96 de mesaje și 192 de răspunsuri, pe incidente separate. Datele l
 
 ### 7.3 Corectura unică și mini-pilotul
 
-Corectura poate atinge formularea cerinței de citare, erorile de material, parserul, limitele și plafoanele. Nu poate atinge clauzele regulilor, factorii, măsurile, pragurile sau regulile de decizie. Dacă se schimbă un text văzut de modele sau a existat un semnal de validitate, urmează mini-pilotul. O celulă mutată cu cel puțin 6 din 24 față de pilot se raportează ca schimbare mare. Porțile se recalculează pe mini-pilot. Dacă rămâne un semnal, nu urmează o a doua corectură: autorul oprește experimentul pentru diagnostic sau decide că semnalul arată comportamentul real al modelului și continuă („- Decizia la semnalele rămase: continuăm.”). Raportul spune că rularea principală a depins de aceste porți.
+Corectura poate atinge formularea cerinței de citare, erorile de material, parserul, limitele și plafoanele. Nu poate atinge clauzele regulilor, factorii, măsurile, pragurile sau regulile de decizie. Dacă se schimbă un text văzut de modele sau a existat un semnal de validitate, urmează mini-pilotul. O celulă mutată cu cel puțin 6 din 24 față de pilot se raportează ca schimbare mare. Porțile se recalculează pe mini-pilot. Dacă rămâne un semnal care nu vine dintr-o eroare de instrument, autorul oprește experimentul pentru diagnostic sau decide că semnalul arată comportamentul real al modelului și continuă („- Decizia la semnalele rămase: continuăm.”). Raportul spune că rularea principală a depins de aceste porți.
+
+**Corectura de rezervă** (regulă adăugată pe 18 dec. 2026, după pilot și înainte de pornirea mini-pilotului). O a doua și ultimă corectură e permisă doar dacă mini-pilotul arată o **eroare de instrument**: cod, parser, material, limite sau un format pe care programul îl citește greșit.
+
+- Cererea ei se susține cu exemple din jurnale care arată că instrumentul greșește, nu modelul. Rezultatul nefavorabil, abținerile, citarea absentă și alte comportamente ale modelelor nu o justifică.
+- Nu atinge clauzele regulilor, cerința de citare, factorii, măsurile, pragurile sau regulile de decizie.
+- Dacă schimbă materialul sau alt text văzut de modele, urmează un ultim mini-pilot, cu seed-uri noi; faza lui se adaugă în cod atunci, odată cu verificările de la înghețare.
+- După ea, experimentul se îngheață sau se oprește. Oprirea la peste 5% mesaje tăiate rămâne valabilă.
+- Corectura, motivul și momentul ei se consemnează în secțiunea 12 și în raport.
 
 ---
 
@@ -378,6 +386,7 @@ Nu e prevăzută. Un rezultat neconcludent se publică la fel de clar ca unul co
 
 - 18 dec. 2026, la trierea auditului (`raport/triere_audit_408c69d.md`): corecturile de material, măsură, decizii și cod; recomandările separate pe fiecare instrucțiune; poarta de citare doar pe format, cel puțin 12 din 24 pe fiecare bloc; poarta de plafon de la 44 din 48; limitele 10–14 declarate.
 - 18 dec. 2026, corectura unică după pilot (`raport/corectura_dupa_pilot.md`): cerința de citare, măsurarea citatelor și a cauzei numite de agent, marcajul `</think>`, limitele 4.400 și 1.000, regula mesajelor tăiate, plafonul principal de 45 USD, citirea descriptivă a verificărilor inventate.
+- 18 dec. 2026, înainte de pornirea mini-pilotului: corectura de rezervă, doar pentru erori de instrument (7.3).
 
 ---
 
