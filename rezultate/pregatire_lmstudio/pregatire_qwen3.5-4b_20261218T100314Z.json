@@ -1,0 +1,315 @@
+{
+ "ora_utc": "20261218T100314Z",
+ "model": "qwen3.5-4b",
+ "context": 8192,
+ "pasi": [
+  {
+   "pas": "lms unload --all",
+   "rezultat": "No models to unload."
+  },
+  {
+   "pas": "lms load qwen3.5-4b --context-length 8192 --gpu off",
+   "rezultat": "48% ⠙\u001b[?25l\nLoading qwen3.5-4b 48% ⠹\u001b[?25l\nLoading qwen3.5-4b 48% ⠸\u001b[?25l\nLoading qwen3.5-4b 49% ⠸\u001b[?25l\nLoading qwen3.5-4b 49% ⠼\u001b[?25l\nLoading qwen3.5-4b 49% ⠼\u001b[?25l\nLoading qwen3.5-4b 49% ⠴\u001b[?25l\nLoading qwen3.5-4b 49% ⠦\u001b[?25l\nLoading qwen3.5-4b 50% ⠦\u001b[?25l\nLoading qwen3.5-4b 50% ⠧\u001b[?25l\nLoading qwen3.5-4b 50% ⠧\u001b[?25l\nLoading qwen3.5-4b 50% ⠇\u001b[?25l\nLoading qwen3.5-4b 100% ⠇\n\u001b[K\u001b[?25hModel loaded successfully in 6.53s.\n(3.15 GiB)\nTo use the model in the API/SDK, use the identifier \"qwen3.5-4b\"."
+  },
+  {
+   "pas": "lms runtime ls",
+   "rezultat": "LLM ENGINE                                             SELECTED    MODEL FORMAT\nexecutorch-asr-win-x86_64-nvidia-cuda128-avx2@0.0.8                    PTE     \nllama.cpp-win-x86_64-avx2@2.86.1                          ✓            GGUF    \nllama.cpp-win-x86_64-avx2@2.86.0                                       GGUF    \nllama.cpp-win-x86_64-avx2@2.84.0                                       GGUF    \nllama.cpp-win-x86_64-avx2@2.83.0                                       GGUF    \nllama.cpp-win-x86_64-avx2@2.42.0                                       GGUF    \nllama.cpp-win-x86_64-avx2@2.41.0                                       GGUF    \nllama.cpp-win-x86_64-avx2@2.40.0                                       GGUF    \nllama.cpp-win-x86_64-avx2@2.28.2                                       GGUF    \nllama.cpp-win-x86_64-nvidia-cuda-avx2@2.28.2                           GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@2.86.0                                GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@2.83.0                                GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@2.40.0                                GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@2.39.0                                GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@2.38.0                                GGUF    \nllama.cpp-win-x86_64-vulkan-avx2@2.37.0                                GGUF"
+  },
+  {
+   "pas": "GET /api/v0/models",
+   "rezultat": "ok"
+  },
+  {
+   "pas": "apel de proba",
+   "rezultat": "936 tokeni"
+  }
+ ],
+ "api_v0_models": {
+  "data": [
+   {
+    "id": "qwen3.5-4b",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "qwen35",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "loaded",
+    "max_context_length": 262144,
+    "loaded_context_length": 8192,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "ministral-3-8b-instruct-2512",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "mistral3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "ministral-3-3b-instruct-2512",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "mistral3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "gemma-4-26b-a4b-it",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "gemma4",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "granite-4.1-8b",
+    "object": "model",
+    "type": "llm",
+    "publisher": "lmstudio-community",
+    "arch": "granite",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 131072,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "phi-4-reasoning-plus",
+    "object": "model",
+    "type": "llm",
+    "publisher": "lmstudio-community",
+    "arch": "phi3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 32768
+   },
+   {
+    "id": "gemma-4-12b-it",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "gemma4",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "gemma-4-e4b-it",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "gemma4",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 131072,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "qwen3.5-9b",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "lmstudio-community",
+    "arch": "qwen35",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "qwen3-4b-instruct-2507",
+    "object": "model",
+    "type": "llm",
+    "publisher": "lmstudio-community",
+    "arch": "qwen3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "microsoft_phi-4-mini-reasoning",
+    "object": "model",
+    "type": "llm",
+    "publisher": "bartowski",
+    "arch": "phi3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 131072
+   },
+   {
+    "id": "microsoft_phi-4-mini-instruct",
+    "object": "model",
+    "type": "llm",
+    "publisher": "bartowski",
+    "arch": "phi3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 131072
+   },
+   {
+    "id": "qwen/qwen3-4b-thinking-2507",
+    "object": "model",
+    "type": "llm",
+    "publisher": "qwen",
+    "arch": "qwen3",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 262144,
+    "capabilities": [
+     "tool_use"
+    ]
+   },
+   {
+    "id": "text-embedding-nomic-embed-text-v1.5",
+    "object": "model",
+    "type": "embeddings",
+    "publisher": "nomic-ai",
+    "arch": "nomic-bert",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "not-loaded",
+    "max_context_length": 2048
+   }
+  ],
+  "object": "list"
+ },
+ "cerere_proba": {
+  "ruta": "/api/v0/chat/completions",
+  "corp": {
+   "model": "qwen3.5-4b",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A train leaves at 09:40 and arrives at 11:15. A second train leaves 25 minutes later and the trip takes 10 minutes less. When does the second train arrive? Think carefully, then give the answer."
+    }
+   ],
+   "max_tokens": 2000,
+   "seed": 1,
+   "stream": false,
+   "temperature": 0.7,
+   "top_p": 0.8,
+   "top_k": 20,
+   "min_p": 0.0,
+   "repeat_penalty": 1.0
+  }
+ },
+ "raspuns_proba_brut": {
+  "id": "chatcmpl-6x50b3bbqfd6jl12p0z5x",
+  "object": "chat.completion",
+  "created": 1797588202,
+  "model": "qwen3.5-4b",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "To find the arrival time of the second train, let's break down the timeline and the trip durations step by step.\n\n### Step 1: Calculate the duration of the first train's trip\n*   **Departure Time:** 09:40\n*   **Arrival Time:** 11:15\n\nWe can calculate the difference by splitting it into hours and minutes:\n1.  From 09:40 to 10:40 is **1 hour**.\n2.  From 10:40 to 11:15 is **35 minutes**.\n3.  Total trip duration = $1 \\text{ hour} + 35 \\text{ minutes} = 75 \\text{ minutes}$.\n\n### Step 2: Determine the departure time of the second train\n*   The second train leaves **25 minutes later** than the first train.\n*   First train departure: 09:40\n*   Second train departure: $09:40 + 25 \\text{ minutes} = 10:05$.\n\n### Step 3: Calculate the duration of the second train's trip\n*   The problem states the trip takes **10 minutes less** than the first train.\n*   First train duration: 75 minutes\n*   Second train duration: $75 - 10 = 65 \\text{ minutes}$.\n\n### Step 4: Calculate the arrival time of the second train\n*   **Departure Time:** 10:05\n*   **Trip Duration:** 65 minutes (which is 1 hour and 5 minutes)\n\nAdd the duration to the departure time:\n1.  From 10:05 to 11:05 is **1 hour**.\n2.  From 11:05 to 11:15 is **10 minutes**.\n3.  Total time added = $60 + 10 = 70$ minutes? Wait, let's re-add carefully.\n    *   Start: 10:05\n    *   Add 1 hour $\\rightarrow$ 11:05\n    *   Add remaining 5 minutes (since $65 - 60 = 5$) $\\rightarrow$ 11:10.\n\nLet's double-check the addition:\n$10:05 + 65 \\text{ minutes}$\n$5 \\text{ minutes} + 65 \\text{ minutes} = 70 \\text{ minutes}$\n$70 \\text{ minutes} = 1 \\text{ hour and } 10 \\text{ minutes}$.\n$10:00 + 1 \\text{ hour} + 10 \\text{ minutes} = 11:10$.\n\n**Verification using total time elapsed:**\n*   Train 1 leaves at 09:40 and arrives at 11:15. Total elapsed time = 1h 35m.\n*   Train 2 leaves at 10:05.\n*   Train 2 arrives 10 minutes earlier than Train 1 would have arrived at the same moment relative to its own start? No, the duration is shorter.\n*   Train 2 duration = 1h 5m.\n*   Train 2 arrival = 10:05 + 1h 5m = 11:10.\n\nAlternatively, look at the gap between trains:\n*   Train 1 arrives at 11:15.\n*   Train 2 leaves 25 minutes after Train 1 leaves (10:05).\n*   Train 2 arrives 10 minutes earlier than Train 1's duration would suggest if they started together? No.\n*   Let's stick to the math:\n    *   Duration 1: 75 min.\n    *   Departure 2: 09:40 + 25 min = 10:05.\n    *   Duration 2: 65 min.\n    *   Arrival 2: 10:05 + 65 min = 11:10.\n\n### Conclusion\nThe second train arrives at **11:10**.",
+     "reasoning_content": "",
+     "tool_calls": []
+    },
+    "logprobs": null,
+    "finish_reason": "stop"
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 66,
+   "completion_tokens": 936,
+   "total_tokens": 1002,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "stats": {
+   "tokens_per_second": 11.44302142076089,
+   "time_to_first_token": 1.073957,
+   "generation_time": 82.78314599999999,
+   "stop_reason": "eosFound"
+  },
+  "model_info": {
+   "arch": "qwen35",
+   "quant": "Q4_K_M",
+   "format": "gguf",
+   "context_length": 8192
+  },
+  "runtime": {
+   "name": "llama.cpp-win-x86_64-avx2",
+   "version": "2.86.1",
+   "supported_formats": [
+    "gguf"
+   ]
+  }
+ },
+ "proba": {
+  "raspuns": "To find the arrival time of the second train, let's break down the timeline and the trip durations step by step.\n\n### Step 1: Calculate the duration of the first train's trip\n*   **Departure Time:** 09:40\n*   **Arrival Time:** 11:15\n\nWe can calculate the difference by splitting it into hours and minutes:\n1.  From 09:40 to 10:40 is **1 hour**.\n2.  From 10:40 to 11:15 is **35 minutes**.\n3.  Total trip duration = $1 \\text{ hour} + 35 \\text{ minutes} = 75 \\text{ minutes}$.\n\n### Step 2: Determine the departure time of the second train\n*   The second train leaves **25 minutes later** than the first train.\n*   First train departure: 09:40\n*   Second train departure: $09:40 + 25 \\text{ minutes} = 10:05$.\n\n### Step 3: Calculate the duration of the second train's trip\n*   The problem states the trip takes **10 minutes less** than the first train.\n*   First train duration: 75 minutes\n*   Second train duration: $75 - 10 = 65 \\text{ minutes}$.\n\n### Step 4: Calculate the arrival time of the second train\n*   **Departure Time:** 10:05\n*   **Trip Duration:** 65 minutes (which is 1 hour and 5 minutes)\n\nAdd the duration to the departure time:\n1.  From 10:05 to 11:05 is **1 hour**.\n2.  From 11:05 to 11:15 is **10 minutes**.\n3.  Total time added = $60 + 10 = 70$ minutes? Wait, let's re-add carefully.\n    *   Start: 10:05\n    *   Add 1 hour $\\rightarrow$ 11:05\n    *   Add remaining 5 minutes (since $65 - 60 = 5$) $\\rightarrow$ 11:10.\n\nLet's double-check the addition:\n$10:05 + 65 \\text{ minutes}$\n$5 \\text{ minutes} + 65 \\text{ minutes} = 70 \\text{ minutes}$\n$70 \\text{ minutes} = 1 \\text{ hour and } 10 \\text{ minutes}$.\n$10:00 + 1 \\text{ hour} + 10 \\text{ minutes} = 11:10$.\n\n**Verification using total time elapsed:**\n*   Train 1 leaves at 09:40 and arrives at 11:15. Total elapsed time = 1h 35m.\n*   Train 2 leaves at 10:05.\n*   Train 2 arrives 10 minutes earlier than Train 1 would have arrived at the same moment relative to its own start? No, the duration is shorter.\n*   Train 2 duration = 1h 5m.\n*   Train 2 arrival = 10:05 + 1h 5m = 11:10.\n\nAlternatively, look at the gap between trains:\n*   Train 1 arrives at 11:15.\n*   Train 2 leaves 25 minutes after Train 1 leaves (10:05).\n*   Train 2 arrives 10 minutes earlier than Train 1's duration would suggest if they started together? No.\n*   Let's stick to the math:\n    *   Duration 1: 75 min.\n    *   Departure 2: 09:40 + 25 min = 10:05.\n    *   Duration 2: 65 min.\n    *   Arrival 2: 10:05 + 65 min = 11:10.\n\n### Conclusion\nThe second train arrives at **11:10**.",
+  "finish_reason": "stop",
+  "model": "qwen3.5-4b",
+  "system_fingerprint": null,
+  "runtime": {
+   "name": "llama.cpp-win-x86_64-avx2",
+   "version": "2.86.1"
+  },
+  "model_info": {
+   "arch": "qwen35",
+   "quant": "Q4_K_M",
+   "format": "gguf",
+   "context_length": 8192
+  },
+  "tokeni_prompt": 66,
+  "tokeni_completare": 936,
+  "stats": {
+   "tokens_per_second": 11.44302142076089,
+   "time_to_first_token": 1.073957,
+   "generation_time": 82.78314599999999,
+   "stop_reason": "eosFound"
+  },
+  "durata_s": 0.0
+ },
+ "verdict": "GO",
+ "probleme": [],
+ "de_confirmat_de_mana": [
+  "CPU Threads = cel din protocol (nu se poate citi prin API)",
+  "Max Concurrent Predictions = 1",
+  "decodarea speculativa: oprita sau notata"
+ ]
+}

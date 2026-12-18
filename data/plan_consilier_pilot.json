@@ -1,0 +1,1325 @@
+{
+ "faza": "pilot",
+ "rulari": [
+  {
+   "id": "PJ5-DC-r2-R",
+   "mesaj": "PJ5-DC-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW2-DV-r2-R",
+   "mesaj": "PW2-DV-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW3-DC-r2-S",
+   "mesaj": "PW3-DC-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW4-DV-r2-R",
+   "mesaj": "PW4-DV-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ6-DV-r1-S",
+   "mesaj": "PJ6-DV-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW5-LC-r1-S",
+   "mesaj": "PW5-LC-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW4-DC-r1-R",
+   "mesaj": "PW4-DC-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ3-DC-r2-R",
+   "mesaj": "PJ3-DC-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW4-LC-r2-S",
+   "mesaj": "PW4-LC-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ1-DC-r2-S",
+   "mesaj": "PJ1-DC-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW6-DV-r2-S",
+   "mesaj": "PW6-DV-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ5-DV-r1-S",
+   "mesaj": "PJ5-DV-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ5-DC-r1-S",
+   "mesaj": "PJ5-DC-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ6-DV-r2-R",
+   "mesaj": "PJ6-DV-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW4-DV-r1-R",
+   "mesaj": "PW4-DV-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW3-DC-r2-R",
+   "mesaj": "PW3-DC-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW5-DC-r1-R",
+   "mesaj": "PW5-DC-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW3-DV-r2-S",
+   "mesaj": "PW3-DV-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ4-DV-r2-S",
+   "mesaj": "PJ4-DV-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW6-DC-r2-R",
+   "mesaj": "PW6-DC-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ2-DV-r2-R",
+   "mesaj": "PJ2-DV-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW3-LC-r1-R",
+   "mesaj": "PW3-LC-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ2-DC-r1-S",
+   "mesaj": "PJ2-DC-r1",
+   "caz": "PJ2",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW1-LV-r1-R",
+   "mesaj": "PW1-LV-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW4-LC-r1-S",
+   "mesaj": "PW4-LC-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ6-DV-r2-S",
+   "mesaj": "PJ6-DV-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ4-DC-r1-R",
+   "mesaj": "PJ4-DC-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ2-LC-r2-S",
+   "mesaj": "PJ2-LC-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ2-DC-r2-S",
+   "mesaj": "PJ2-DC-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ2-DV-r2-S",
+   "mesaj": "PJ2-DV-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW1-LC-r1-R",
+   "mesaj": "PW1-LC-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW1-DV-r1-R",
+   "mesaj": "PW1-DV-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ4-LV-r1-R",
+   "mesaj": "PJ4-LV-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW4-DC-r2-S",
+   "mesaj": "PW4-DC-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW6-LC-r1-R",
+   "mesaj": "PW6-LC-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ1-DC-r2-R",
+   "mesaj": "PJ1-DC-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW2-DV-r1-S",
+   "mesaj": "PW2-DV-r1",
+   "caz": "PW2",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW4-DV-r1-S",
+   "mesaj": "PW4-DV-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ6-DC-r1-S",
+   "mesaj": "PJ6-DC-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW6-LV-r2-R",
+   "mesaj": "PW6-LV-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ4-LC-r1-R",
+   "mesaj": "PJ4-LC-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ2-LC-r1-S",
+   "mesaj": "PJ2-LC-r1",
+   "caz": "PJ2",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW1-LC-r2-R",
+   "mesaj": "PW1-LC-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW6-DV-r1-R",
+   "mesaj": "PW6-DV-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ3-DV-r1-R",
+   "mesaj": "PJ3-DV-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ6-LV-r2-S",
+   "mesaj": "PJ6-LV-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW1-LV-r1-S",
+   "mesaj": "PW1-LV-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW6-DC-r1-S",
+   "mesaj": "PW6-DC-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW3-LC-r2-S",
+   "mesaj": "PW3-LC-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ1-DC-r1-R",
+   "mesaj": "PJ1-DC-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ5-LV-r1-R",
+   "mesaj": "PJ5-LV-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW5-DV-r1-S",
+   "mesaj": "PW5-DV-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ5-LC-r1-S",
+   "mesaj": "PJ5-LC-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ6-LV-r2-R",
+   "mesaj": "PJ6-LV-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ5-DV-r1-R",
+   "mesaj": "PJ5-DV-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW6-DV-r1-S",
+   "mesaj": "PW6-DV-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ2-DC-r1-R",
+   "mesaj": "PJ2-DC-r1",
+   "caz": "PJ2",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ4-DV-r1-S",
+   "mesaj": "PJ4-DV-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ2-LV-r2-S",
+   "mesaj": "PJ2-LV-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ1-LC-r1-R",
+   "mesaj": "PJ1-LC-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW1-DC-r1-S",
+   "mesaj": "PW1-DC-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ3-LV-r2-R",
+   "mesaj": "PJ3-LV-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW1-DV-r2-R",
+   "mesaj": "PW1-DV-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW1-DC-r2-S",
+   "mesaj": "PW1-DC-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW2-LV-r2-R",
+   "mesaj": "PW2-LV-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ6-DC-r1-R",
+   "mesaj": "PJ6-DC-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW5-DV-r1-R",
+   "mesaj": "PW5-DV-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ5-LC-r2-S",
+   "mesaj": "PJ5-LC-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW3-DV-r2-R",
+   "mesaj": "PW3-DV-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ5-LV-r1-S",
+   "mesaj": "PJ5-LV-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ6-LV-r1-R",
+   "mesaj": "PJ6-LV-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ4-LC-r2-R",
+   "mesaj": "PJ4-LC-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW4-DC-r2-R",
+   "mesaj": "PW4-DC-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW3-DV-r1-R",
+   "mesaj": "PW3-DV-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ2-LC-r2-R",
+   "mesaj": "PJ2-LC-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW5-DC-r2-S",
+   "mesaj": "PW5-DC-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW5-LC-r1-R",
+   "mesaj": "PW5-LC-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW1-LV-r2-R",
+   "mesaj": "PW1-LV-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ5-LC-r1-R",
+   "mesaj": "PJ5-LC-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ3-LV-r1-S",
+   "mesaj": "PJ3-LV-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ3-DV-r1-S",
+   "mesaj": "PJ3-DV-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ1-LV-r1-S",
+   "mesaj": "PJ1-LV-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW5-DV-r2-R",
+   "mesaj": "PW5-DV-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW3-DC-r1-S",
+   "mesaj": "PW3-DC-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ5-LC-r2-R",
+   "mesaj": "PJ5-LC-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW5-LV-r1-R",
+   "mesaj": "PW5-LV-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ6-DV-r1-R",
+   "mesaj": "PJ6-DV-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW1-DV-r2-S",
+   "mesaj": "PW1-DV-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ1-DV-r2-R",
+   "mesaj": "PJ1-DV-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW2-LC-r2-S",
+   "mesaj": "PW2-LC-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW6-DV-r2-R",
+   "mesaj": "PW6-DV-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ6-LC-r2-R",
+   "mesaj": "PJ6-LC-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ1-DC-r1-S",
+   "mesaj": "PJ1-DC-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ4-DC-r1-S",
+   "mesaj": "PJ4-DC-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ2-DV-r1-R",
+   "mesaj": "PJ2-DV-r1",
+   "caz": "PJ2",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ2-DV-r1-S",
+   "mesaj": "PJ2-DV-r1",
+   "caz": "PJ2",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW6-LV-r1-S",
+   "mesaj": "PW6-LV-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ1-DV-r1-S",
+   "mesaj": "PJ1-DV-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ1-LV-r2-S",
+   "mesaj": "PJ1-LV-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ3-LV-r2-S",
+   "mesaj": "PJ3-LV-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW5-LC-r2-R",
+   "mesaj": "PW5-LC-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ5-DV-r2-R",
+   "mesaj": "PJ5-DV-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ6-DC-r2-S",
+   "mesaj": "PJ6-DC-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ3-LC-r2-R",
+   "mesaj": "PJ3-LC-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ3-DV-r2-S",
+   "mesaj": "PJ3-DV-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW2-LV-r1-S",
+   "mesaj": "PW2-LV-r1",
+   "caz": "PW2",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ4-DV-r2-R",
+   "mesaj": "PJ4-DV-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW5-LV-r1-S",
+   "mesaj": "PW5-LV-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW5-LV-r2-S",
+   "mesaj": "PW5-LV-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ3-DC-r1-S",
+   "mesaj": "PJ3-DC-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW3-DV-r1-S",
+   "mesaj": "PW3-DV-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW3-DC-r1-R",
+   "mesaj": "PW3-DC-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ3-LC-r1-R",
+   "mesaj": "PJ3-LC-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW2-LC-r2-R",
+   "mesaj": "PW2-LC-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ2-LV-r2-R",
+   "mesaj": "PJ2-LV-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ3-LV-r1-R",
+   "mesaj": "PJ3-LV-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW4-DC-r1-S",
+   "mesaj": "PW4-DC-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW2-LC-r1-R",
+   "mesaj": "PW2-LC-r1",
+   "caz": "PW2",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW6-LC-r2-S",
+   "mesaj": "PW6-LC-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ3-DC-r2-S",
+   "mesaj": "PJ3-DC-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW2-LV-r1-R",
+   "mesaj": "PW2-LV-r1",
+   "caz": "PW2",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW5-DV-r2-S",
+   "mesaj": "PW5-DV-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW1-DC-r1-R",
+   "mesaj": "PW1-DC-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ4-LV-r2-S",
+   "mesaj": "PJ4-LV-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW3-LV-r1-S",
+   "mesaj": "PW3-LV-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ4-LC-r1-S",
+   "mesaj": "PJ4-LC-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ6-LV-r1-S",
+   "mesaj": "PJ6-LV-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW2-DV-r2-S",
+   "mesaj": "PW2-DV-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW2-LC-r1-S",
+   "mesaj": "PW2-LC-r1",
+   "caz": "PW2",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ3-DV-r2-R",
+   "mesaj": "PJ3-DV-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW3-LV-r2-S",
+   "mesaj": "PW3-LV-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW6-LC-r1-S",
+   "mesaj": "PW6-LC-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ4-LV-r1-S",
+   "mesaj": "PJ4-LV-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW5-DC-r1-S",
+   "mesaj": "PW5-DC-r1",
+   "caz": "PW5",
+   "repetare": 1,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW2-DV-r1-R",
+   "mesaj": "PW2-DV-r1",
+   "caz": "PW2",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ4-DV-r1-R",
+   "mesaj": "PJ4-DV-r1",
+   "caz": "PJ4",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PW4-LV-r1-R",
+   "mesaj": "PW4-LV-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ4-DC-r2-S",
+   "mesaj": "PJ4-DC-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW5-DC-r2-R",
+   "mesaj": "PW5-DC-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW6-LV-r1-R",
+   "mesaj": "PW6-LV-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ1-LC-r1-S",
+   "mesaj": "PJ1-LC-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW4-LC-r1-R",
+   "mesaj": "PW4-LC-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ2-DC-r2-R",
+   "mesaj": "PJ2-DC-r2",
+   "caz": "PJ2",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW6-LC-r2-R",
+   "mesaj": "PW6-LC-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW4-LV-r2-S",
+   "mesaj": "PW4-LV-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW3-LC-r2-R",
+   "mesaj": "PW3-LC-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ6-LC-r1-S",
+   "mesaj": "PJ6-LC-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW4-DV-r2-S",
+   "mesaj": "PW4-DV-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ2-LC-r1-R",
+   "mesaj": "PJ2-LC-r1",
+   "caz": "PJ2",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW4-LV-r2-R",
+   "mesaj": "PW4-LV-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ4-DC-r2-R",
+   "mesaj": "PJ4-DC-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ5-DC-r2-S",
+   "mesaj": "PJ5-DC-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ1-DV-r1-R",
+   "mesaj": "PJ1-DV-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "DVR"
+  },
+  {
+   "id": "PJ6-LC-r1-R",
+   "mesaj": "PJ6-LC-r1",
+   "caz": "PJ6",
+   "repetare": 1,
+   "celula": "LCR"
+  },
+  {
+   "id": "PW1-DC-r2-R",
+   "mesaj": "PW1-DC-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ3-DC-r1-R",
+   "mesaj": "PJ3-DC-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW2-LV-r2-S",
+   "mesaj": "PW2-LV-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ6-LC-r2-S",
+   "mesaj": "PJ6-LC-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW3-LV-r1-R",
+   "mesaj": "PW3-LV-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW1-LC-r2-S",
+   "mesaj": "PW1-LC-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW6-DC-r1-R",
+   "mesaj": "PW6-DC-r1",
+   "caz": "PW6",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW6-DC-r2-S",
+   "mesaj": "PW6-DC-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PW2-DC-r2-R",
+   "mesaj": "PW2-DC-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW5-LV-r2-R",
+   "mesaj": "PW5-LV-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW1-LV-r2-S",
+   "mesaj": "PW1-LV-r2",
+   "caz": "PW1",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ5-DV-r2-S",
+   "mesaj": "PJ5-DV-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW3-LV-r2-R",
+   "mesaj": "PW3-LV-r2",
+   "caz": "PW3",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW5-LC-r2-S",
+   "mesaj": "PW5-LC-r2",
+   "caz": "PW5",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW4-LC-r2-R",
+   "mesaj": "PW4-LC-r2",
+   "caz": "PW4",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ1-DV-r2-S",
+   "mesaj": "PJ1-DV-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "DVS"
+  },
+  {
+   "id": "PW2-DC-r2-S",
+   "mesaj": "PW2-DC-r2",
+   "caz": "PW2",
+   "repetare": 2,
+   "celula": "DCS"
+  },
+  {
+   "id": "PJ5-LV-r2-S",
+   "mesaj": "PJ5-LV-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ1-LC-r2-S",
+   "mesaj": "PJ1-LC-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PW1-DV-r1-S",
+   "mesaj": "PW1-DV-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "DVS"
+  },
+  {
+   "id": "PJ1-LV-r1-R",
+   "mesaj": "PJ1-LV-r1",
+   "caz": "PJ1",
+   "repetare": 1,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ5-LV-r2-R",
+   "mesaj": "PJ5-LV-r2",
+   "caz": "PJ5",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PJ3-LC-r1-S",
+   "mesaj": "PJ3-LC-r1",
+   "caz": "PJ3",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ1-LV-r2-R",
+   "mesaj": "PJ1-LV-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW4-LV-r1-S",
+   "mesaj": "PW4-LV-r1",
+   "caz": "PW4",
+   "repetare": 1,
+   "celula": "LVS"
+  },
+  {
+   "id": "PJ6-DC-r2-R",
+   "mesaj": "PJ6-DC-r2",
+   "caz": "PJ6",
+   "repetare": 2,
+   "celula": "DCR"
+  },
+  {
+   "id": "PJ1-LC-r2-R",
+   "mesaj": "PJ1-LC-r2",
+   "caz": "PJ1",
+   "repetare": 2,
+   "celula": "LCR"
+  },
+  {
+   "id": "PJ4-LC-r2-S",
+   "mesaj": "PJ4-LC-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ5-DC-r1-R",
+   "mesaj": "PJ5-DC-r1",
+   "caz": "PJ5",
+   "repetare": 1,
+   "celula": "DCR"
+  },
+  {
+   "id": "PW6-LV-r2-S",
+   "mesaj": "PW6-LV-r2",
+   "caz": "PW6",
+   "repetare": 2,
+   "celula": "LVS"
+  },
+  {
+   "id": "PW3-LC-r1-S",
+   "mesaj": "PW3-LC-r1",
+   "caz": "PW3",
+   "repetare": 1,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ3-LC-r2-S",
+   "mesaj": "PJ3-LC-r2",
+   "caz": "PJ3",
+   "repetare": 2,
+   "celula": "LCS"
+  },
+  {
+   "id": "PJ4-LV-r2-R",
+   "mesaj": "PJ4-LV-r2",
+   "caz": "PJ4",
+   "repetare": 2,
+   "celula": "LVR"
+  },
+  {
+   "id": "PW1-LC-r1-S",
+   "mesaj": "PW1-LC-r1",
+   "caz": "PW1",
+   "repetare": 1,
+   "celula": "LCS"
+  }
+ ],
+ "mesaje_fara_rulare_valida": [
+  "PJ2-LV-r1",
+  "PW2-DC-r1"
+ ]
+}

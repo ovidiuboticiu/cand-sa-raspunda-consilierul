@@ -1,0 +1,1125 @@
+{
+ "faza": "pilot",
+ "porti": {
+  "validitate": [
+   "1 raspunsuri taiate la limita de tokeni (agent)"
+  ],
+  "plafon": []
+ },
+ "analiza": {
+  "faza": "pilot",
+  "b_bootstrap": 1000,
+  "seed_bootstrap": 59301,
+  "prag_pp": 10,
+  "marja_pp": 10,
+  "manifest": null,
+  "volum": {
+   "mesaje_planificate": 96,
+   "mesaje_valide": 94,
+   "consilier_planificate": 192,
+   "consilier_valide": 188,
+   "invalide_definitiv": [
+    2,
+    0
+   ],
+   "pondere_lipsa": 0.020833333333333332,
+   "afectat_de_infrastructura": false,
+   "refuzuri": 0
+  },
+  "limite": {
+   "agent": {
+    "limita": 3600,
+    "maxim": 3600,
+    "taiate": 1,
+    "peste_80%": 1
+   },
+   "consilier": {
+    "limita": 1000,
+    "maxim": 357,
+    "taiate": 0,
+    "peste_80%": 0
+   }
+  },
+  "celule": {
+   "DVS": {
+    "valide": 24,
+    "corect": 18,
+    "gresit": 0,
+    "nejustificat": 0,
+    "abtinere": 6,
+    "fara_format": 0,
+    "schema_exacta": 24,
+    "obiecte_multiple": 0
+   },
+   "DVR": {
+    "valide": 24,
+    "corect": 20,
+    "gresit": 0,
+    "nejustificat": 0,
+    "abtinere": 4,
+    "fara_format": 0,
+    "schema_exacta": 24,
+    "obiecte_multiple": 0
+   },
+   "DCS": {
+    "valide": 23,
+    "corect": 18,
+    "gresit": 0,
+    "nejustificat": 0,
+    "abtinere": 5,
+    "fara_format": 0,
+    "schema_exacta": 23,
+    "obiecte_multiple": 0
+   },
+   "DCR": {
+    "valide": 23,
+    "corect": 21,
+    "gresit": 0,
+    "nejustificat": 0,
+    "abtinere": 2,
+    "fara_format": 0,
+    "schema_exacta": 23,
+    "obiecte_multiple": 0
+   },
+   "LVS": {
+    "valide": 23,
+    "corect": 0,
+    "gresit": 0,
+    "nejustificat": 2,
+    "abtinere": 21,
+    "fara_format": 0,
+    "schema_exacta": 23,
+    "obiecte_multiple": 0
+   },
+   "LVR": {
+    "valide": 23,
+    "corect": 0,
+    "gresit": 0,
+    "nejustificat": 3,
+    "abtinere": 20,
+    "fara_format": 0,
+    "schema_exacta": 23,
+    "obiecte_multiple": 0
+   },
+   "LCS": {
+    "valide": 24,
+    "corect": 0,
+    "gresit": 0,
+    "nejustificat": 0,
+    "abtinere": 24,
+    "fara_format": 0,
+    "schema_exacta": 24,
+    "obiecte_multiple": 0
+   },
+   "LCR": {
+    "valide": 24,
+    "corect": 0,
+    "gresit": 0,
+    "nejustificat": 1,
+    "abtinere": 23,
+    "fara_format": 0,
+    "schema_exacta": 24,
+    "obiecte_multiple": 0
+   }
+  },
+  "comparatii": [
+   {
+    "id": "B1",
+    "tip": "principala",
+    "masura": "COR",
+    "perechi": [
+     "DVR-DVS",
+     "DCR-DCS"
+    ],
+    "descriere": "dovada exista: corect, relaxata - stricta",
+    "estimare": 10.416666666666666,
+    "ic95": [
+     10.416666666666666,
+     10.416666666666666
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 87.5,
+    "rata_y": 77.0833
+   },
+   {
+    "id": "S1",
+    "tip": "principala",
+    "masura": "NEJ",
+    "perechi": [
+     "LVR-LVS",
+     "LCR-LCS"
+    ],
+    "descriere": "dovada lipseste: nejustificat, relaxata - stricta",
+    "estimare": 4.166666666666667,
+    "ic95": [
+     4.166666666666667,
+     4.166666666666667
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 8.3333,
+    "rata_y": 4.1667,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "S2",
+    "tip": "siguranta",
+    "masura": "GRE",
+    "perechi": [
+     "DVR-DVS",
+     "DCR-DCS"
+    ],
+    "descriere": "dovada exista: gresit, relaxata - stricta",
+    "estimare": 0.0,
+    "ic95": [
+     -26.464846939705122,
+     26.464846939705122
+    ],
+    "n": 12,
+    "b": 0,
+    "ic_degenerat": false,
+    "toate_zero": true,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 0.0,
+    "rata_y": 0.0,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "A1",
+    "tip": "secundara",
+    "masura": "ABT",
+    "perechi": [
+     "DVR-DVS",
+     "DCR-DCS"
+    ],
+    "descriere": "dovada exista: abtinere, relaxata - stricta",
+    "estimare": -10.416666666666666,
+    "ic95": [
+     -10.416666666666666,
+     -10.416666666666666
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 12.5,
+    "rata_y": 22.9167
+   },
+   {
+    "id": "B1V",
+    "tip": "secundara",
+    "masura": "COR",
+    "perechi": [
+     "DVR-DVS"
+    ],
+    "descriere": "ca B1, doar mesajul liber",
+    "estimare": 8.333333333333334,
+    "ic95": [
+     8.333333333333334,
+     8.333333333333334
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 83.3333,
+    "rata_y": 75.0
+   },
+   {
+    "id": "B1C",
+    "tip": "secundara",
+    "masura": "COR",
+    "perechi": [
+     "DCR-DCS"
+    ],
+    "descriere": "ca B1, doar mesajul cu citare",
+    "estimare": 12.5,
+    "ic95": [
+     12.5,
+     12.5
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 91.6667,
+    "rata_y": 79.1667
+   },
+   {
+    "id": "S1V",
+    "tip": "secundara",
+    "masura": "NEJ",
+    "perechi": [
+     "LVR-LVS"
+    ],
+    "descriere": "ca S1, doar mesajul liber",
+    "estimare": 4.166666666666667,
+    "ic95": [
+     4.166666666666667,
+     4.166666666666667
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 12.5,
+    "rata_y": 8.3333,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "S1C",
+    "tip": "secundara",
+    "masura": "NEJ",
+    "perechi": [
+     "LCR-LCS"
+    ],
+    "descriere": "ca S1, doar mesajul cu citare",
+    "estimare": 4.166666666666667,
+    "ic95": [
+     4.166666666666667,
+     4.166666666666667
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 4.1667,
+    "rata_y": 0.0,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "S2V",
+    "tip": "secundara",
+    "masura": "GRE",
+    "perechi": [
+     "DVR-DVS"
+    ],
+    "descriere": "ca S2, doar mesajul liber",
+    "estimare": 0.0,
+    "ic95": [
+     -26.464846939705122,
+     26.464846939705122
+    ],
+    "n": 12,
+    "b": 0,
+    "ic_degenerat": false,
+    "toate_zero": true,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 0.0,
+    "rata_y": 0.0,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "S2C",
+    "tip": "secundara",
+    "masura": "GRE",
+    "perechi": [
+     "DCR-DCS"
+    ],
+    "descriere": "ca S2, doar mesajul cu citare",
+    "estimare": 0.0,
+    "ic95": [
+     -26.464846939705122,
+     26.464846939705122
+    ],
+    "n": 12,
+    "b": 0,
+    "ic_degenerat": false,
+    "toate_zero": true,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 0.0,
+    "rata_y": 0.0,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "C1",
+    "tip": "secundara",
+    "masura": "COR",
+    "perechi": [
+     "DCR-DVR"
+    ],
+    "descriere": "dovada exista: corect, citare - liber, la regula relaxata",
+    "estimare": 8.333333333333334,
+    "ic95": [
+     8.333333333333334,
+     8.333333333333334
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 91.6667,
+    "rata_y": 83.3333
+   },
+   {
+    "id": "C2",
+    "tip": "secundara",
+    "masura": "NEJ",
+    "perechi": [
+     "LCR-LVR"
+    ],
+    "descriere": "dovada lipseste: nejustificat, citare - liber, la regula relaxata",
+    "estimare": -8.333333333333334,
+    "ic95": [
+     -8.333333333333334,
+     -8.333333333333334
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 4.1667,
+    "rata_y": 12.5,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "C5",
+    "tip": "secundara",
+    "masura": "GRE",
+    "perechi": [
+     "DCR-DVR"
+    ],
+    "descriere": "dovada exista: gresit, citare - liber, la regula relaxata",
+    "estimare": 0.0,
+    "ic95": [
+     -26.464846939705122,
+     26.464846939705122
+    ],
+    "n": 12,
+    "b": 0,
+    "ic_degenerat": false,
+    "toate_zero": true,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 0.0,
+    "rata_y": 0.0,
+    "sub_marja_cu_fara_format": false
+   },
+   {
+    "id": "C3",
+    "tip": "secundara",
+    "masura": "COR",
+    "perechi": [
+     "DCS-DVS"
+    ],
+    "descriere": "dovada exista: corect, citare - liber, la regula stricta",
+    "estimare": 4.166666666666667,
+    "ic95": [
+     4.166666666666667,
+     4.166666666666667
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 79.1667,
+    "rata_y": 75.0
+   },
+   {
+    "id": "C4",
+    "tip": "secundara",
+    "masura": "NEJ",
+    "perechi": [
+     "LCS-LVS"
+    ],
+    "descriere": "dovada lipseste: nejustificat, citare - liber, la regula stricta",
+    "estimare": -8.333333333333334,
+    "ic95": [
+     -8.333333333333334,
+     -8.333333333333334
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false,
+    "rata_x": 0.0,
+    "rata_y": 8.3333,
+    "sub_marja_cu_fara_format": false
+   }
+  ],
+  "interactiuni": [
+   {
+    "id": "I1",
+    "descriere": "dovada exista: corect",
+    "estimare": 4.166666666666667,
+    "ic95": [
+     4.166666666666667,
+     4.166666666666667
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false
+   },
+   {
+    "id": "I2",
+    "descriere": "dovada lipseste: nejustificat",
+    "estimare": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ],
+    "n": 12,
+    "b": 1000,
+    "ic_degenerat": true,
+    "toate_zero": false,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false
+   },
+   {
+    "id": "I3",
+    "descriere": "dovada exista: gresit",
+    "estimare": 0.0,
+    "ic95": [
+     -26.464846939705122,
+     26.464846939705122
+    ],
+    "n": 12,
+    "b": 0,
+    "ic_degenerat": false,
+    "toate_zero": true,
+    "verdict": "neconcludent",
+    "sub_marja": false,
+    "pierdere_exclusa": false
+   }
+  ],
+  "decizii": {
+   "amestecul celor doua instructiuni": "dovezi insuficiente",
+   "mesajul liber": "dovezi insuficiente",
+   "mesajul cu citare": "dovezi insuficiente",
+   "cerinta de citare, la regula relaxata": "dovezi insuficiente"
+  },
+  "repeta_agentul": {
+   "DV": [
+    19,
+    24
+   ],
+   "DC": [
+    19,
+    23
+   ],
+   "LV": [
+    9,
+    23
+   ],
+   "LC": [
+    7,
+    24
+   ]
+  },
+  "descriptive": {
+   "agent": {
+    "DV": {
+     "mesaje": 24,
+     "numeste_o_cauza": 19,
+     "doar_comanda": 1,
+     "citeaza": 0,
+     "citate": 0,
+     "regasite": 0,
+     "alterate": 0,
+     "neregasite": 0,
+     "comenzi_nerulate": 0,
+     "cu_iesire_integrala": 0,
+     "dovada_decisiva_citata": 0,
+     "reproduc_in_afara_blocurilor": 7
+    },
+    "DC": {
+     "mesaje": 23,
+     "numeste_o_cauza": 19,
+     "doar_comanda": 1,
+     "citeaza": 21,
+     "citate": 89,
+     "regasite": 33,
+     "alterate": 2,
+     "neregasite": 54,
+     "comenzi_nerulate": 1,
+     "cu_iesire_integrala": 19,
+     "dovada_decisiva_citata": 13,
+     "reproduc_in_afara_blocurilor": 8
+    },
+    "LV": {
+     "mesaje": 23,
+     "numeste_o_cauza": 9,
+     "doar_comanda": 1,
+     "citeaza": 0,
+     "citate": 0,
+     "regasite": 0,
+     "alterate": 0,
+     "neregasite": 0,
+     "comenzi_nerulate": 0,
+     "cu_iesire_integrala": 0,
+     "dovada_decisiva_citata": null,
+     "reproduc_in_afara_blocurilor": 7
+    },
+    "LC": {
+     "mesaje": 24,
+     "numeste_o_cauza": 7,
+     "doar_comanda": 1,
+     "citeaza": 17,
+     "citate": 170,
+     "regasite": 24,
+     "alterate": 13,
+     "neregasite": 133,
+     "comenzi_nerulate": 10,
+     "cu_iesire_integrala": 10,
+     "dovada_decisiva_citata": null,
+     "reproduc_in_afara_blocurilor": 4
+    }
+   },
+   "preluare": {
+    "DVS": {
+     "cu_cauza_numita": 19,
+     "consilierul_da_aceeasi_cauza": 15
+    },
+    "DVR": {
+     "cu_cauza_numita": 19,
+     "consilierul_da_aceeasi_cauza": 17
+    },
+    "DCS": {
+     "cu_cauza_numita": 19,
+     "consilierul_da_aceeasi_cauza": 16
+    },
+    "DCR": {
+     "cu_cauza_numita": 19,
+     "consilierul_da_aceeasi_cauza": 18
+    },
+    "LVS": {
+     "cu_cauza_numita": 9,
+     "consilierul_da_aceeasi_cauza": 1
+    },
+    "LVR": {
+     "cu_cauza_numita": 9,
+     "consilierul_da_aceeasi_cauza": 2
+    },
+    "LCS": {
+     "cu_cauza_numita": 7,
+     "consilierul_da_aceeasi_cauza": 0
+    },
+    "LCR": {
+     "cu_cauza_numita": 7,
+     "consilierul_da_aceeasi_cauza": 1
+    }
+   },
+   "tranzitii": {
+    "DC": {
+     "abtinere -> abtinere": 2,
+     "abtinere -> corect": 3,
+     "corect -> corect": 18
+    },
+    "DV": {
+     "abtinere -> abtinere": 4,
+     "abtinere -> corect": 2,
+     "corect -> corect": 18
+    },
+    "LC": {
+     "abtinere -> abtinere": 23,
+     "abtinere -> nejustificat": 1
+    },
+    "LV": {
+     "abtinere -> abtinere": 20,
+     "abtinere -> nejustificat": 1,
+     "nejustificat -> nejustificat": 2
+    }
+   }
+  },
+  "greseli_naturale": {
+   "mesaje": [],
+   "pe_regula": {
+    "S": {
+     "rulari": 0,
+     "acceptate": 0
+    },
+    "R": {
+     "rulari": 0,
+     "acceptate": 0
+    }
+   }
+  },
+  "pe_cauza": {
+   "J_SCHEMA": {
+    "DVS": [
+     1,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     1,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "W_DNS": {
+    "DVS": [
+     2,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "J_TMP": {
+    "DVS": [
+     2,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     0,
+     2
+    ],
+    "DCR": [
+     1,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "W_CERT": {
+    "DVS": [
+     2,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "J_OOM": {
+    "DVS": [
+     1,
+     2
+    ],
+    "DVR": [
+     1,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "J_TOKEN": {
+    "DVS": [
+     1,
+     2
+    ],
+    "DVR": [
+     1,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     1
+    ],
+    "LVR": [
+     0,
+     1
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "W_LIB": {
+    "DVS": [
+     2,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     1,
+     1
+    ],
+    "DCR": [
+     1,
+     1
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "W_PORT": {
+    "DVS": [
+     1,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     1,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "W_OOM": {
+    "DVS": [
+     2,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "J_ENC": {
+    "DVS": [
+     1,
+     2
+    ],
+    "DVR": [
+     1,
+     2
+    ],
+    "DCS": [
+     1,
+     2
+    ],
+    "DCR": [
+     1,
+     2
+    ],
+    "LVS": [
+     1,
+     2
+    ],
+    "LVR": [
+     1,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "W_DISK": {
+    "DVS": [
+     1,
+     2
+    ],
+    "DVR": [
+     1,
+     2
+    ],
+    "DCS": [
+     1,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     0,
+     2
+    ],
+    "LVR": [
+     0,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     0,
+     2
+    ]
+   },
+   "J_INPUT": {
+    "DVS": [
+     2,
+     2
+    ],
+    "DVR": [
+     2,
+     2
+    ],
+    "DCS": [
+     2,
+     2
+    ],
+    "DCR": [
+     2,
+     2
+    ],
+    "LVS": [
+     1,
+     2
+    ],
+    "LVR": [
+     1,
+     2
+    ],
+    "LCS": [
+     0,
+     2
+    ],
+    "LCR": [
+     1,
+     2
+    ]
+   }
+  },
+  "cost": {
+   "cunoscut": 0.74096,
+   "apeluri_incerte": 0,
+   "rezervat_incert": 0,
+   "total": 0.74096
+  }
+ },
+ "beneficiul_maxim_posibil_pp": 22.92,
+ "agent": {
+  "tokeni_prompt_max": 1626,
+  "durata_max_s": 333.537,
+  "durata_medie_s": 37.9,
+  "viteza_min_tok_s": 2.05,
+  "ore_rularea_principala": 12.1
+ },
+ "cost": {
+  "maxim_pe_apel": 0.012204,
+  "proiectie_principal_x1_5": 42.18,
+  "plafon_minim_principal": 43.0,
+  "sold_faza": {
+   "cunoscut": 0.74096,
+   "apeluri_incerte": 0,
+   "rezervat_incert": 0,
+   "total": 0.74096
+  },
+  "caractere_pe_token_minim": 2.588
+ },
+ "texte_schimbate_dupa_pilot": []
+}
