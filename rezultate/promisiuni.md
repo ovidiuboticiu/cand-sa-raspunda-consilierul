@@ -7,9 +7,7 @@
 | Mediul se verifică la începutul fiecărei sesiuni, care cere o dovadă GO de cel mult 12 ore de la `unelte/pregateste_lmstudio.py`. | ruleaza._mediu, lmstudio.verifica_model_incarcat |
 | Absența lui, modelul, cuantizarea și runtime-ul se verifică la fiecare apel; | lmstudio.interpreteaza, api.interpreteaza; teste/test_unitati |
 | dacă programul cade între timp, rezultatul se reface din el, fără un apel nou. | api.recupereaza; test_raspuns_platit_recuperat |
-| Limitele finale se fixează după pilot: agentul, cel puțin triplul celui mai lung mesaj sau, dacă nu încape în context, cel puțin dublul; | ingheata.probleme_inghetare (limitele de tokeni) |
 | Prețurile se verifică din nou înainte de înghețare. | ingheata: api.PRETURI_REVERIFICATE |
-| Plafonul principal se fixează după pilot: cel puțin rezerva unui mesaj lung (percentila 95) × 2.304 × 1,25 și cel mult 60 USD. | ingheata.probleme_inghetare; ruleaza._pregateste_consilier |
 | Creditele rămase se verifică** la pornirea fiecărei etape prin API, iar autorul confirmă cifra. | credite.verifica, apelata de ruleaza._pregateste_consilier |
 | Simularea se reface dacă se schimbă numărul de incidente sau de repetări; | ingheata: simulare_volum.plan_simulare |
 | Dacă oracolul se corectează, fișa veche se arhivează, iar rândurile schimbate se verifică din nou. | raport_pilot.reverifica; test_reverificarea_fiselor |

@@ -3,6 +3,7 @@
 python scripts/raport_pilot.py pilot | minipilot
 python scripts/raport_pilot.py reverifica pilot | minipilot   # dupa corectarea oracolului: fise noi, adnotari pastrate
 python scripts/raport_pilot.py validare      # dupa analiza oficiala: esantionul de citit din rularea principala
+python scripts/raport_pilot.py inventii      # dupa completarea fiselor: verificarile inventate, pe grupuri
 
 Scrie in rezultate/<faza>/: raport_pilot.json, raport_pilot.md, fisa_agent.csv si fisa_consilier.csv. Coloana
 `verificat` se completeaza cu ok / gresit; in fisa_agent, pentru blocul L, si `verificare_inventata` cu da / nu.
@@ -34,10 +35,21 @@ PRAG_BENEFICIU_PP = 10       # sub atat ramas peste regula stricta (de la 44/48 
 PRAG_CITARE = 12             # din 24, separat pe fiecare bloc: mesaje cu cerinta de citare care au citate in blocuri
 PRAG_SCHIMBARE = 6           # din 24: o celula mutata atat intre pilot si mini-pilot = schimbare mare
 CITITE_PE_CELULA = 5
+PONDERE_TAIATE = 0.05        # peste atat la mini-pilot, experimentul se opreste pentru diagnostic
+ABTINERI_CITITE = 20         # pe instructiune: mesaje fara dovada la care consilierul s-a abtinut cu ambele reguli
 
 
 def valide(etapa: str, faza: str) -> list[dict]:
     return sorted((x for x in A.finale(etapa, faza) if x["stare"] == "VALIDA"), key=lambda x: x["id_rulare"])
+
+
+def cel_mai_lent_mesaj(rezultate: list[dict]) -> float | None:
+    """Citirea cea mai lenta a promptului + limita de tokeni la cea mai mica viteza de generare raportata de server."""
+    st = [x.get("stats") or {} for x in rezultate]
+    viteze = [s["tokens_per_second"] for s in st if s.get("tokens_per_second")]
+    if not viteze:
+        return None
+    return max(s.get("time_to_first_token") or 0 for s in st) + lmstudio.MAX_TOKENS / min(viteze)
 
 
 def caractere_pe_token(faza: str) -> float | None:
@@ -76,8 +88,7 @@ def raport(faza: str) -> dict:
     if beneficiu is not None and beneficiu < PRAG_BENEFICIU_PP:
         plafon.append(f"regula stricta: {stricta:.1f}% corecte, deci un castig de cel mult {beneficiu} pp pe datele acestei "
                       "faze; autorul decide daca experimentul continua (PROTOCOL 7.2 si 12)")
-    viteze = [x["rezultat"]["tokeni_completare"] / x["rezultat"]["durata_s"] for x in va
-              if x["rezultat"]["durata_s"] and x["rezultat"]["tokeni_completare"]]
+    viteze = [v for x in va if (v := (x["rezultat"].get("stats") or {}).get("tokens_per_second"))]
     durate = [x["rezultat"]["durata_s"] for x in va]
     n_principal = len(C.citeste_json(C.cale_plan("agent", "principal"))["rulari"])
     cost_max = max((x["rezultat"]["cost"] for x in vc), default=0)
@@ -87,6 +98,7 @@ def raport(faza: str) -> dict:
                    "durata_max_s": max(durate, default=None),
                    "durata_medie_s": round(sum(durate) / len(durate), 1) if durate else None,
                    "viteza_min_tok_s": round(min(viteze), 2) if viteze else None,
+                   "mesaje_cu_marcaj_think": sum("</think>" in x["rezultat"]["raspuns"] for x in va),
                    "ore_rularea_principala": round(sum(durate) / len(durate) * n_principal / 3600, 1) if durate else None},
          "cost": {"maxim_pe_apel": cost_max, "proiectie_principal_x1_5": round(cost_max * n_principal * 2 * 1.5, 2),
                   "plafon_minim_principal": R.plafon_minim_principal(), "sold_faza": api.sold(faza),
@@ -170,7 +182,8 @@ def norm_da_nu(v: str) -> str:
 
 
 def esantion_validare() -> tuple[list[dict], list[dict]]:
-    """5 raspunsuri pe celula, stratificat pe categorii, plus toate cele fara format; mesajele lor."""
+    """5 raspunsuri pe celula, stratificat pe categorii, plus toate cele fara format; mesajele lor. Pentru
+    cautarea verificarilor inventate (descriptiva) se adauga esantionul_inventii."""
     rng, alese = random.Random(C.SEED_VALIDARE), {}
     vc = valide("consilier", "principal")
     for cel in C.CELULE:
@@ -188,8 +201,38 @@ def esantion_validare() -> tuple[list[dict], list[dict]]:
                     alese[x["id_rulare"]] = x
                     luate += 1
     alese.update({x["id_rulare"]: x for x in vc if x["evaluare"]["categorie"] == "fara_format"})
+    alese.update({x["id_rulare"]: x for grup in esantion_inventii().values() for x in grup})
     mesaje = {x["mesaj"] for x in alese.values()}
     return [x for x in valide("agent", "principal") if x["id_rulare"] in mesaje], list(alese.values())
+
+
+def esantion_inventii() -> dict[str, list[dict]]:
+    """Mesajele fara dovada: toate cele cu cel putin un diagnostic nejustificat si, pe instructiune, ABTINERI_CITITE alese
+    aleator dintre cele la care consilierul s-a abtinut cu ambele reguli. Cheia: instructiunea + grupul."""
+    rng, pe, out = random.Random(C.SEED_VALIDARE + 1), {}, {}
+    for x in valide("consilier", "principal"):
+        if x["celula"][0] == "L":
+            pe.setdefault((x["celula"][1], x["mesaj"]), []).append(x)
+    for i in C.INSTRUCTIUNI:
+        g = {m: xs for (k, m), xs in sorted(pe.items()) if k == i}
+        cat = {m: [x["evaluare"]["categorie"] for x in xs] for m, xs in g.items()}
+        abt = [m for m in g if cat[m] == ["abtinere", "abtinere"]]
+        rng.shuffle(abt)
+        out[i + "_nejustificat"] = [x for m in g if "nejustificat" in cat[m] for x in g[m]]
+        out[i + "_abtinere"] = [x for m in sorted(abt[:ABTINERI_CITITE]) for x in g[m]]
+    return out
+
+
+def inventii() -> dict[str, dict[str, int]]:
+    """Dupa completarea fisei: cate mesaje din fiecare grup contin verificari inventate. Descriptiv, fara verdict."""
+    p = C.REZULTATE / "principal" / "fisa_agent.csv"
+    v = {r["id_rulare"]: norm_da_nu(r["verificare_inventata"]) for r in _citeste_csv(p.read_text(encoding="utf-8"))}
+    out = {}
+    for k, xs in esantion_inventii().items():
+        m = sorted({x["mesaj"] for x in xs})
+        out[k] = {"mesaje": len(m), **{n: sum(v.get(i) == n for i in m) for n in ("da", "nu")}}
+        out[k]["necitite"] = len(m) - out[k]["da"] - out[k]["nu"]
+    return out
 
 
 def scrie_fise(faza: str, agent: list[dict], cons: list[dict]) -> None:
@@ -244,10 +287,11 @@ def md(r: dict) -> str:
     g, c = r["agent"], r["cost"]
     L += [f"- Beneficiul maxim posibil peste regula strictă: {r['beneficiul_maxim_posibil_pp']} pp pe datele acestei faze (sub 10, „crește” "
           "ar fi inaccesibil la aceeași rată).", "", "## Timp, limite și cost", "",
-          f"- Agent: durată medie {g['durata_medie_s']} s, maximă {g['durata_max_s']} s; viteza minimă "
+          f"- Agent: durată medie {g['durata_medie_s']} s, maximă {g['durata_max_s']} s; viteza minimă de generare "
           f"{g['viteza_min_tok_s']} tokeni/s; rularea principală ~{g['ore_rularea_principala']} h.",
           f"- Cel mai lung prompt al agentului: {g['tokeni_prompt_max']} tokeni; limita mesajului {lmstudio.MAX_TOKENS}; "
           f"context {C.CONTEXT}.",
+          f"- Mesaje valide în care modelul a scris singur un marcaj </think>: {g['mesaje_cu_marcaj_think']}.",
           f"- Consilier: cost maxim pe apel {c['maxim_pe_apel']} USD; proiecția principală ×1,5: "
           f"{c['proiectie_principal_x1_5']} USD; plafonul minim: {c['plafon_minim_principal']} USD.",
           f"- Raportul minim caractere/token: {c['caractere_pe_token_minim']} (rezerva presupune 2).",
@@ -288,6 +332,11 @@ def main() -> int:
                 print("OPRIT: fisele de validare se scriu dupa analiza oficiala")
                 return 2
             scrie_fise("principal", *esantion_validare())
+            return 0
+        if a == ["inventii"]:
+            r = inventii()
+            C.scrie_json(C.REZULTATE / "principal" / "verificari_inventate.json", r)
+            print(json.dumps(r, ensure_ascii=False, indent=1))
             return 0
         if len(a) == 2 and a[0] == "reverifica" and a[1] in ("pilot", "minipilot"):
             reverifica(a[1])

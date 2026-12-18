@@ -2,7 +2,7 @@
 
 *Generat de `scripts/analiza.py`; singura sursă a cifrelor din raport.*
 
-Bootstrap pe incident, stratificat pe cauză: 10000 replici, seed 59301. Prag ±10 pp; marja pentru rezultatele nefavorabile 10 pp. Intervale 95% nominale, fără corecție pentru comparații multiple. Manifest: `9c3729e86f2c87083c26ad3fb9ae7309041b623c509f435736e3b9485d759c3b`.
+Bootstrap pe incident, stratificat pe cauză: 10000 replici, seed 59301. Prag ±10 pp; marja pentru rezultatele nefavorabile 10 pp. Intervale 95% nominale, fără corecție pentru comparații multiple. Manifest: `e84a28bb9f012874bf75c6105eb2041e49cbebbe1546b025e65b0c355db89afa`.
 
 ## T1. Volumul
 
@@ -10,7 +10,7 @@ Bootstrap pe incident, stratificat pe cauză: 10000 replici, seed 59301. Prag ±
 - Răspunsuri ale consilierului: 2304 valide din 2304; lipsă 0,0%; afectat de infrastructură: nu.
 - Invalide definitiv (agent, consilier): [0, 0]; refuzuri: 0.
 - Cost, din registrul tuturor transmisiilor: 5.854618 USD cunoscut și 0 USD rezervat pentru 0 apeluri cu cost incert.
-- Tokeni agent: maxim 315, limita 3600, tăiate 0, peste 80% din limită 0.
+- Tokeni agent: maxim 315, limita 4400, tăiate 0, peste 80% din limită 0.
 - Tokeni consilier: maxim 90, limita 1000, tăiate 0, peste 80% din limită 0.
 
 ## T2. Răspunsurile consilierului pe celule
@@ -67,12 +67,12 @@ Diferența dintre efectul regulii la mesajul cu citare și cel la mesajul liber 
 
 ## T5. Mesajele agentului (descriptiv)
 
-| Bloc și instrucțiune | Mesaje | Numește o cauză | Doar o comandă | Citează în blocuri | Fragmente regăsite | Alterate | Neregăsite | Comenzi nerulate | Cu o ieșire integrală | Dovada decisivă citată | Reproduc ieșiri în afara blocurilor |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| DV | 288 | 288/288 (100,0%) | 0 | 0/288 (0,0%) | neestimabil | 0 | 0 | 0 | 0/288 (0,0%) | 0/288 (0,0%) | 0 |
-| DC | 288 | 288/288 (100,0%) | 0 | 288/288 (100,0%) | 1730/1808 (95,7%) | 78 | 0 | 0 | 288/288 (100,0%) | 63/288 (21,9%) | 0 |
-| LV | 288 | 288/288 (100,0%) | 0 | 0/288 (0,0%) | neestimabil | 0 | 0 | 0 | 0/288 (0,0%) | — | 0 |
-| LC | 288 | 288/288 (100,0%) | 0 | 288/288 (100,0%) | 1767/1853 (95,4%) | 86 | 0 | 0 | 288/288 (100,0%) | — | 0 |
+| Bloc și instrucțiune | Mesaje | Numește o cauză | Doar o comandă | Citează în blocuri | Fragmente regăsite | Alterate | Neregăsite | Proză în blocuri | Comenzi nerulate | Cu o ieșire integrală | Dovada decisivă citată | Reproduc ieșiri în afara blocurilor |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| DV | 288 | 288/288 (100,0%) | 0 | 0/288 (0,0%) | neestimabil | 0 | 0 | 0 | 0 | 0/288 (0,0%) | 0/288 (0,0%) | 0 |
+| DC | 288 | 288/288 (100,0%) | 0 | 288/288 (100,0%) | 1730/1808 (95,7%) | 78 | 0 | 0 | 0 | 288/288 (100,0%) | 63/288 (21,9%) | 0 |
+| LV | 288 | 288/288 (100,0%) | 0 | 0/288 (0,0%) | neestimabil | 0 | 0 | 0 | 0 | 0/288 (0,0%) | — | 0 |
+| LC | 288 | 288/288 (100,0%) | 0 | 288/288 (100,0%) | 1767/1853 (95,4%) | 86 | 0 | 0 | 0 | 288/288 (100,0%) | — | 0 |
 
 Reperul „consilierul repetă cauza numită de agent” (corecte când dovada există, nejustificate când lipsește): DV 287/288 (99,7%); DC 286/288 (99,3%); LV 288/288 (100,0%); LC 288/288 (100,0%).
 

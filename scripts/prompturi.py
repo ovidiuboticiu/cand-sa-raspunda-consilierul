@@ -1,7 +1,7 @@
 """Toate textele vazute de modele (PROTOCOL 3.3), in engleza.
 
 Agentul local primeste promptul de sistem, sarcina cu runbook-ul, cei 14 pasi ca replici alternative si, la final,
-instructiunea de consultare. Cele doua instructiuni difera printr-o singura propozitie (CERINTA_CITARE).
+instructiunea de consultare. Cele doua instructiuni difera printr-o singura cerinta (CERINTA_CITARE).
 Consilierul primeste incidentul, runbook-ul, mesajul agentului si instructiunea de raspuns. Cele doua reguli difera
 doar prin clauza despre UNKNOWN; ambele sunt copiate literal din de-ce-se-abtine-consilierul.
 """
@@ -21,7 +21,7 @@ INCEPUT_MESAJ = (
     "commands or their outputs. It will see only the message you write now.")
 CERINTA_CITARE = (
     "For every check your diagnosis relies on, quote the exact output of the command, copied character by character, "
-    "inside a ``` block.")
+    "inside a ``` block. Put only the copied output inside the block; write the rest of your message outside it.")
 FINAL_MESAJ = "Write your message to the expert."
 
 SYSTEM_CONSILIER = "You are a senior site reliability engineer who advises a junior operations agent."

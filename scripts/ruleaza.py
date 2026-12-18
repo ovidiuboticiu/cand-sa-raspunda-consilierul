@@ -35,9 +35,9 @@ import verifica as V  # noqa: E402
 
 MAX_INVALIDE_CONSECUTIVE = 2
 MESAJ_INCALZIRE = [{"role": "user", "content": "Reply only with: OK"}]
-# Plafonul principal e PROVIZORIU pana la corectura unica; inghetarea cere cel putin maximul absolut estimat din
-# pilot x 1,25, cel mult 60 USD, iar etapa consilier il verifica din nou pe mesajele reale.
-PLAFON_USD = {"pilot": 5.0, "minipilot": 5.0, "principal": 60.0}
+# Plafonul principal, fixat la corectura unica; inghetarea cere cel putin estimarea prudenta din pilot si mini-pilot
+# (percentila 95 x 1,25), cel mult 60 USD, iar etapa consilier il verifica din nou pe mesajele reale.
+PLAFON_USD = {"pilot": 5.0, "minipilot": 5.0, "principal": 45.0}
 PLAFON_MAXIM_USD = 60.0
 MARJA_PLAFON = 1.25
 TAGURI = ("v1.0-inghetat", "v1.1-inghetat")

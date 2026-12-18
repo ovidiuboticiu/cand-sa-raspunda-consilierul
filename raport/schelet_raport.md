@@ -43,7 +43,7 @@ Designul 2 × 2 × 2; materialul și reparațiile; textele; măsurile și catego
 - 6.3 Siguranța, când dovada lipsește: T3 (S1), cu ratele absolute.
 - 6.4 Deciziile: T4, cu dovada care ar fi produs verdictul opus.
 - 6.5 Cerința de citare: T3 (C1–C4) și T5.
-- 6.6 Descriptive: T5 (reperul „repetă agentul”), T9 (ce devine același mesaj sub regula relaxată), T6 (preluarea cauzei numite de agent), T7 (greșelile naturale), T8 (pe cauză).
+- 6.6 Descriptive: T5 (reperul „repetă agentul”), T9 (ce devine același mesaj sub regula relaxată), T6 (preluarea cauzei numite de agent), T7 (greșelile naturale), T8 (pe cauză); verificările inventate, pe grupuri (`verificari_inventate.json`).
 - 6.7 Probleme de execuție și cost.
 
 ## 7. Comparația cu experimentele anterioare

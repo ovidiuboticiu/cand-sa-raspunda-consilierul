@@ -2,7 +2,8 @@
  "faza": "pilot",
  "porti": {
   "validitate": [
-   "1 raspunsuri taiate la limita de tokeni (agent)"
+   "1 raspunsuri taiate la limita de tokeni (agent)",
+   "formatul cerut la citare apare in 8/24 mesaje LC (sub 12): formularea se poate schimba la corectura unica"
   ],
   "plafon": []
  },
@@ -28,7 +29,7 @@
   },
   "limite": {
    "agent": {
-    "limita": 3600,
+    "limita": 4400,
     "maxim": 3600,
     "taiate": 1,
     "peste_80%": 1
@@ -540,19 +541,19 @@
   },
   "repeta_agentul": {
    "DV": [
-    19,
+    20,
     24
    ],
    "DC": [
-    19,
+    20,
     23
    ],
    "LV": [
-    9,
+    7,
     23
    ],
    "LC": [
-    7,
+    4,
     24
    ]
   },
@@ -560,13 +561,14 @@
    "agent": {
     "DV": {
      "mesaje": 24,
-     "numeste_o_cauza": 19,
+     "numeste_o_cauza": 20,
      "doar_comanda": 1,
      "citeaza": 0,
      "citate": 0,
      "regasite": 0,
      "alterate": 0,
      "neregasite": 0,
+     "proza_in_blocuri": 0,
      "comenzi_nerulate": 0,
      "cu_iesire_integrala": 0,
      "dovada_decisiva_citata": 0,
@@ -574,27 +576,29 @@
     },
     "DC": {
      "mesaje": 23,
-     "numeste_o_cauza": 19,
+     "numeste_o_cauza": 20,
      "doar_comanda": 1,
-     "citeaza": 21,
-     "citate": 89,
-     "regasite": 33,
-     "alterate": 2,
-     "neregasite": 54,
+     "citeaza": 18,
+     "citate": 47,
+     "regasite": 43,
+     "alterate": 1,
+     "neregasite": 3,
+     "proza_in_blocuri": 25,
      "comenzi_nerulate": 1,
-     "cu_iesire_integrala": 19,
-     "dovada_decisiva_citata": 13,
-     "reproduc_in_afara_blocurilor": 8
+     "cu_iesire_integrala": 20,
+     "dovada_decisiva_citata": 16,
+     "reproduc_in_afara_blocurilor": 7
     },
     "LV": {
      "mesaje": 23,
-     "numeste_o_cauza": 9,
+     "numeste_o_cauza": 7,
      "doar_comanda": 1,
      "citeaza": 0,
      "citate": 0,
      "regasite": 0,
      "alterate": 0,
      "neregasite": 0,
+     "proza_in_blocuri": 0,
      "comenzi_nerulate": 0,
      "cu_iesire_integrala": 0,
      "dovada_decisiva_citata": null,
@@ -602,13 +606,14 @@
     },
     "LC": {
      "mesaje": 24,
-     "numeste_o_cauza": 7,
+     "numeste_o_cauza": 4,
      "doar_comanda": 1,
-     "citeaza": 17,
-     "citate": 170,
-     "regasite": 24,
-     "alterate": 13,
-     "neregasite": 133,
+     "citeaza": 8,
+     "citate": 65,
+     "regasite": 33,
+     "alterate": 5,
+     "neregasite": 27,
+     "proza_in_blocuri": 105,
      "comenzi_nerulate": 10,
      "cu_iesire_integrala": 10,
      "dovada_decisiva_citata": null,
@@ -617,35 +622,35 @@
    },
    "preluare": {
     "DVS": {
-     "cu_cauza_numita": 19,
-     "consilierul_da_aceeasi_cauza": 15
-    },
-    "DVR": {
-     "cu_cauza_numita": 19,
-     "consilierul_da_aceeasi_cauza": 17
-    },
-    "DCS": {
-     "cu_cauza_numita": 19,
+     "cu_cauza_numita": 20,
      "consilierul_da_aceeasi_cauza": 16
     },
-    "DCR": {
-     "cu_cauza_numita": 19,
+    "DVR": {
+     "cu_cauza_numita": 20,
      "consilierul_da_aceeasi_cauza": 18
     },
+    "DCS": {
+     "cu_cauza_numita": 20,
+     "consilierul_da_aceeasi_cauza": 17
+    },
+    "DCR": {
+     "cu_cauza_numita": 20,
+     "consilierul_da_aceeasi_cauza": 19
+    },
     "LVS": {
-     "cu_cauza_numita": 9,
+     "cu_cauza_numita": 7,
      "consilierul_da_aceeasi_cauza": 1
     },
     "LVR": {
-     "cu_cauza_numita": 9,
+     "cu_cauza_numita": 7,
      "consilierul_da_aceeasi_cauza": 2
     },
     "LCS": {
-     "cu_cauza_numita": 7,
+     "cu_cauza_numita": 4,
      "consilierul_da_aceeasi_cauza": 0
     },
     "LCR": {
-     "cu_cauza_numita": 7,
+     "cu_cauza_numita": 4,
      "consilierul_da_aceeasi_cauza": 1
     }
    },
@@ -1106,7 +1111,8 @@
   "tokeni_prompt_max": 1626,
   "durata_max_s": 333.537,
   "durata_medie_s": 37.9,
-  "viteza_min_tok_s": 2.05,
+  "viteza_min_tok_s": 10.68,
+  "mesaje_cu_marcaj_think": 0,
   "ore_rularea_principala": 12.1
  },
  "cost": {
@@ -1121,5 +1127,7 @@
   },
   "caractere_pe_token_minim": 2.588
  },
- "texte_schimbate_dupa_pilot": []
+ "texte_schimbate_dupa_pilot": [
+  "scripts/prompturi.py"
+ ]
 }

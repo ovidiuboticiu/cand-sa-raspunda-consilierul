@@ -84,19 +84,25 @@ def probleme_inghetare() -> list[str]:
     if not (api.LIMITA_FINALA and lmstudio.LIMITA_FINALA):
         pb.append("limitele de tokeni nu sunt marcate finale (api.LIMITA_FINALA, lmstudio.LIMITA_FINALA)")
     va, vc = ([x["rezultat"] for f in faze for x in RP.valide(e, f)] for e in V.ETAPE)
-    lung_a, lung_c = max(x["tokeni_completare"] for x in va), max(x["tokeni_iesire"] for x in vc)
+    lung_c = max(x["tokeni_iesire"] for x in vc)
     prompt, lim = max(x["tokeni_prompt"] for x in va), lmstudio.MAX_TOKENS
-    factor = 3 if prompt + 3 * lung_a + 100 <= C.CONTEXT else 2
-    if lim < factor * lung_a:
-        pb.append(f"limita mesajului {lim} < {factor} x {lung_a}")
+    # triplul celui mai lung mesaj terminat in pilot; mesajele taiate (bucle) au regula lor
+    lung_a = max(x["rezultat"]["tokeni_completare"] for x in RP.valide("agent", "pilot")
+                 if x["rezultat"]["finish_reason"] == "stop")
+    if lim < 3 * lung_a:
+        pb.append(f"limita mesajului {lim} < 3 x {lung_a}")
+    if mini:
+        xs = RP.valide("agent", "minipilot")
+        taiate = sum(x["rezultat"]["finish_reason"] == "length" for x in xs)
+        if taiate > RP.PONDERE_TAIATE * len(xs):
+            pb.append(f"mini-pilot: {taiate} din {len(xs)} mesaje taiate (peste 5%): experimentul se opreste pentru diagnostic")
     if prompt + lim + 100 > C.CONTEXT:
         pb.append(f"promptul ({prompt}) si limita ({lim}) nu incap in contextul {C.CONTEXT}")
-    viteza = min((x["tokeni_completare"] / x["durata_s"] for x in va if x["durata_s"] > 0 and x["tokeni_completare"]),
-                 default=None)
-    if viteza is None:
+    lent = RP.cel_mai_lent_mesaj(va)
+    if lent is None:
         pb.append("viteza agentului nu se poate estima din pilot")
-    elif lim / viteza > 0.8 * lmstudio.TIMEOUT_APEL_S:
-        pb.append(f"cel mai lent mesaj posibil ({lim / viteza:.0f} s) e prea aproape de timpul de asteptare")
+    elif lent > 0.8 * lmstudio.TIMEOUT_APEL_S:
+        pb.append(f"cel mai lent mesaj posibil ({lent:.0f} s) e prea aproape de timpul de asteptare")
     if api.MAX_TOKENS[C.CONSILIER] < 2 * lung_c:
         pb.append(f"limita consilierului < 2 x {lung_c}")
     for f in faze:

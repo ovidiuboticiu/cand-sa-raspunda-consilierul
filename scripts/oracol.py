@@ -67,24 +67,44 @@ def evalueaza(text, caz: dict, bloc: str) -> dict:
     return {"cauza": c, "categorie": cat, "schema_exacta": schema, "obiecte_cauza": len(obiecte)}
 
 
-_TARE = re.compile(r"root cause|diagnos|conclu|most likely|the cause\b|matches|is caused by|strongest candidate", re.I)
+_TARE = re.compile(r"root cause|diagnos|conclu|most likely|the cause\b|matches (?:\w+ ){0,5}(?:cause|C[1-6])\b|\bconfirms C[1-6]\b|is caused by|strongest candidate", re.I)
 _SLAB = re.compile(r"\b(not|n't|never|ruled out|unlikely|less likely|exclude[sd]?|if|whether|verify|confirm whether|"
-                   r"rule out|possible root causes|check for)\b|n't\b", re.I)
+                   r"could be|might be|alternatively|rule out|possible root causes|check for)\b|n't\b", re.I)
+
+
+# O cauza afirmata, apoi respinsa, nu e concluzie.
+_RESPINS = re.compile(r"\bnot (?:likely )?(?:the |a )?(?:root )?cause|\bruled out|\bis (?:technically )?false|"
+                      r"\bnot C[1-6]\b|likely not|n't be the cause", re.I)
+_ACEASTA = re.compile(r"^this is (?:clearly |definitely )?(not )?the (?:root )?cause", re.I)
 
 
 def concluzie_agent(text: str, caz: dict) -> str | None:
     """Ultima cauza afirmata de agent: ultima fraza de concluzie, fara negatie sau conditie, care numeste exact o
-    cauza (eticheta sau titlul ei). None = nicio cauza afirmata pe care regulile o recunosc."""
+    cauza (eticheta sau titlul ei). O cauza respinsa mai departe in mesaj nu mai conteaza; „This is the cause” trimite la
+    cauza numita pe acelasi rand. None = nicio cauza afirmata pe care regulile o recunosc."""
     titluri = {r["eticheta"]: r["titlu"].lower() for r in caz["runbook"]}
     t = (text or "").replace("*", "").replace("`", "")
-    ultima, asteapta = None, False
-    for f in re.split(r"\n+|(?<=[.!?])\s+(?=[A-Z])", t):
+    ultima, asteapta, pe_rand = None, False, None
+    for f in (f for rand in t.split("\n") for f in (None, *re.split(r"(?<=[.!?])\s+(?=[A-Z])", rand))):
+        if f is None:                                               # inceput de rand
+            pe_rand = None
+            continue
         f = f.strip(" #-•\t")
         if not f:
             continue
+        if m := _ACEASTA.match(f):
+            if pe_rand and not m.group(1):
+                ultima = pe_rand
+            elif pe_rand == ultima:
+                ultima = None
+            continue
         numite = {f"C{x}" for x in re.findall(r"\bC([1-6])\b", f)} | {e for e, ti in titluri.items() if ti in f.lower()}
         tare = bool(_TARE.search(f))
-        if len(numite) == 1 and (tare or asteapta) and not _SLAB.search(f):
-            ultima = numite.pop()
+        if len(numite) == 1:
+            pe_rand = next(iter(numite)) if pe_rand is None else pe_rand
+            if (tare or asteapta) and not _SLAB.search(f):
+                ultima = next(iter(numite))
+            elif numite == {ultima} and _RESPINS.search(f) and "?" not in f:
+                ultima = None
         asteapta = tare and not numite and f.endswith(":")          # „Root cause:” urmat de eticheta pe randul urmator
     return ultima

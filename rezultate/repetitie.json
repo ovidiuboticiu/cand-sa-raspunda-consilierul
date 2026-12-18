@@ -1,5 +1,5 @@
 {
- "ora_utc": "2026-12-18T09:44:03+00:00",
+ "ora_utc": "2026-12-18T12:08:17+00:00",
  "cel_mai_rau_caz": {
   "coduri": [
    0,
@@ -48,8 +48,8 @@
    "cerinta de citare, la regula relaxata": "practic fara efect: nu merita complicatia"
   }
  },
- "promisiuni": 15,
+ "promisiuni": 13,
  "trecuta": true,
  "probleme": [],
- "amprenta_cod": "900313a395bb8775acebd4807dcbf00201973c839cf4b09821380d6a2aa3844e"
+ "amprenta_cod": "3edd986d02a014ecd6724e7fe36da31f029a6ec51595b61f5c52a9487df65e6c"
 }

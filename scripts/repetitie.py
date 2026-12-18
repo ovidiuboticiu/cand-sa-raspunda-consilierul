@@ -59,9 +59,12 @@ DEFINITII = [
     ("3.4: fără spații la capete, fără diferențe de majuscule", "oracol.evalueaza", "test_majuscule_si_spatii"),
     ("3.4: categoriile, pe blocuri", "oracol.evalueaza", "test_categorii_pe_blocuri"),
     ("3.5: citatul, fragmentul regăsit, ieșirea integrală", "citate.evalueaza", "test_citate"),
+    ("3.5: proza din blocuri nu e citat; mesajul pus întreg într-un bloc", "citate.evalueaza", "test_proza_din_blocuri_nu_e_citat"),
+    ("3.5: cauza numită de agent", "oracol.concluzie_agent", "test_concluzia_agentului"),
+    ("4.1: marcajul </think> scris de model", "lmstudio.interpreteaza", "test_marcaj_think_scris_de_model"),
     ("3.1: o cauză compatibilă în D, trei în L", "verificator_text.cauze_compatibile", "test_suficienta"),
     ("3.1: reparațiile materialului", "construieste_date.repara", "test_reparatii"),
-    ("2.1: blocurile diferă printr-un pas, instrucțiunile printr-o propoziție, regulile printr-o clauză", "prompturi",
+    ("2.1: blocurile diferă printr-un pas, instrucțiunile printr-o cerință, regulile printr-o clauză", "prompturi",
      "test_un_singur_factor"),
     ("4.4: reluarea unică; răspunsul salvat nu se cere din nou", "ruleaza, api.recupereaza", "test_raspuns_platit_recuperat"),
     ("6.1: perechea pe mesaj, media pe incident și pe instrucțiuni", "analiza.rate", "test_diferenta_pe_caz"),
@@ -186,7 +189,7 @@ def pas2(rap: dict) -> list[str]:
         cere(agent("pilot") == 2, "pilotul se poate continua cu texte schimbate")
         cere(any("mini-pilotul e obligatoriu" in x for x in I.probleme_inghetare()), "mini-pilotul nu e cerut")
         cere(pilot("minipilot", 4), "mini-pilotul nu s-a incheiat")
-        cere(I.ingheata() == 2, "inghetarea trece fara limite finale, preturi si repetitie")
+        cere(I.ingheata() == 2, "inghetarea trece fara preturi reverificate si fara repetitie")
         api.LIMITA_FINALA = lmstudio.LIMITA_FINALA = True
         api.PRETURI_REVERIFICATE = "simulat"
         # repetitia in curs nu se poate verifica pe sine: in copie, dovada ei se scrie aici
@@ -209,6 +212,9 @@ def pas2(rap: dict) -> list[str]:
         tab = (C.REZULTATE / "principal" / "tabele_raport.md").read_text(encoding="utf-8")
         cere(all(f"## T{i}." in tab for i in range(1, 10)), "tabele lipsa")
         RP.scrie_fise("principal", *RP.esantion_validare())
+        inv = RP.inventii()
+        cere(set(inv) == {"V_nejustificat", "V_abtinere", "C_nejustificat", "C_abtinere"}
+             and all(x["necitite"] == x["mesaje"] > 0 for x in inv.values()), f"esantionul verificarilor inventate: {inv}")
         (C.REZULTATE / "principal" / "analiza_incheiata.json").unlink()
         cere(A.executa() == 2, "analiza se poate repeta dupa pierderea marcajului")
         C.scrie_atomic(SRC / "rezultate" / "repetitie" / "tabele_raport_simulat.md",

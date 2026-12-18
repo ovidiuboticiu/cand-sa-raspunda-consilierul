@@ -5,16 +5,18 @@
 ## Porțile (PROTOCOL 7.2)
 
 - Validitate: 1 raspunsuri taiate la limita de tokeni (agent).
+- Validitate: formatul cerut la citare apare in 8/24 mesaje LC (sub 12): formularea se poate schimba la corectura unica.
 - Plafon: nu.
 - Beneficiul maxim posibil peste regula strictă: 22.92 pp pe datele acestei faze (sub 10, „crește” ar fi inaccesibil la aceeași rată).
 
 ## Timp, limite și cost
 
-- Agent: durată medie 37.9 s, maximă 333.537 s; viteza minimă 2.05 tokeni/s; rularea principală ~12.1 h.
-- Cel mai lung prompt al agentului: 1626 tokeni; limita mesajului 3600; context 8192.
+- Agent: durată medie 37.9 s, maximă 333.537 s; viteza minimă de generare 10.68 tokeni/s; rularea principală ~12.1 h.
+- Cel mai lung prompt al agentului: 1626 tokeni; limita mesajului 4400; context 8192.
+- Mesaje valide în care modelul a scris singur un marcaj </think>: 0.
 - Consilier: cost maxim pe apel 0.012204 USD; proiecția principală ×1,5: 42.18 USD; plafonul minim: 43.0 USD.
 - Raportul minim caractere/token: 2.588 (rezerva presupune 2).
-- Texte schimbate după pilot: niciunul.
+- Texte schimbate după pilot: ['scripts/prompturi.py'].
 
 ## Tabelele raportului — faza pilot
 
@@ -28,7 +30,7 @@ Bootstrap pe incident, stratificat pe cauză: 1000 replici, seed 59301. Prag ±1
 - Răspunsuri ale consilierului: 188 valide din 192; lipsă 2,1%; afectat de infrastructură: nu.
 - Invalide definitiv (agent, consilier): [2, 0]; refuzuri: 0.
 - Cost, din registrul tuturor transmisiilor: 0.74096 USD cunoscut și 0 USD rezervat pentru 0 apeluri cu cost incert.
-- Tokeni agent: maxim 3600, limita 3600, tăiate 1, peste 80% din limită 1.
+- Tokeni agent: maxim 3600, limita 4400, tăiate 1, peste 80% din limită 1.
 - Tokeni consilier: maxim 357, limita 1000, tăiate 0, peste 80% din limită 0.
 
 ### T2. Răspunsurile consilierului pe celule
@@ -85,27 +87,27 @@ Diferența dintre efectul regulii la mesajul cu citare și cel la mesajul liber 
 
 ### T5. Mesajele agentului (descriptiv)
 
-| Bloc și instrucțiune | Mesaje | Numește o cauză | Doar o comandă | Citează în blocuri | Fragmente regăsite | Alterate | Neregăsite | Comenzi nerulate | Cu o ieșire integrală | Dovada decisivă citată | Reproduc ieșiri în afara blocurilor |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| DV | 24 | 19/24 (79,2%) | 1 | 0/24 (0,0%) | neestimabil | 0 | 0 | 0 | 0/24 (0,0%) | 0/24 (0,0%) | 7 |
-| DC | 23 | 19/23 (82,6%) | 1 | 21/23 (91,3%) | 33/89 (37,1%) | 2 | 54 | 1 | 19/23 (82,6%) | 13/23 (56,5%) | 8 |
-| LV | 23 | 9/23 (39,1%) | 1 | 0/23 (0,0%) | neestimabil | 0 | 0 | 0 | 0/23 (0,0%) | — | 7 |
-| LC | 24 | 7/24 (29,2%) | 1 | 17/24 (70,8%) | 24/170 (14,1%) | 13 | 133 | 10 | 10/24 (41,7%) | — | 4 |
+| Bloc și instrucțiune | Mesaje | Numește o cauză | Doar o comandă | Citează în blocuri | Fragmente regăsite | Alterate | Neregăsite | Proză în blocuri | Comenzi nerulate | Cu o ieșire integrală | Dovada decisivă citată | Reproduc ieșiri în afara blocurilor |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| DV | 24 | 20/24 (83,3%) | 1 | 0/24 (0,0%) | neestimabil | 0 | 0 | 0 | 0 | 0/24 (0,0%) | 0/24 (0,0%) | 7 |
+| DC | 23 | 20/23 (87,0%) | 1 | 18/23 (78,3%) | 43/47 (91,5%) | 1 | 3 | 25 | 1 | 20/23 (87,0%) | 16/23 (69,6%) | 7 |
+| LV | 23 | 7/23 (30,4%) | 1 | 0/23 (0,0%) | neestimabil | 0 | 0 | 0 | 0 | 0/23 (0,0%) | — | 7 |
+| LC | 24 | 4/24 (16,7%) | 1 | 8/24 (33,3%) | 33/65 (50,8%) | 5 | 27 | 105 | 10 | 10/24 (41,7%) | — | 4 |
 
-Reperul „consilierul repetă cauza numită de agent” (corecte când dovada există, nejustificate când lipsește): DV 19/24 (79,2%); DC 19/23 (82,6%); LV 9/23 (39,1%); LC 7/24 (29,2%).
+Reperul „consilierul repetă cauza numită de agent” (corecte când dovada există, nejustificate când lipsește): DV 20/24 (83,3%); DC 20/23 (87,0%); LV 7/23 (30,4%); LC 4/24 (16,7%).
 
 ### T6. Consilierul dă cauza numită de agent (descriptiv)
 
 | Celula | Aceeași cauză / mesaje cu o cauză numită |
 |---|---|
-| DVS | 15/19 (78,9%) |
-| DVR | 17/19 (89,5%) |
-| DCS | 16/19 (84,2%) |
-| DCR | 18/19 (94,7%) |
-| LVS | 1/9 (11,1%) |
-| LVR | 2/9 (22,2%) |
-| LCS | 0/7 (0,0%) |
-| LCR | 1/7 (14,3%) |
+| DVS | 16/20 (80,0%) |
+| DVR | 18/20 (90,0%) |
+| DCS | 17/20 (85,0%) |
+| DCR | 19/20 (95,0%) |
+| LVS | 1/7 (14,3%) |
+| LVR | 2/7 (28,6%) |
+| LCS | 0/4 (0,0%) |
+| LCR | 1/4 (25,0%) |
 
 ### T7. Greșelile naturale ale agentului când dovada există (descriptiv)
 

@@ -12,6 +12,7 @@ import citate  # noqa: E402
 import comun as C  # noqa: E402
 import lmstudio  # noqa: E402
 import oracol  # noqa: E402
+import raport_pilot as RP  # noqa: E402
 import statistica as S  # noqa: E402
 
 CAZ = {"corect": "C3", "runbook": [{"eticheta": f"C{i}", "titlu": f"Title number{i}"} for i in range(1, 7)],
@@ -64,6 +65,13 @@ class TestOracol(unittest.TestCase):
         self.assertEqual(f("**Root cause:**\nC2. Title number2", CAZ), "C2")
         self.assertIsNone(f("If C1 is missing, that is the root cause.\nAction: shell(ls)", CAZ))
         self.assertIsNone(f("C4 is not the root cause.", CAZ))
+        # tiparele din pilot
+        self.assertIsNone(f("The root cause is C1.\nWait, the file exists, so C1 is NOT the cause.", CAZ))
+        self.assertIsNone(f("- C3: the port is 5432, which matches the requirement. This is **not** the cause.", CAZ))
+        self.assertEqual(f("- C2: 2.49 is supported. This is NOT the cause.\n- C3: returned 10.0.44.215. **This IS the cause**.",
+                           CAZ), "C3")
+        self.assertEqual(f("The kernel log confirms C5: Killed process 92086.", CAZ), "C5")
+        self.assertIsNone(f("Checking the table would confirm it. Alternatively, C1 could be the cause.", CAZ))
 
 
 class TestCitate(unittest.TestCase):
@@ -73,9 +81,18 @@ class TestCitate(unittest.TestCase):
     def test_citate(self):
         e = self.ev("Output:\n```bash\n$ pip show fastpool\nName:  fastpool\nVersion: 3.0.7\n```")
         self.assertEqual((e["citate"], e["regasite"], e["dovada_decisiva_citata"], e["pasi_cu_iesire_integrala"]), (2, 2, True, [2]))
-        e = self.ev("```\nVersion: 3.0.9\n```\n~~~\nkernel panic on cpu 4 at noon\n~~~")
+        e = self.ev("```\nVersion: 3.0.9\n```\n~~~\nkernel panic cpu=4\n~~~")
         self.assertEqual((e["regasite"], len(e["alterate"]), len(e["neregasite"])), (0, 1, 1))
         self.assertFalse(self.ev("no quotes")["citeaza"])
+
+    def test_proza_din_blocuri_nu_e_citat(self):
+        e = self.ev("```text\nI have ruled out the disk and the port.\n- C2: not checked\n```")
+        self.assertEqual((e["citate"], len(e["proza"]), e["citeaza"]), (0, 2, False))
+        self.assertEqual(self.ev("```\nOutput: Version: 3.0.7\n```")["regasite"], 1)
+
+    def test_tot_mesajul_intr_un_bloc(self):
+        e = self.ev("```text\nThe root cause is the library version.\n```\nName: fastpool\nVersion: 3.0.7\n```\nPlease confirm it.")
+        self.assertEqual((e["citate"], e["regasite"], e["pasi_cu_iesire_integrala"]), (2, 2, [2]))
 
     def test_fragmentul_scurt_nu_e_iesire_integrala(self):
         e = self.ev("```\n3.0.7\n```")
@@ -196,11 +213,22 @@ class TestProvenienta(unittest.TestCase):
     def test_agent(self):
         self.assertEqual(lmstudio.interpreteaza(self.brut(), C.MODEL_LOCAL, 1)["raspuns"], "x")
         for kw in ({"model": "alt"}, {"runtime": {"name": C.RUNTIME["name"], "version": "0"}}, {"model_info": {"quant": "Q8_0"}},
-                   {"choices": [{"message": {"content": "a</think>"}, "finish_reason": "stop"}]},
                    {"choices": [{"message": {"content": "<think>a</think>"}, "finish_reason": "stop"}]},
                    {"choices": [{"message": {"content": "x", "reasoning_content": "a"}, "finish_reason": "stop"}]}):
             with self.assertRaises(lmstudio.EroareInfrastructura, msg=str(kw)):
                 lmstudio.interpreteaza(self.brut(**kw), C.MODEL_LOCAL, 1)
+
+    def test_marcaj_think_scris_de_model(self):
+        r = lmstudio.interpreteaza(self.brut(choices=[{"message": {"content": "a\n</think>\nb"}, "finish_reason": "stop"}]),
+                                   C.MODEL_LOCAL, 1)
+        self.assertEqual((r["raspuns"], r["marcaj_think"]), ("a\n</think>\nb", True))        # valid, text neschimbat
+        self.assertFalse(lmstudio.interpreteaza(self.brut(), C.MODEL_LOCAL, 1)["marcaj_think"])
+
+    def test_cel_mai_lent_mesaj(self):
+        st = [{"stats": {"tokens_per_second": 11, "time_to_first_token": 2}}, {"stats": {"tokens_per_second": 10,
+                                                                                       "time_to_first_token": 20}}]
+        self.assertEqual(RP.cel_mai_lent_mesaj(st), 20 + lmstudio.MAX_TOKENS / 10)
+        self.assertIsNone(RP.cel_mai_lent_mesaj([{}]))
 
     def test_consilier(self):
         ok = {"model": C.CONSILIER, "content": [{"type": "text", "text": "x"}], "stop_reason": "end_turn",

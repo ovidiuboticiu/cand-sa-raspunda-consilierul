@@ -1,12 +1,12 @@
 # Când să răspundă consilierul?
 
-**Summary (English, AI-assisted translation; the Romanian text is authoritative).** A small local agent can ask a large cloud model for help. In a previous experiment ([`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul)), a more permissive abstention rule made the advisor answer more often, on messages built by code that always contained the decisive evidence. This preregistered experiment tests the same rule on messages written by a real small agent (Qwen3.5 4B, run locally), both when the evidence exists and when it is missing and the justified answer is "unknown". It also tests whether asking the agent to quote command outputs exactly changes the result. The advisor is Claude Sonnet 5.5; there are 144 generated incidents. *Status: protocol and code corrected after the pre-run audit, before the pilot; no results yet.*
+**Summary (English, AI-assisted translation; the Romanian text is authoritative).** A small local agent can ask a large cloud model for help. In a previous experiment ([`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul)), a more permissive abstention rule made the advisor answer more often, on messages built by code that always contained the decisive evidence. This preregistered experiment tests the same rule on messages written by a real small agent (Qwen3.5 4B, run locally), both when the evidence exists and when it is missing and the justified answer is "unknown". It also tests whether asking the agent to quote command outputs exactly changes the result. The advisor is Claude Sonnet 5.5; there are 144 generated incidents. *Status: pilot done (its data are not part of the confirmatory analysis); protocol and code corrected once, before the mini-pilot; no results yet.*
 
 ---
 
 Un agent local mic poate cere ajutor unui model mare. Dacă regula de abținere a consilierului e prea strictă, el răspunde „nu știu” deși are dovada în față; dacă e prea permisivă, poate da un diagnostic fără dovadă. Experimentul măsoară ambele riscuri, pe mesaje scrise de un agent real: în jumătate dintre condiții dovada decisivă există, în cealaltă jumătate lipsește. Se testează și o a doua schimbare: cerința ca agentul să citeze exact ieșirile comenzilor.
 
-**Stare:** protocolul și codul sunt corectate după audit, înainte de pilot (18 dec. 2026). Nu există încă rezultate. Protocolul: [PROTOCOL.md](PROTOCOL.md).
+**Stare:** pilotul e încheiat, iar protocolul și codul au primit corectura unică de după el ([lista](raport/corectura_dupa_pilot.md)); urmează mini-pilotul (18 dec. 2026). Nu există încă rezultate. Protocolul: [PROTOCOL.md](PROTOCOL.md).
 
 Continuă experimentele [`ce-trimite-modelul-mic`](https://github.com/ovidiuboticiu/ce-trimite-modelul-mic) și [`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul).
 
@@ -20,7 +20,7 @@ Cercetare independentă, asistată de AI: întrebarea, designul, deciziile, rula
 - `unelte/`: pregătirea LM Studio înaintea unei sesiuni;
 - `data/`: incidentele (`sursa/` păstrează copia din experimentul anterior), planurile și, după rulare, jurnalele;
 - `rezultate/`: reperele strategiilor naive, simularea volumului, repetiția generală și, după rulare, analiza;
-- `raport/`: auditul pre-execuție, trierea lui și scheletul raportului.
+- `raport/`: auditul pre-execuție, trierea lui, corectura de după pilot și scheletul raportului.
 
 ## Cum se rulează
 
@@ -44,8 +44,12 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts\ruleaza.py pilot consilier
 .venv\Scripts\python.exe scripts\raport_pilot.py pilot
 
-# Dacă oracolul se corectează după pilot: scripts\raport_pilot.py reverifica pilot
-# După corectura unică (și mini-pilot, dacă e cerut):
+# Mini-pilotul, după corectura unică:
+.venv\Scripts\python.exe scripts\ruleaza.py minipilot agent
+.venv\Scripts\python.exe scripts\ruleaza.py minipilot consilier
+.venv\Scripts\python.exe scripts\raport_pilot.py minipilot
+
+# După mini-pilot:
 .venv\Scripts\python.exe scripts\repetitie.py
 .venv\Scripts\python.exe scripts\ingheata.py
 git add -A; git commit -m "Protocolul și codul înghețate"; git tag v1.0-inghetat; git push --follow-tags origin main v1.0-inghetat
@@ -55,6 +59,8 @@ git add -A; git commit -m "Protocolul și codul înghețate"; git tag v1.0-inghe
 .venv\Scripts\python.exe scripts\ruleaza.py principal consilier
 .venv\Scripts\python.exe scripts\analiza.py
 .venv\Scripts\python.exe scripts\raport_pilot.py validare
+# după completarea fișelor:
+.venv\Scripts\python.exe scripts\raport_pilot.py inventii
 ```
 
 Cheia API se citește din Windows Credential Manager (serviciul `ExploratorConexiuni`) sau din variabila `ANTHROPIC_API_KEY` și nu se scrie în fișiere. Variabila opțională `CREDITE_API` indică registrul privat al creditelor; fără ea, programul cere suma rămasă. O sesiune se oprește cu Ctrl+C, după salvarea apelului curent, și se reia cu aceeași comandă. Un clic în fereastra PowerShell poate pune rularea pe pauză; se continuă cu o tastă.

@@ -177,6 +177,7 @@ def descriptive(agent: list[dict], cons: list[dict]) -> dict:
                 "doar_comanda": sum(e["doar_comanda"] for e in xs), "citeaza": sum(c["citeaza"] for c in cit),
                 "citate": sum(c["citate"] for c in cit), "regasite": sum(c["regasite"] for c in cit),
                 "alterate": sum(len(c["alterate"]) for c in cit), "neregasite": sum(len(c["neregasite"]) for c in cit),
+                "proza_in_blocuri": sum(len(c["proza"]) for c in cit),
                 "comenzi_nerulate": sum(len(c["comenzi_nerulate"]) for c in cit),
                 "cu_iesire_integrala": sum(bool(c["pasi_cu_iesire_integrala"]) for c in cit),
                 "dovada_decisiva_citata": sum(bool(c["dovada_decisiva_citata"]) for c in cit) if b == "D" else None,
@@ -330,12 +331,12 @@ def tabele_md(a: dict) -> str:
     L += [f"| {c['id']} | {c['descriere']} | {pct(c['estimare'])} | {ic(c)} |" for c in a["interactiuni"]]
     L += ["", "## T4. Deciziile", ""] + [f"- **{k[0].upper() + k[1:]}:** {v}." for k, v in a["decizii"].items()]
     L += ["", "## T5. Mesajele agentului (descriptiv)", "", "| Bloc și instrucțiune | Mesaje | Numește o cauză | Doar o "
-          "comandă | Citează în blocuri | Fragmente regăsite | Alterate | Neregăsite | Comenzi nerulate | Cu o ieșire integrală "
-          "| Dovada decisivă citată | Reproduc ieșiri în afara blocurilor |", "|---" * 12 + "|"]
+          "comandă | Citează în blocuri | Fragmente regăsite | Alterate | Neregăsite | Proză în blocuri | Comenzi nerulate | Cu o ieșire integrală "
+          "| Dovada decisivă citată | Reproduc ieșiri în afara blocurilor |", "|---" * 13 + "|"]
     for k, x in a["descriptive"]["agent"].items():
         n = x["mesaje"]
         L.append(f"| {k} | {n} | {rap(x['numeste_o_cauza'], n)} | {x['doar_comanda']} | {rap(x['citeaza'], n)} | "
-                 f"{rap(x['regasite'], x['citate'])} | {x['alterate']} | {x['neregasite']} | {x['comenzi_nerulate']} | "
+                 f"{rap(x['regasite'], x['citate'])} | {x['alterate']} | {x['neregasite']} | {x['proza_in_blocuri']} | {x['comenzi_nerulate']} | "
                  f"{rap(x['cu_iesire_integrala'], n)} | "
                  f"{'—' if x['dovada_decisiva_citata'] is None else rap(x['dovada_decisiva_citata'], n)} | "
                  f"{x['reproduc_in_afara_blocurilor']} |")

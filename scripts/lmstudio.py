@@ -8,7 +8,8 @@ ce-trimite-modelul-mic (864 de rulari locale valide).
 - Runtime-ul se citeste la fiecare apel; un nume sau o versiune diferita de cea din protocol face rularea INVALIDA
   si opreste sesiunea. Cuantizarea din `model_info` se verifica la fel.
 - Modelul incarcat se verifica la inceputul fiecarui bloc prin /api/v0/models.
-- Rationamentul se detecteaza la fiecare apel; oricare semn face rularea INVALIDA.
+- Rationamentul se detecteaza la fiecare apel (camp separat, tokeni raportati de server sau <think>); oricare semn face
+  rularea INVALIDA. Un </think> fara deschidere e text scris de model: mesajul ramane valid si neschimbat, cu `marcaj_think`.
 - Toti parametrii de esantionare (cei recomandati de producatorul fiecarei familii) se trimit explicit la fiecare
   apel si se salveaza in rezultat.
 - Orice abatere de forma este o eroare de infrastructura, cu diagnostic complet.
@@ -42,10 +43,10 @@ def esantionare(model_id: str) -> dict:
         if model_id.startswith(prefix):
             return dict(setari)
     raise ValueError(f"model fara setari de esantionare declarate: {model_id!r}")
-# Limita de tokeni a mesajului: PROVIZORIE la pilot. In ce-trimite-modelul-mic, cel mai lung mesaj a avut 2.828 de
-# tokeni. Cea finala se fixeaza dupa pilot; LIMITA_FINALA devine True la corectura unica.
-MAX_TOKENS = 3600
-LIMITA_FINALA = False
+# Limita de tokeni a mesajului, finala: peste triplul celui mai lung mesaj valid terminat in pilot (1.440). Pilotul a
+# rulat cu 3.600.
+MAX_TOKENS = 4400
+LIMITA_FINALA = True
 MOTIVE_OPRIRE = ("stop", "length")
 
 
@@ -218,14 +219,14 @@ def interpreteaza(raspuns, model_id: str, durata: float) -> dict:
             raise rau(f"message.{camp} are un tip neasteptat ({type(v).__name__})")
         if _nevid(v):
             raise rau(f"rationament detectat in message.{camp}", "rationament")
-    if "<think>" in continut or "</think>" in continut:
+    if "<think>" in continut:
         raise rau("rationament detectat in continut (<think>)", "rationament")
     rt = detalii.get("reasoning_tokens")
     if rt is not None and (not isinstance(rt, (int, float)) or isinstance(rt, bool)):
         raise rau("usage.completion_tokens_details.reasoning_tokens are un tip neasteptat")
     if rt is not None and rt > 0:
         raise rau(f"rationament raportat de server ({rt} tokeni)", "rationament")
-    return {"raspuns": continut,
+    return {"raspuns": continut, "marcaj_think": "</think>" in continut,
             "finish_reason": finish,
             "model": model_raspuns,
             "system_fingerprint": raspuns.get("system_fingerprint"),

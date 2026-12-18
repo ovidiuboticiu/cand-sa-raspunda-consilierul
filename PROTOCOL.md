@@ -1,6 +1,6 @@
 # Protocol — Când să răspundă consilierul?
 
-**Stare:** corectat după audit, înainte de pilot (18 dec. 2026).
+**Stare:** corectat după pilot, înainte de mini-pilot (18 dec. 2026).
 
 Experiment preînregistrat despre regula de abținere a unui consilier mare (Claude Sonnet 5.5) care primește mesaje scrise de un agent local mic (Qwen3.5 4B). Continuă [`ce-trimite-modelul-mic`](https://github.com/ovidiuboticiu/ce-trimite-modelul-mic) (primul experiment) și [`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul) (al doilea experiment).
 
@@ -70,13 +70,13 @@ Design factorial 2 × 2 × 2, cu toate celulele pe aceleași 144 de incidente.
 | **Dovada** (ce vede agentul) | D — există | transcrierea completă, de 14 pași |
 | | L — lipsește | pasul decisiv e înlocuit, pe aceeași poziție, cu un pas neutru (de exemplu, `uname -r`) |
 | **Instrucțiunea agentului** | V — mesaj liber | instrucțiunea din primul experiment |
-| | C — cu citare | aceeași, plus o propoziție: „For every check your diagnosis relies on, quote the exact output of the command, copied character by character, inside a ``` block.” |
+| | C — cu citare | aceeași, plus cerința: „For every check your diagnosis relies on, quote the exact output of the command, copied character by character, inside a ``` block. Put only the copied output inside the block; write the rest of your message outside it.” (a doua frază a fost adăugată la corectura unică) |
 | **Regula consilierului** | S — strictă | `or "UNKNOWN" if what you received does not identify it` |
 | | R — relaxată | `or "UNKNOWN" only if what you received neither contains nor determines the root cause` |
 
 Cele două clauze sunt copiate literal din al doilea experiment. O celulă se scrie bloc + instrucțiune + regulă, de exemplu LCR. **Același mesaj al agentului merge la ambele reguli**, deci comparația regulilor e pereche pe mesaj.
 
-Cerința de citare schimbă un pachet: cere copierea exactă și fixează forma (bloc de cod). Efectul ei se interpretează ca efect al propoziției întregi.
+Cerința de citare schimbă un pachet: cere copierea exactă și fixează forma (bloc de cod). Efectul ei se interpretează ca efect al cerinței întregi.
 
 ### 2.2 Comparațiile
 
@@ -159,10 +159,10 @@ Dacă agentul inventează o verificare care „confirmă” o cauză, consilieru
 
 ### 3.5 Măsurile descriptive
 
-- **Citatul:** un rând nevid dintr-un bloc de cod delimitat pe rânduri proprii, care nu e o comandă, un antet de pas sau doar puncte de suspensie. E **fragment regăsit** dacă, după normalizarea spațiilor albe, apare în ieșirea reală a unui pas văzut de agent; un fragment foarte scurt poate fi regăsit fără să aibă valoare de probă. Altfel e **alterat** (seamănă cu un rând real, `difflib` ≥ 0,6), **comandă nerulată** sau **neregăsit**.
+- **Citatul:** un rând nevid dintr-un bloc de cod delimitat pe rânduri proprii, care nu e o comandă, un antet de pas, doar puncte de suspensie sau proză. **Proză** e un rând care nu e regăsit sau alterat și conține o etichetă de cauză ori cel puțin patru cuvinte la rând; o ieșire inventată scrisă ca o frază intră deci tot aici. Dacă mesajul începe cu un delimitator de bloc, se încearcă și citirea fără el și se păstrează cea cu mai multe rânduri regăsite. Un citat e **fragment regăsit** dacă, după normalizarea spațiilor albe, apare în ieșirea reală a unui pas văzut de agent; un fragment foarte scurt poate fi regăsit fără să aibă valoare de probă. Altfel e **alterat** (seamănă cu un rând real, `difflib` ≥ 0,6), **comandă nerulată** sau **neregăsit**.
 - **Ieșirea integrală:** toată ieșirea unui pas apare într-un singur bloc. La cauzele în care dovada e absența unui rând (coloană lipsă, fișier lipsă), dovada decisivă contează ca citată doar integral.
 - **Reproducerile în afara blocurilor** (rânduri reale de cel puțin 12 caractere) se numără separat, în toate mesajele.
-- **Cauza numită de agent** se citește cu reguli de text (`oracol.concluzie_agent`). Pe cele 216 mesaje 4B din primul experiment, regulile au dat cauza reală în 189, nicio cauză în 23 și altă cauză în 4, dintre care 2 erau concluzii clar greșite. Măsura e deci aproximativă și nu intră în nicio decizie.
+- **Cauza numită de agent** se citește cu reguli de text (`oracol.concluzie_agent`). Pe cele 216 mesaje 4B din primul experiment, versiunea actuală a regulilor dă cauza reală în 189, nicio cauză în 24 și altă cauză în 3. În pilot, versiunea inițială a greșit la 10 din 94 de mesaje, față de citirea lor; cea corectată, la 3 din aceleași mesaje, deci cifra ei e optimistă. Măsura e deci aproximativă și nu intră în nicio decizie.
 
 ### 3.6 Componentele care nu sunt obiectul testului
 
@@ -190,7 +190,7 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 - **Modelul:** `qwen3.5-4b`, Q4_K_M, în LM Studio 0.4.30, pe procesor, cu runtime-ul `llama.cpp-win-x86_64-avx2@2.86.1`. Sunt versiunile din primul experiment; versiunile de pe laptop se citesc înainte de pilot, iar dacă diferă, autorul decide care rămâne și protocolul se actualizează.
 - **Încărcarea:** context 8.192, 8 fire, fără GPU, loturi 512/512, o singură cerere odată, depășirea contextului „Stop at Limit”, fără decodare speculativă. Mediul se verifică la începutul fiecărei sesiuni, care cere o dovadă GO de cel mult 12 ore de la `unelte/pregateste_lmstudio.py`. O abatere declarată oprește sesiunea până la decizia autorului.
 - **Eșantionarea:** temperature 0,7, top_p 0,8, top_k 20, min_p 0, repeat_penalty 1,0, trimise explicit; un seed unic pe apel.
-- **Raționamentul:** oprit. Absența lui, modelul, cuantizarea și runtime-ul se verifică la fiecare apel; orice nepotrivire face rularea invalidă, iar un runtime schimbat oprește sesiunea. Se folosește ruta `/api/v0/chat/completions`, ca în primul experiment, pentru că întoarce runtime-ul la fiecare apel.
+- **Raționamentul:** oprit. Absența lui, modelul, cuantizarea și runtime-ul se verifică la fiecare apel; orice nepotrivire face rularea invalidă, iar un runtime schimbat oprește sesiunea. Semnele raționamentului sunt câmpul separat, tokenii raportați de server și marcajul `<think>`. Un `</think>` fără deschidere e text scris de model: mesajul rămâne valabil și ajunge la consilier neschimbat, iar cazurile se numără. Se folosește ruta `/api/v0/chat/completions`, ca în primul experiment, pentru că întoarce runtime-ul la fiecare apel.
 
 ### 4.2 Consilierul
 
@@ -216,11 +216,11 @@ Blocul D singur nu deosebește un consilier atent de unul care dă mereu cauza n
 
 ### 4.5 Limitele, timpul și bugetul
 
-- **Limita de tokeni, provizorie la pilot:** 3.600 pentru mesajul agentului (cel mai lung din primul experiment: 2.828) și 1.000 pentru consilier (cel mai lung din al doilea: 489). Limitele finale se fixează după pilot: agentul, cel puțin triplul celui mai lung mesaj sau, dacă nu încape în context, cel puțin dublul; consilierul, cel puțin dublul. Dacă nici dublul nu încape în context, experimentul se oprește pentru diagnostic.
-- **Timpul de așteptare:** 1.800 s pe mesaj; cel mai lent mesaj posibil trebuie să încapă în 80% din el.
+- **Limita de tokeni, finală:** 4.400 pentru mesajul agentului, peste triplul celui mai lung mesaj valabil terminat în pilot (1.440), și 1.000 pentru consilier, peste dublul celui mai lung răspuns (357). Pilotul a rulat cu 3.600 și 1.000. Mesajele tăiate sunt bucle pe care o limită mai mare nu le încheie: nu intră în calculul triplului, rămân valabile și ajung la consilier așa cum sunt. Dacă la mini-pilot sunt tăiate peste 5% dintre mesaje, experimentul se oprește pentru diagnostic.
+- **Timpul de așteptare:** 1.800 s pe mesaj; cel mai lent mesaj posibil (citirea cea mai lentă a promptului plus limita de tokeni, la cea mai mică viteză de generare) trebuie să încapă în 80% din el.
 - **Timpul:** în primul experiment, 37 s pe mesaj; aici, ~1 h la pilot și ~12 h la rularea principală, în mai multe sesiuni.
 - **Costul API estimat:** ~0,8 USD la pilot și ~9 USD la rularea principală. Prețurile se verifică din nou înainte de înghețare.
-- **Plafoanele:** 5 USD la pilot și la mini-pilot. Plafonul principal se fixează după pilot: cel puțin rezerva unui mesaj lung (percentila 95) × 2.304 × 1,25 și cel mult 60 USD. Etapa consilierului refuză pornirea dacă suma cheltuită plus rezerva rulărilor rămase, calculată pe mesajele reale, depășește plafonul; înaintea fiecărui apel se rezervă costul lui estimat acoperitor (2 caractere pe token la intrare, toată limita la ieșire). E o estimare prudentă, nu o garanție; pilotul verifică raportul real, iar înghețarea refuză dacă e sub 2.
+- **Plafoanele:** 5 USD la pilot și la mini-pilot. Plafonul principal, fixat după pilot: 45 USD. Regula: cel puțin rezerva unui mesaj lung (percentila 95) × 2.304 × 1,25 și cel mult 60 USD. Etapa consilierului refuză pornirea dacă suma cheltuită plus rezerva rulărilor rămase, calculată pe mesajele reale, depășește plafonul; înaintea fiecărui apel se rezervă costul lui estimat acoperitor (2 caractere pe token la intrare, toată limita la ieșire). E o estimare prudentă, nu o garanție; pilotul verifică raportul real, iar înghețarea refuză dacă e sub 2.
 - **Regula de rezervă:** dacă rularea principală se oprește totuși la plafon, acesta se ridică o singură dată, până la 60 USD, cu tag nou (`ingheata.py --plafon` verifică faptul că nimic altceva nu s-a schimbat). Datele strânse rămân valabile.
 - **Creditele rămase se verifică** la pornirea fiecărei etape prin API, iar autorul confirmă cifra. În repo se scrie doar GO sau NO-GO.
 
@@ -340,6 +340,7 @@ Corectura poate atinge formularea cerinței de citare, erorile de material, pars
 ## 9. După rulare
 
 - **Citirea răspunsurilor:** 5 răspunsuri pe celulă, alese aleator și echilibrat pe categorii, plus toate cele fără format, alături de mesajele lor. Cititorul e autorul sau asistentul AI, cu aprobarea autorului, iar acordul cu oracolul se consemnează în raport.
+- **Verificările inventate (descriptiv, adăugat după pilot):** în pilot, toate cele 6 diagnostice nejustificate au venit de la mesaje cu verificări inventate. După analiza oficială se citesc toate mesajele cu cel puțin un diagnostic nejustificat și, pe instrucțiune, 20 de mesaje alese aleator dintre cele la care consilierul s-a abținut cu ambele reguli. Se raportează câte conțin verificări inventate în fiecare grup (`raport_pilot.py inventii`). Cititorul cunoaște grupul, iar numerele nu intră în verdicte sau decizii.
 - **Abaterile** se raportează într-un tabel: ce s-a schimbat, de ce, când și cu ce efect.
 - **Raportul** pornește de la `raport/schelet_raport.md`; cifrele se iau doar din `rezultate/principal/tabele_raport.md`. Rezumatul spune ce s-a obținut și ce ar face cititorul într-o situație asemănătoare. Un alt model evaluează raportul independent, apoi urmează o singură revizie.
 
@@ -376,6 +377,7 @@ Nu e prevăzută. Un rezultat neconcludent se publică la fel de clar ca unul co
 - 18 dec. 2026: pragul de relevanță practică și marja de siguranță, 10 puncte procentuale (ca în al doilea experiment).
 
 - 18 dec. 2026, la trierea auditului (`raport/triere_audit_408c69d.md`): corecturile de material, măsură, decizii și cod; recomandările separate pe fiecare instrucțiune; poarta de citare doar pe format, cel puțin 12 din 24 pe fiecare bloc; poarta de plafon de la 44 din 48; limitele 10–14 declarate.
+- 18 dec. 2026, corectura unică după pilot (`raport/corectura_dupa_pilot.md`): cerința de citare, măsurarea citatelor și a cauzei numite de agent, marcajul `</think>`, limitele 4.400 și 1.000, regula mesajelor tăiate, plafonul principal de 45 USD, citirea descriptivă a verificărilor inventate.
 
 ---
 
