@@ -1,12 +1,18 @@
 # Când să răspundă consilierul?
 
-**Summary (English, AI-assisted translation; the Romanian text is authoritative).** A small local agent can ask a large cloud model for help. In a previous experiment ([`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul)), a more permissive abstention rule made the advisor answer more often, on messages built by code that always contained the decisive evidence. This preregistered experiment tests the same rule on messages written by a real small agent (Qwen3.5 4B, run locally), both when the evidence exists and when it is missing and the justified answer is "unknown". It also tests whether asking the agent to quote command outputs exactly changes the result. The advisor is Claude Sonnet 5.5; there are 144 generated incidents. *Status: main run and official analysis completed; the report is awaiting independent evaluation. Pilot data are not part of the confirmatory analysis.*
+**Summary (English, AI-assisted translation; the Romanian text is authoritative).** A small local agent (Qwen3.5 4B) wrote 1,152 messages about 144 fictional IT incidents to an advisor (Claude Sonnet 5.5), which saw only the message and a runbook. In half of the investigations the decisive evidence was present; in the rest it was missing. Each message was answered under a strict and a permissive abstention rule. The protocol was preregistered, audited by separate AI tools (not human peer review) and frozen before the main run.
+
+- With the evidence present, the permissive rule raised correct diagnoses from 63.5% to 79.0% (+15.5 pp, 95% CI 12.5 to 18.4): **increases**.
+- With the evidence missing, unsupported diagnoses rose from 1.4% to 3.0% (+1.6 pp, 0.7 to 2.6), within the preregistered 10 pp margin: **practically no effect**. With free-form messages the rates were 84.4% and 4.9%.
+- Asking the agent to quote outputs exactly lowered correct diagnoses (−10.8 pp, −17.4 to −4.5: **decreases**) and also unsupported ones (4.9% to 1.0%, below the relevance threshold).
+
+Conclusion: for this setup, the permissive rule is recommended with free-form messages; the quoting requirement is not. Diagnoses should still be verified: in an unblinded reading, all messages that led to unsupported diagnoses contained checks the agent had not run, and the advisor sometimes picked a cause while stating that two remained. Report: [raport/raport_cand_sa_raspunda_consilierul.pdf](raport/raport_cand_sa_raspunda_consilierul.pdf). *Status: completed.*
 
 ---
 
 Un agent local mic poate cere ajutor unui model mare. Dacă regula de abținere a consilierului e prea strictă, el răspunde „nu știu” deși are dovada în față; dacă e prea permisivă, poate da un diagnostic fără dovadă. Experimentul măsoară ambele riscuri, pe mesaje scrise de un agent real: în jumătate dintre condiții dovada decisivă există, în cealaltă jumătate lipsește. Se testează și o a doua schimbare: cerința ca agentul să citeze exact ieșirile comenzilor.
 
-**Stare:** rularea principală și analiza oficială sunt încheiate (20 dec. 2026). Raportul, în versiunea dinaintea evaluării independente: [raport/raport_cand_sa_raspunda_consilierul.pdf](raport/raport_cand_sa_raspunda_consilierul.pdf). Protocolul și codul au fost înghețate înainte de rulare (tag `v1.0-inghetat`, 18 dec. 2026). Protocolul: [PROTOCOL.md](PROTOCOL.md).
+**Stare:** experiment încheiat (20 dec. 2026). Raportul, revizuit după evaluarea independentă: [raport/raport_cand_sa_raspunda_consilierul.pdf](raport/raport_cand_sa_raspunda_consilierul.pdf). Protocolul și codul au fost înghețate înainte de rulare (tag `v1.0-inghetat`, 18 dec. 2026). Protocolul: [PROTOCOL.md](PROTOCOL.md).
 
 Continuă experimentele [`ce-trimite-modelul-mic`](https://github.com/ovidiuboticiu/ce-trimite-modelul-mic) și [`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul).
 
@@ -19,8 +25,8 @@ Cercetare independentă, asistată de AI: întrebarea, designul, deciziile, rula
 - `teste/`: testele automate, cu modele simulate;
 - `unelte/`: pregătirea LM Studio înaintea unei sesiuni;
 - `data/`: incidentele (`sursa/` păstrează copia din experimentul anterior), planurile și, după rulare, jurnalele;
-- `rezultate/`: reperele strategiilor naive, simularea volumului, repetiția generală și, după rulare, analiza;
-- `raport/`: auditul pre-execuție, trierea lui, corectura de după pilot și scheletul raportului.
+- `rezultate/`: reperele strategiilor naive, simularea volumului, repetiția generală (o rulare completă cu modele simulate, făcută înainte de înghețare) și, după rulare, analiza;
+- `raport/`: raportul (sursa Markdown și PDF), auditul pre-execuție și trierea lui, corectura de după pilot, decizia de după mini-pilot, evaluarea independentă a raportului și trierea ei.
 
 ## Cum se rulează
 
