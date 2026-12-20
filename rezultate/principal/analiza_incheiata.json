@@ -1,0 +1,19 @@
+{
+ "stare": "incheiata",
+ "ora_utc": "2026-12-20T18:43:25+00:00",
+ "manifest": "a29071b98e4c4e151e99c11771a29afb61da29a47f68dffb41b1d5a2e72cbe52",
+ "intrari": {
+  "SHA256SUMS": "a29071b98e4c4e151e99c11771a29afb61da29a47f68dffb41b1d5a2e72cbe52",
+  "agent_principal.jsonl": "4565e711f98de3f85d6e3635c19ede65ad610a8ce176b4fc7f7c046bd4518e97",
+  "consilier_principal.jsonl": "42842731d4e0cdff0759633167c0534d5ac8aaf6f1fb2924fd1a01e28c0f48b7",
+  "sesiuni.jsonl": "5be5074885005d37d5203523160b3f3c71305538a28a9f7fcd7b814477017eeb",
+  "apeluri_api.jsonl": "3a1641a660952aa8e8573f99355bf9555cece2b3475974280eb3a35e04550565"
+ },
+ "ora_incheierii_utc": "2026-12-20T18:43:32+00:00",
+ "reluata": false,
+ "sha256": {
+  "analiza.json": "14fbda74babc4ecffabfc8fac9bb3321b3dadc043b483ae6101b35a2bae95909",
+  "tabele_raport.md": "6dd82070f3f20479b6d3c501584e577ac9d6e074d1000783fa06b69e2af8d4c3",
+  "scoruri_pe_caz.csv": "4d75f71627912a0c3f6c4b37c9bf8e06ea3740b5f86d7803f948b04ba1d75886"
+ }
+}
