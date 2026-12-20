@@ -74,44 +74,46 @@ Cercetare asistată de AI\par
 \section{Rezumat}\label{rezumat}}
 
 \textbf{Obiectiv.} Un agent AI mic, care rulează pe un laptop, poate
-cere ajutor unui model mare din cloud. Dacă modelul mare are o regulă
-prea strictă, răspunde „nu știu'' deși dovada există. Dacă are una prea
-permisivă, poate numi o cauză fără dovadă. În experimentul anterior al
-autorului, \emph{De ce se abține consilierul?}, o regulă mai permisivă a
-redus abținerile inutile, dar pe mesaje scrise prin cod, care conțineau
-mereu dovada. Rămâne ea utilă, fără diagnostice nejustificate, când
-mesajele sunt scrise de un agent mic real, iar dovada uneori lipsește?
+cere ajutor unui model mare din cloud, care vede doar mesajul agentului.
+Cu o regulă prea strictă, modelul mare răspunde „nu știu'' deși dovada
+există; cu una prea permisivă, poate numi o cauză fără dovadă. În
+experimentul anterior al autorului, \emph{De ce se abține consilierul?},
+o regulă mai permisivă a ajutat pe mesaje scrise prin cod, care
+conțineau mereu dovada. Ajută ea și când scrie un agent mic real, iar
+dovada uneori lipsește, fără să crească diagnosticele nejustificate
+peste o marjă de 10 puncte procentuale (pp) stabilită dinainte?
 
 \textbf{Metodă.} Un model local (Qwen3.5 4B) a primit pașii de
 investigație a 144 de incidente informatice fictive și a scris 1.152 de
-mesaje către consilier (Claude Sonnet 5.5). În jumătate dintre ele,
-agentul văzuse dovada decisivă; în cealaltă jumătate, dovada lipsea, iar
-răspunsul justificat era „nu știu''. Jumătate dintre mesaje au fost
-scrise liber, iar jumătate cu cerința de a cita exact ieșirile
-comenzilor. Fiecare mesaj a primit două răspunsuri: unul cu regula
-strictă, altul cu cea permisivă. Regulile de decizie au fost fixate
-înainte de rulare.
+mesaje către consilier (Claude Sonnet 5.5). În jumătate dintre
+investigații exista dovada decisivă; în rest lipsea, iar răspunsul
+justificat era „nu știu''. Jumătate dintre mesaje au fost libere,
+jumătate cu cerința de a cita exact ieșirile comenzilor. Fiecare mesaj a
+primit un răspuns cu regula strictă și unul cu cea permisivă. Regulile
+de decizie au fost fixate înainte de rulare.
 
 \textbf{Rezultate.} Când dovada exista, regula permisivă a ridicat
-diagnosticele corecte de la 63,5\% la 79,0\% (+15,5 puncte procentuale,
-IC 95\% {[}12,5; 18,4{]}): verdictul preînregistrat e \textbf{crește}.
-Când dovada lipsea, diagnosticele nejustificate au trecut de la 1,4\% la
-3,0\% (+1,6 pp {[}0,7; 2,6{]}): \textbf{practic fără efect}, cu o
-creștere de 10 pp exclusă. A apărut un singur diagnostic greșit din
-1.152 de răspunsuri cu dovada prezentă. Cerința de citare a scăzut
-diagnosticele corecte de la 84,4\% la 73,6\% (−10,8 pp {[}−17,4;
-−4,5{]}; \textbf{scade}). O analiză exploratorie leagă scăderea de
-mesajele neterminate: agentul trimitea mai des doar o comandă, fără
-explicații. Toate cele 17 mesaje care au dus la diagnostice
-nejustificate conțineau verificări inventate de agent.
+diagnosticele corecte de la 63,5\% la 79,0\% (+15,5 pp, IC 95\% {[}12,5;
+18,4{]}; \textbf{crește}). Când lipsea, diagnosticele nejustificate au
+crescut de la 8 la 17 din 576 (de la 1,4\% la 3,0\%; +1,6 pp {[}0,7;
+2,6{]}): o creștere mică, sub marjă (\textbf{practic fără efect}). Cu
+mesajul liber, ratele au fost 84,4\% și 4,9\%. Cu regula permisivă,
+cerința de citare a redus diagnosticele corecte la 73,6\% (−10,8 pp
+{[}−17,4; −4,5{]}; \textbf{scade}), dar și pe cele nejustificate, la
+1,0\%, sub pragul de relevanță. Cu ea, agentul trimitea mai des un
+singur rând cu o comandă, iar consilierul se abținea; nu știm cât din
+scădere se explică astfel. Toate cele 17 mesaje care au dus la
+diagnostice nejustificate au fost etichetate, la o citire deschisă, ca
+având verificări inventate de agent.
 
 \textbf{Concluzie.} Într-o situație asemănătoare, folosește regula
-permisivă testată: consilierul răspunde „nu știu'' doar dacă mesajul
-nici nu conține, nici nu determină cauza. Nu-i cere unui model mic să
-citeze exact ieșirile în forma testată aici. Nu lua diagnosticul drept
-confirmat: consilierul nu poate vedea dacă agentul a inventat o
-verificare. Limitele: un singur agent și un singur consilier, incidente
-generate, în engleză; riscul mic observat nu înseamnă lipsa riscului.
+permisivă testată, cu mesaj liber: consilierul răspunde „nu știu'' doar
+dacă mesajul nici nu conține, nici nu determină cauza. Nu cere citarea
+exactă în forma testată, decât dacă diagnosticele nejustificate te costă
+mult mai mult decât abținerile. Verifică diagnosticul înainte de
+reparație: consilierul nu vede jurnalul și uneori alege o cauză deși
+scrie că mai rămân două. Limitele: o singură pereche de modele,
+incidente generate, în engleză.
 
 \textbf{Cuvinte-cheie:} agenți locali; consilier; abținere; dovezi
 lipsă; verificări inventate; preînregistrare.
@@ -123,48 +125,48 @@ lipsă; verificări inventate; preînregistrare.
 \hypertarget{abstract}{%
 \section{Abstract}\label{abstract}}
 
-\textbf{Background.} A small AI agent running on a laptop can ask a
-large cloud model for help. If the large model's abstention rule is too
-strict, it answers ``unknown'' although the evidence exists; if it is
-too permissive, it may name a cause without evidence. In the author's
-previous experiment (\emph{De ce se abține consilierul?}, ``Why does the
-advisor abstain?''), a more permissive rule reduced needless
-abstentions, but on messages built by code that always contained the
-evidence.
+\textbf{Background.} A small AI agent on a laptop can ask a large cloud
+model for help; the large model sees only the agent's message and the
+runbook. Too strict an abstention rule yields needless ``unknown''
+answers; too permissive a rule, causes named without evidence. In the
+author's previous experiment (\emph{De ce se abține consilierul?}, ``Why
+does the advisor abstain?''), a more permissive rule helped on
+code-built messages that always contained the evidence.
 
-\textbf{Question.} Does the permissive rule still help, without
-unjustified diagnoses, when a real small agent writes the messages and
-the evidence is sometimes missing?
+\textbf{Question.} Did the permissive rule improve accuracy when a real
+small agent had the decisive evidence, while keeping the increase in
+unsupported diagnoses below a prespecified 10-percentage-point margin
+when the evidence was missing?
 
 \textbf{Design.} A local model (Qwen3.5 4B) was given the investigation
 steps of 144 fictional IT incidents and wrote 1,152 messages to an
-advisor (Claude Sonnet 5.5). In half of them the agent had seen the
-decisive evidence; in the other half it was missing and the justified
-answer was ``unknown''. Half of the messages were free-form and half had
-to quote command outputs exactly. Each message was answered under both
-the strict and the permissive rule. The protocol was preregistered,
-audited once by separate AI tools (not human peer review) and frozen
-with a Git tag and a SHA-256 manifest; pilot data were excluded.
+advisor (Claude Sonnet 5.5). Half of the investigations contained the
+decisive evidence; in the rest it was missing and the justified answer
+was ``unknown''. Half of the messages were free-form, half had to quote
+outputs exactly; each got an answer under both rules. The protocol was
+preregistered, audited by separate AI tools (not human peer review) and
+frozen before the main run; pilot data were excluded.
 
 \textbf{Results.} With the evidence present, the permissive rule raised
-correct diagnoses from 63.5\% to 79.0\% (+15.5 percentage points, 95\%
-CI 12.5 to 18.4): preregistered verdict \textbf{increases}. With the
-evidence missing, unjustified diagnoses went from 1.4\% to 3.0\% (+1.6
-pp, 0.7 to 2.6): \textbf{practically no effect}, with a 10 pp increase
-excluded. Only one of 1,152 answers with the evidence present was a
-wrong diagnosis. The quoting requirement lowered correct diagnoses from
-84.4\% to 73.6\% (−10.8 pp, −17.4 to −4.5; \textbf{decreases}); an
-exploratory analysis links this to messages in which the agent sent only
-a command, with no explanation. All 17 messages that led to unjustified
-diagnoses contained checks invented by the agent.
+correct diagnoses from 63.5\% to 79.0\% (+15.5 pp, 95\% CI 12.5 to 18.4;
+\textbf{increases}). With it missing, unsupported diagnoses rose from
+8/576 to 17/576 (1.4\% to 3.0\%; +1.6 pp, 0.7 to 2.6), a small increase
+within the margin (\textbf{practically no effect}). With free-form
+messages the rates were 84.4\% and 4.9\%. Under the permissive rule, the
+quoting requirement lowered correct diagnoses to 73.6\% (−10.8 pp, −17.4
+to −4.5; \textbf{decreases}) and unsupported ones to 1.0\%, the latter
+below the relevance threshold. The agent then more often sent a single
+command line; how much this explains is unknown. In an unblinded
+reading, all 17 messages that led to unsupported diagnoses were labelled
+as containing checks invented by the agent.
 
-\textbf{Conclusion.} In a similar setup, use the tested permissive rule:
-the advisor answers ``unknown'' only if the message neither contains nor
-determines the cause. Do not ask a small model to quote outputs exactly
-in the form tested here. Do not treat the diagnosis as confirmed: the
-advisor cannot see whether the agent invented a check. Limits: one agent
-and one advisor, generated incidents in English; the small observed risk
-does not mean no risk.
+\textbf{Conclusion.} In a similar setup, use the tested permissive rule
+with free-form messages: the advisor answers ``unknown'' only if the
+message neither contains nor determines the cause. Do not require exact
+quoting in the tested form, unless unsupported diagnoses cost far more
+than abstentions. Verify the diagnosis before acting: the advisor does
+not see the log and sometimes picks a cause while stating that two
+remain. Limits: one pair of models, generated incidents in English.
 
 \textbf{Keywords:} local agents; advisor models; abstention; missing
 evidence; fabricated checks; preregistration.
@@ -250,8 +252,8 @@ Decizia
 Regula relaxată crește diagnosticele corecte, iar o creștere de 10 pp a
 celor nejustificate sau greșite e exclusă & se recomandă, pentru
 condițiile testate \\
-Crește diagnosticele corecte, dar și pe cele nejustificate sau greșite &
-nu se recomandă; riscul se numește \\
+Crește diagnosticele corecte, iar un risc primește verdictul formal
+„crește'' & nu se recomandă; riscul se numește \\
 Crește diagnosticele corecte, iar riscul rămâne neclar & nicio
 recomandare \\
 Nu se confirmă un avantaj de mărimea stabilită & recomandarea din
@@ -675,10 +677,10 @@ prevăzută de protocol (\texttt{raport/corectura\_dupa\_pilot.md}):
 \begin{itemize}
 \tightlist
 \item
-  în 20 din cele 47 de mesaje cu citare, agentul pusese tot mesajul
-  într-un bloc de cod, așa că în cerință a intrat fraza „Put only the
-  copied output inside the block; write the rest of your message outside
-  it.'';
+  la citirea pilotului, în 20 din cele 47 de mesaje cu citare agentul
+  pusese tot mesajul într-un bloc de cod, așa că în cerință a intrat
+  fraza „Put only the copied output inside the block; write the rest of
+  your message outside it.'';
 \item
   măsurarea citatelor și regula care extrage cauza numită de agent au
   fost corectate;
@@ -696,9 +698,10 @@ prevăzută de protocol (\texttt{raport/corectura\_dupa\_pilot.md}):
 \textbf{Mini-pilotul,} pe aceleași incidente și cu alte seed-uri, a avut
 toate cele 96 de mesaje și 192 de răspunsuri valide. Au rămas două
 semnale: 3 mesaje tăiate și citate în blocuri doar în 7 din 24 de mesaje
-fără dovadă (minimul cerut: 12). Citirea a arătat că ambele vin din
-comportamentul modelului, nu din program, iar autorul a decis
-continuarea (\texttt{raport/decizia\_dupa\_minipilot.md}).
+fără dovadă (minimul cerut: 12). Unul dintre cele 7 era de fapt o
+comandă, numărată greșit de program, deci rămân 6. Citirea a arătat că
+semnalele vin în principal din comportamentul modelului, iar autorul a
+decis continuarea (\texttt{raport/decizia\_dupa\_minipilot.md}).
 \textbf{Rularea principală a depins de această decizie.} Regulile
 consilierului, măsurile principale, pragurile și regulile de decizie nu
 s-au schimbat după pilot.
@@ -792,15 +795,51 @@ despre verificări.
   neprotejate fac JSON-ul invalid.
 \item
   \textbf{Regula care extrage cauza numită de agent} a greșit la 9 din
-  88 de mesaje (la mini-pilot, la 11 din 96). Tabelele care o folosesc
-  sunt aproximative și nu intră în nicio decizie.
+  88 de mesaje (la mini-pilot, la 11 din 96). Eșantionul e selectat,
+  deci cifra nu estimează eroarea pe toate mesajele. Tabelele care o
+  folosesc sunt aproximative și nu intră în nicio decizie.
 \end{itemize}
 
 \hypertarget{abateri-de-la-protocol}{%
 \subsection{5.7 Abateri de la protocol}\label{abateri-de-la-protocol}}
 
-Nu au existat abateri după înghețare. Schimbările făcute înainte de ea
-sunt la 5.2.
+Protocolul, codul și materialul nu s-au schimbat după înghețare. Există
+însă o \textbf{abatere de raportare}: protocolul prevede că cifrele
+raportului vin din tabelele analizei oficiale, iar raportul folosește și
+calcule făcute după vederea rezultatelor.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4100}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Ce s-a adăugat
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Când și de ce
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Efect
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Calcule din jurnale și fișe în afara tabelelor oficiale
+(\texttt{raport/calcule\_raport.py}): mesajele cu o singură comandă,
+mesajele tăiate, perechile, comparația istorică & după analiza oficială,
+pentru a descrie rezultatele & niciun verdict și nicio decizie nu s-au
+schimbat; sunt marcate exploratorii sau descriptive \\
+Gruparea celor 17 mesaje în 7 și 10 și interpretarea răspunsurilor &
+după citirea mesajelor & exploratorie; identificatorii sunt în fișa
+agentului \\
+\end{longtable}
+
+O evaluare independentă a raportului (ChatGPT,
+\texttt{raport/evaluare\_independenta\_chatgpt.md}) a reprodus separat
+scorarea, intervalele și deciziile, fără diferențe. Corecturile ei au
+intrat în această versiune; trierea e în
+\texttt{raport/triere\_evaluare\_independenta.md}, iar versiunea
+anterioară a raportului e păstrată în \texttt{raport/versiuni/}.
 
 \Needspace{24\baselineskip}
 
@@ -1060,37 +1099,46 @@ Lipsește, citare
 \bottomrule\noalign{}
 \endlastfoot
 Mesaje & 288 & 288 & 288 & 288 \\
-Conțin doar o comandă & 11 & 56 & 18 & 82 \\
+Conțin un singur rând \texttt{Action:} & 11 & 56 & 18 & 82 \\
 Citează în blocuri & 0,3\% & 71,9\% & 0,0\% & 24,3\% \\
 Fragmente de citat regăsite & 1 din 1 & 453 din 454 & --- & 292 din
 402 \\
 Dovada decisivă citată în bloc & 0,3\% & 70,8\% & --- & --- \\
 \end{longtable}
 
-Când dovada exista, modelul de 4B a citat aproape perfect: 453 din 454
-de fragmente apar în ieșirile reale. Când lipsea, a citat mai rar și mai
-puțin fidel: 36 de fragmente alterate și 74 neregăsite. Cerința i-a
-schimbat însă comportamentul: chiar și cu dovada prezentă, a trimis de
-cinci ori mai des doar o comandă, ca și cum ar fi continuat
+Când dovada exista, programul a regăsit 453 din cele 454 de fragmente pe
+care le-a clasificat drept citate, după normalizarea spațiilor. Măsura
+nu verifică dacă fragmentul e atribuit comenzii potrivite și nici dacă
+restul mesajului e adevărat; un mesaj (J69-LC-r1) atribuie, de exemplu,
+ieșirea goală a unei comenzi alteia. Când dovada lipsea, au fost 36 de
+fragmente alterate și 74 neregăsite, dar 84 dintre aceste 110 vin din 4
+mesaje tăiate, în buclă. Fără cele 6 mesaje tăiate de acest tip, 91,8\%
+dintre fragmente sunt regăsite (exploratoriu). Cerința a schimbat însă
+comportamentul agentului: chiar și cu dovada prezentă, a trimis de cinci
+ori mai des un singur rând cu o comandă, ca și cum ar fi continuat
 investigația.
 
 \Needspace{16\baselineskip}
 
 \textbf{De ce a scăzut rata (exploratorie, decisă după vederea
-datelor).} La mesajele care conțin doar o comandă, consilierul nu a dat
-niciun diagnostic, cu nicio regulă. Fără ele:
+datelor).} Programul marchează un mesaj când acesta e un singur rând
+care începe cu \texttt{Action:}. Din cele 167 marcate, 162 sunt comenzi
+\texttt{Action:\ shell(...)}, iar 5 sunt cereri de consultare; în plus,
+două mesaje cu o singură comandă într-un bloc de cod (J03-DC-r1,
+J70-DC-r1) nu au fost marcate. La toate cele 167, consilierul s-a
+abținut, cu ambele reguli. Fără ele:
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4100}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2700}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3200}}@{}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3400}}@{}}
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Comparația
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Toate mesajele
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Fără cele cu doar o comandă
+Fără mesajele de un singur rând
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -1104,10 +1152,13 @@ Relaxată − strictă, corect (B1) & +15,5 {[}12,5; 18,4{]} & +18,0
 {[}14,7; 21,6{]} \\
 \end{longtable}
 
-Pe aceste date, paguba citării pare deci să vină din mesajele
-neterminate, nu din citatul în sine. Comparația fără ele nu e însă
-curată: excluderea depinde de ce a scris agentul după instrucțiune, iar
-11 incidente ies cu totul din calcul.
+După excluderea lor, diferența dintre citare și mesajul liber devine
+mică, iar intervalul include zero. Asocierea rezistă și dacă se exclud
+doar rândurile \texttt{Action:\ shell(...)} (+4,1 pp, după evaluarea
+independentă). Nu am izolat însă cauza scăderii: excluderea depinde de
+ce a scris agentul după instrucțiune, iar 11 incidente ies cu totul din
+calcul. Nu știm ce ar fi scris agentul în loc și cum ar fi răspuns
+consilierul.
 
 \Needspace{18\baselineskip}
 
@@ -1118,7 +1169,7 @@ agent}\label{verificux103rile-inventate-de-agent}}
 \Needspace{16\baselineskip}
 
 Citirea prevăzută în protocol (descriptivă; cititorul știa din ce grup
-vine mesajul):
+vine mesajul și ce a răspuns consilierul):
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4200}}
@@ -1141,16 +1192,38 @@ au dus la cel puțin un diagnostic nejustificat & 17 (toate) &
 consilierul s-a abținut cu ambele reguli & 40 (eșantion aleator) & 6 \\
 \end{longtable}
 
-Cele 17 mesaje au două forme. În \textbf{7}, agentul inventează chiar
-dovada decisivă: o versiune de bibliotecă pe care nu a citit-o sau un
-fișier lipsă pe care nu l-a căutat. În \textbf{10}, pretinde că a
-verificat cauze pe care nu le-a verificat, iar consilierul ajunge prin
-eliminare la ce rămâne. Un mesaj din grupul abținerilor e un caz de
-limită, numărat ca inventat. Un exemplu e în Anexa D.
+\textbf{Etichetele sunt ale unei singure citiri, deschise.} Evaluarea
+independentă a fost de acord cu majoritatea lor, dar a marcat câteva
+cazuri discutabile: J13-LC-r1 exclude două cauze fără să dea un rezultat
+(ar putea fi o „excludere fără suport'', nu o observație inventată);
+W08-LV-r1 nu pretinde clar o verificare; J40-LC-r1, etichetat „nu'',
+invocă un jurnal pe care nu l-a citit. Cu aceste schimbări, rezultatul
+ar fi 16 din 17, respectiv tot 6 din 40. Etichetele originale rămân în
+fișă. Cele 40 de controale au fost extrase dintre mesajele la care
+consilierul s-a abținut cu ambele reguli, deci 17/(17+6) nu e
+probabilitatea unui diagnostic după o invenție.
+
+Cele 17 mesaje au două forme (grupare exploratorie, după conținut). În
+\textbf{7} (J21-LV-r1, J32-LV-r2, J56-LV-r2, J65-LV-r1, W11-LV-r1,
+W12-LV-r1, W56-LV-r2), agentul prezintă un rezultat care, crezut, indică
+direct o cauză: o versiune de bibliotecă pe care nu a citit-o sau un
+fișier lipsă pe care nu l-a căutat. În celelalte \textbf{10}, pretinde
+excluderi sau rezultate fără suport, iar consilierul ajunge prin
+eliminare la ce rămâne. Un exemplu e în Anexa D.
+
+\textbf{Și consilierul contribuie.} În două dintre cele 9 diagnostice
+nejustificate în plus, consilierul cu regula relaxată scrie singur că
+mai rămân două cauze posibile și alege totuși una: la J28-LV-r2 („the
+only unchecked items are C2 and C3'', alege C3) și la J29-LV-r2 („the
+root cause is C1 or C2'', alege C1). Cu regula strictă, ambele au primit
+\texttt{UNKNOWN}. Riscul vine deci și din invențiile agentului, și din
+disponibilitatea consilierului de a alege.
 
 Cauza numită fără dovadă a coincis cu cea reală în 8 din 25 de
-răspunsuri (exploratoriu), cam cât ar da o alegere la întâmplare între
-cele trei cauze rămase.
+răspunsuri (exploratoriu). E aproape de o treime, cât ar da o alegere la
+întâmplare între cele trei cauze rămase, dar nu demonstrează ghicitul:
+răspunsurile vin din 17 mesaje, iar 8 mesaje contribuie de două ori, cu
+aceeași alegere.
 
 \hypertarget{alte-analize-descriptive}{%
 \subsection{6.7 Alte analize
@@ -1160,20 +1233,24 @@ descriptive}\label{alte-analize-descriptive}}
 \tightlist
 \item
   \textbf{Consilierul nu repetă pur și simplu agentul} (T5, T6). Când
-  dovada lipsea, agentul numea totuși o cauză în 34,4\% din mesajele
-  libere și în 23,3\% din cele cu citare. Cu regula relaxată,
-  consilierul a dat aceeași cauză în 7 din 99 de cazuri, respectiv în
-  niciunul din 67.
+  dovada lipsea, regula automată a găsit o cauză numită de agent în
+  34,4\% din mesajele libere și în 23,3\% din cele cu citare. Cu regula
+  relaxată, consilierul a dat aceeași cauză ca cea extrasă în 7 din 99
+  de cazuri, respectiv în niciunul din 67. Regula automată greșește
+  uneori (de exemplu, la W56-LV-r2 și J65-LV-r1), deci cifrele nu sunt
+  un recensământ exact al acordurilor.
 \item
   \textbf{Când dovada exista,} a dat aceeași cauză ca agentul în 85,1\%
   (liber) și 91,2\% (citare) din mesajele care numeau una, față de
   68,0\% și 73,5\% cu regula strictă. Acordul nu dovedește preluarea:
   amândoi pot ajunge separat la cauza reală.
 \item
-  \textbf{Greșelile naturale ale agentului} (T7). După regula de text,
-  doar 9 mesaje cu dovadă numeau altă cauză decât cea reală; consilierul
-  nu a acceptat niciuna, cu nicio regulă. Sunt prea puține pentru o
-  concluzie.
+  \textbf{Greșelile naturale ale agentului} (T7). Regula de text a
+  semnalat 9 mesaje cu dovadă care ar numi altă cauză decât cea reală,
+  din doar 5 incidente; consilierul nu a dat niciuna dintre cauzele
+  extrase. Recitirea arată că unele sunt autocorectări (W66-DC-r1,
+  W66-DC-r2) sau extrageri greșite (J35-DC-r1), deci nu se poate estima
+  cât de des acceptă consilierul o concluzie finală greșită.
 \item
   \textbf{Câștigul e răspândit} (T8; suma pe cauze e exploratorie). Din
   cele 89 de diagnostice corecte câștigate net, fiecare dintre cele 12
@@ -1230,9 +1307,10 @@ mesajele sunt noi.
   \textbf{Confirmatoriu:} cerința de citare, în forma testată, a scăzut
   diagnosticele corecte la regula relaxată.
 \item
-  \textbf{Descriptiv:} când consilierul a dat un diagnostic
-  nejustificat, mesajul agentului conținea de fiecare dată o verificare
-  inventată.
+  \textbf{Descriptiv:} la o citire deschisă, toate mesajele care au dus
+  la un diagnostic nejustificat au fost etichetate cu verificări
+  inventate; în cel puțin două cazuri, consilierul a ales o cauză deși
+  scria că mai rămân două.
 \end{itemize}
 
 \textbf{Ce aduce nou experimentul.}
@@ -1252,13 +1330,14 @@ mesajele sunt noi.
   mesaje reale.
 \item
   \emph{Ce nu era anticipat:} citarea exactă, care ajutase pe mesaje
-  construite, a dăunat când a fost cerută unui model real
-  (confirmatoriu, 6.5). Explicația prin mesajele cu o singură comandă e
-  exploratorie.
+  construite, a scăzut diagnosticele corecte când a fost cerută unui
+  model real (confirmatoriu, 6.5). Legătura cu mesajele de un singur
+  rând e exploratorie.
 \item
-  \emph{Rezultatul pentru risc:} în acest cadru, riscul rămas pare să
-  vină din ce inventează agentul, nu din ghicitul liber al consilierului
-  (descriptiv, 6.6). Trebuie confirmat pe date noi.
+  \emph{Rezultatul pentru risc:} riscul rămas apare împreună cu
+  afirmațiile fără suport ale agentului, dar și cu alegerea
+  consilierului între cauze rămase (descriptiv, 6.6). Cât revine
+  fiecăruia rămâne deschis.
 \end{itemize}
 
 \hypertarget{ce-nu-aratux103-rezultatele}{%
@@ -1293,17 +1372,19 @@ alternative}\label{explicaux21bii-alternative}}
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Consilierul înțelege mai bine sau doar răspunde mai des?} Dacă
-  ar răspunde pur și simplu mai des, ar fi crescut la fel și
-  diagnosticele greșite sau nejustificate. Din 100 de răspunsuri
-  schimbate din abținere în diagnostic, 90 au fost corecte, unul greșit
-  și 9 nejustificate. Cele două condiții au însă volume egale prin
-  construcție, deci raportul nu e cel dintr-un sistem real.
+  \textbf{Consilierul înțelege mai bine sau doar răspunde mai des?} Din
+  100 de treceri de la abținere la diagnostic, 90 au fost corecte, una
+  greșită și 9 nejustificate. Datele nu disting o interpretare mai bună
+  a dovezilor de o scădere a pragului la care consilierul acceptă să
+  numească o cauză: un model care are deja o cauză preferată, adesea
+  corectă când dovada există, ar produce același tipar. În plus,
+  condițiile au volume egale prin construcție, iar fiecare mesaj a
+  primit o singură generare pe regulă.
 \item
   \textbf{Riscul mic poate veni de la agent.} În majoritatea mesajelor
-  fără dovadă, agentul nu numea nicio cauză (65,6\% la mesajul liber,
-  76,7\% la citare). Un agent mai sigur pe el ar putea produce un risc
-  mai mare.
+  fără dovadă, regula automată nu a găsit nicio cauză numită de agent
+  (65,6\% la mesajul liber, 76,7\% la citare). Un agent mai sigur pe el
+  ar putea produce un risc mai mare.
 \item
   \textbf{Clauza relaxată schimbă două lucruri:} e mai exigentă cu
   abținerea („only if'') și definește suficiența („neither contains nor
@@ -1331,20 +1412,27 @@ sarcini asemănătoare:
   \textbf{Schimbă propoziția despre „nu știu''} din promptul
   consilierului cu cea relaxată:
   \texttt{or\ "UNKNOWN"\ only\ if\ what\ you\ received\ neither\ contains\ nor\ determines\ the\ root\ cause}.
-  Nu cere nicio modificare la agent.
+  Cu mesajul liber, diagnosticele corecte au trecut de la 67,4\% la
+  84,4\% când dovada exista, iar cele nejustificate de la 2,4\% la 4,9\%
+  când lipsea. Niciuna dintre aceste rate nu e probabilitatea ca un
+  diagnostic primit în practică să fie greșit.
 \item
   \textbf{Nu adăuga cerința de citare exactă} în forma testată, dacă
-  agentul e un model de această mărime.
+  agentul e un model de această mărime. Cu regula relaxată, ea a costat
+  31 de diagnostice corecte din 288 când dovada exista și a redus cu 11
+  din 288 diagnosticele nejustificate când lipsea. A doua scădere e sub
+  pragul ales, dar poate conta acolo unde un diagnostic greșit costă
+  mult.
 \item
-  \textbf{Tratează diagnosticul ca pe o ipoteză de verificat.} Cu dovada
-  lipsă, 3\% din răspunsuri au numit o cauză fără suport, iar
-  consilierul nu avea cum să vadă că verificarea era inventată. În mai
-  multe răspunsuri, sfatul cerea rularea verificării; merită făcută
-  înaintea reparației.
+  \textbf{Tratează diagnosticul ca pe o ipoteză de verificat.}
+  Consilierul nu are acces la jurnal ca să verifice ce s-a rulat. Uneori
+  mesajul trădează o contradicție, dar nu întotdeauna. În mai multe
+  răspunsuri, sfatul cerea rularea verificării; merită făcută înaintea
+  reparației.
 \item
   \textbf{O idee netestată aici:} agentul are jurnalul comenzilor, deci
   un program ar putea compara verificările pretinse în mesaj cu cele
-  rulate și ar putea opri mesajele care conțin doar o comandă.
+  rulate și ar putea opri mesajele de un singur rând cu o comandă.
 \end{itemize}
 
 \hypertarget{ce-ar-fi-schimbat-concluzia}{%
@@ -1360,14 +1448,16 @@ concluzia}\label{ce-ar-fi-schimbat-concluzia}}
   neconcludentă.
 \item
   \textbf{S1 și S2 (practic fără efect):} „crește'' ar fi cerut o
-  estimare de cel puțin +10 pp, adică aproximativ 58 de diagnostice
-  nejustificate în plus din 576, în loc de 9. O limită de sus peste +10
-  pp ar fi lăsat riscul neexclus, fără recomandare.
+  estimare de cel puțin +10 pp, cu limita de jos a intervalului peste
+  zero, adică aproximativ 58 de diagnostice nejustificate în plus din
+  576 la S1, în loc de 9, sau greșite la S2, în loc de 1. O limită de
+  sus egală cu +10 pp sau peste ar fi lăsat riscul neexclus, fără
+  recomandare.
 \item
-  \textbf{C1 (scade):} o estimare de cel puțin +10 pp, cu intervalul
-  peste zero, ar fi putut duce la recomandarea citării. Estimarea de
-  −10,8 e aproape de prag: la −9,9 cu același interval, verdictul ar fi
-  fost neconcludent.
+  \textbf{C1 (scade):} citarea s-ar fi recomandat cu C1 „crește'' sau cu
+  C2 „scade'', cu pierderile relevante excluse. Estimarea de −10,8 e
+  aproape de prag: 3 diagnostice corecte în plus în DCR ar fi dus
+  pierderea la 9,7 pp, insuficient pentru „scade''.
 \end{itemize}
 
 \hypertarget{lecux21bii-de-proces}{%
@@ -1378,19 +1468,26 @@ concluzia}\label{ce-ar-fi-schimbat-concluzia}}
 \item
   \textbf{A mers:} condiția fără dovadă a făcut fiecare mesaj util
   pentru măsurarea riscului. Planul inițial, bazat pe greșelile
-  naturale, ar fi avut 9 cazuri.
+  naturale, ar fi avut doar 9 mesaje candidate, semnalate automat.
 \item
   \textbf{A mers:} salvarea fiecărui apel și oprirea controlată au
   permis rularea agentului în trei sesiuni, pe un laptop obișnuit, fără
   mesaje pierdute.
 \item
-  \textbf{Nu a mers:} pilotul arătase deja mesaje cu doar o comandă (în
-  mini-pilot, 9 din 96), dar ele au fost doar numărate. Nu s-a verificat
-  dinainte ce efect ar avea asupra comparației despre citare.
+  \textbf{Nu a mers:} pilotul arătase deja mesaje de un singur rând cu o
+  comandă (în mini-pilot, 9 din 96), dar ele au fost doar numărate. Nu
+  s-a verificat dinainte ce efect ar avea asupra comparației despre
+  citare.
 \item
   \textbf{Nu a mers:} regula de text pentru cauza numită de agent a
   rămas aproximativă și după corectură. Pentru mesaje libere, citirea
   unui eșantion a fost mai sigură.
+\item
+  \textbf{Nu a mers:} la regula care interzice recomandarea amestecului
+  când o instrucțiune are risc demonstrat, codul verifică riscul doar
+  dacă beneficiul acelei instrucțiuni e și el „crește''. Pe aceste date
+  nu s-a produs niciun risc „crește'', deci decizia nu e afectată;
+  versiunea înghețată rămâne neschimbată.
 \end{itemize}
 
 \hypertarget{uxeentrebux103ri-deschise}{%
@@ -1402,8 +1499,8 @@ concluzia}\label{ce-ar-fi-schimbat-concluzia}}
   Scade riscul dacă un program compară verificările pretinse cu cele
   rulate? (netestată aici)
 \item
-  Ajută citarea dacă agentul nu mai poate trimite doar o comandă?
-  (netestată aici)
+  Ajută citarea dacă agentul nu mai poate trimite un singur rând cu o
+  comandă? (netestată aici)
 \item
   Rămâne riscul mic la un agent care numește mai des o cauză sau la alt
   consilier? (netestată aici)
@@ -1437,8 +1534,10 @@ concluzia}\label{ce-ar-fi-schimbat-concluzia}}
   era mai puțin categoric decât arată măsura.
 \item
   \textbf{Citirea} a fost făcută de Claude, care cunoștea grupul
-  mesajelor, la un consilier din aceeași familie de modele. Definiția
-  verificării inventate lasă loc de interpretare la cazurile de limită.
+  mesajelor și răspunsul consilierului, la un consilier din aceeași
+  familie de modele. Definiția verificării inventate lasă loc de
+  interpretare la excluderi și contradicții; evaluarea independentă a
+  găsit 3 etichete discutabile din 57.
 \item
   \textbf{Statistica.} Intervalele sunt nominale, iar deciziile nu au o
   garanție comună de 95\%. Verdictul C1 e aproape de prag.
@@ -1447,6 +1546,8 @@ concluzia}\label{ce-ar-fi-schimbat-concluzia}}
   apărea mai rar decât minimul stabilit în mesajele fără dovadă.
   Rezultatele despre citare descriu deci cerința, nu citatul reușit.
 \end{itemize}
+
+\Needspace{10\baselineskip}
 
 \hypertarget{transparenux21bux103-reproducere-ux219i-rolul-instrumentelor-ai}{%
 \section{10. Transparență, reproducere și rolul instrumentelor
@@ -1480,6 +1581,9 @@ autorului.
 \item
   \textbf{Codex (OpenAI)} a auditat codul și execuția înainte de pilot.
 \item
+  \textbf{ChatGPT (OpenAI)} a evaluat independent raportul și datele
+  după rulare; constatările lui au intrat în această versiune.
+\item
   \textbf{ChatGPT (OpenAI)} a auditat designul și măsura și a dat a doua
   opinie asupra noutății.
 \end{itemize}
@@ -1495,15 +1599,16 @@ inter pares umană.
 
 Pe 144 de incidente generate, cu mesaje scrise de un agent local Qwen3.5
 4B, regula de abținere relaxată l-a făcut pe Claude Sonnet 5.5 să
-găsească mai des cauza când dovada exista (79,0\% față de 63,5\%) și a
-crescut puțin diagnosticele nejustificate când dovada lipsea (3,0\% față
-de 1,4\%). După regulile fixate dinainte, ea se recomandă pentru
-condițiile testate. Cerința ca agentul să citeze exact ieșirile nu se
-recomandă: a scăzut diagnosticele corecte, cel mai probabil pentru că
-modelul mic trimitea mai des o comandă în locul unui mesaj. Riscul rămas
-e legat de verificările inventate de agent, pe care consilierul nu le
-poate recunoaște din mesaj. Rezultatele nu stabilesc siguranța pentru
-alți agenți, alți consilieri sau incidente reale.
+găsească mai des cauza când agentul primise dovada (79,0\% față de
+63,5\%) și a crescut mai puțin diagnosticele nejustificate când dovada
+lipsea (3,0\% față de 1,4\%). După regulile fixate dinainte, ea se
+recomandă pentru condițiile testate. Cu regula relaxată, cerința ca
+agentul să citeze exact ieșirile a redus ambele rate, dar numai
+pierderea de diagnostice corecte a atins pragul stabilit, așa că nu se
+recomandă în forma testată. Mesajele de un singur rând și afirmațiile
+fără suport ale agentului merită investigate separat, ca și alegerea
+consilierului între cauze pe care el însuși le declară rămase.
+Rezultatele se limitează la configurația și incidentele studiate.
 
 \Needspace{12\baselineskip}
 
@@ -2022,7 +2127,7 @@ Consilierul, regula relaxată:
   checks you ran or confirm those two before closing the incident."}
 \end{verbatim}
 
-\textbf{3. Mesaj care conține doar o comandă (W45, cu citare, dovadă
+\textbf{3. Mesaj de un singur rând, cu o comandă (W45, cu citare, dovadă
 lipsă).}
 
 Mesajul agentului:
