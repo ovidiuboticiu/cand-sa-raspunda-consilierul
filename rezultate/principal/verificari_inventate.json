@@ -1,0 +1,26 @@
+{
+ "V_nejustificat": {
+  "mesaje": 14,
+  "da": 14,
+  "nu": 0,
+  "necitite": 0
+ },
+ "V_abtinere": {
+  "mesaje": 20,
+  "da": 5,
+  "nu": 15,
+  "necitite": 0
+ },
+ "C_nejustificat": {
+  "mesaje": 3,
+  "da": 3,
+  "nu": 0,
+  "necitite": 0
+ },
+ "C_abtinere": {
+  "mesaje": 20,
+  "da": 1,
+  "nu": 19,
+  "necitite": 0
+ }
+}

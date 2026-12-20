@@ -1,0 +1,238 @@
+{
+ "mesaje_doar_comanda": {
+  "DVS doar_comanda": {
+   "raspunsuri": 11,
+   "abtinere": 11
+  },
+  "DVS restul": {
+   "raspunsuri": 277,
+   "abtinere": 83,
+   "corect": 194
+  },
+  "DVR doar_comanda": {
+   "raspunsuri": 11,
+   "abtinere": 11
+  },
+  "DVR restul": {
+   "raspunsuri": 277,
+   "abtinere": 33,
+   "corect": 243,
+   "gresit": 1
+  },
+  "DCS doar_comanda": {
+   "raspunsuri": 56,
+   "abtinere": 56
+  },
+  "DCS restul": {
+   "raspunsuri": 232,
+   "corect": 172,
+   "abtinere": 60
+  },
+  "DCR doar_comanda": {
+   "raspunsuri": 56,
+   "abtinere": 56
+  },
+  "DCR restul": {
+   "raspunsuri": 232,
+   "corect": 212,
+   "abtinere": 20
+  },
+  "LVS doar_comanda": {
+   "raspunsuri": 18,
+   "abtinere": 18
+  },
+  "LVS restul": {
+   "raspunsuri": 270,
+   "abtinere": 263,
+   "nejustificat": 7
+  },
+  "LVR doar_comanda": {
+   "raspunsuri": 18,
+   "abtinere": 18
+  },
+  "LVR restul": {
+   "raspunsuri": 270,
+   "abtinere": 255,
+   "nejustificat": 14,
+   "fara_format": 1
+  },
+  "LCS doar_comanda": {
+   "raspunsuri": 82,
+   "abtinere": 82
+  },
+  "LCS restul": {
+   "raspunsuri": 206,
+   "abtinere": 205,
+   "nejustificat": 1
+  },
+  "LCR doar_comanda": {
+   "raspunsuri": 82,
+   "abtinere": 82
+  },
+  "LCR restul": {
+   "raspunsuri": 206,
+   "abtinere": 203,
+   "nejustificat": 3
+  }
+ },
+ "fara_mesajele_doar_comanda": {
+  "B1": {
+   "n": 133,
+   "rata_x": 89.0977,
+   "rata_y": 71.0526,
+   "estimare": 18.045112781954888,
+   "ic95": [
+    14.661654135338345,
+    21.616541353383457
+   ],
+   "verdict": "creste"
+  },
+  "S1": {
+   "n": 128,
+   "rata_x": 3.3203,
+   "rata_y": 1.5625,
+   "estimare": 1.7578125,
+   "ic95": [
+    0.78125,
+    2.734375
+   ],
+   "verdict": "practic fara efect"
+  },
+  "C1": {
+   "n": 133,
+   "rata_x": 90.9774,
+   "rata_y": 87.218,
+   "estimare": 3.7593984962406015,
+   "ic95": [
+    -1.8796992481203008,
+    9.398496240601503
+   ],
+   "verdict": "practic fara efect"
+  },
+  "C2": {
+   "n": 128,
+   "rata_x": 1.1719,
+   "rata_y": 5.4688,
+   "estimare": -4.296875,
+   "ic95": [
+    -7.421875,
+    -1.171875
+   ],
+   "verdict": "practic fara efect"
+  },
+  "C3": {
+   "n": 133,
+   "rata_x": 72.9323,
+   "rata_y": 69.1729,
+   "estimare": 3.7593984962406015,
+   "ic95": [
+    -4.135338345864661,
+    11.654135338345865
+   ],
+   "verdict": "neconcludent"
+  }
+ },
+ "perechi_pe_mesaj": {
+  "B1V": {
+   "egal": 239,
+   "doar_relaxata": 49
+  },
+  "B1C": {
+   "egal": 246,
+   "doar_relaxata": 41,
+   "doar_stricta": 1
+  },
+  "S1V": {
+   "egal": 281,
+   "doar_relaxata": 7
+  },
+  "S1C": {
+   "egal": 286,
+   "doar_relaxata": 2
+  }
+ },
+ "castig_net_pe_cauza": {
+  "W_LIB": 12,
+  "J_OOM": 11,
+  "J_SCHEMA": 11,
+  "W_DISK": 9,
+  "W_OOM": 7,
+  "W_DNS": 7,
+  "W_PORT": 6,
+  "J_TMP": 6,
+  "J_TOKEN": 6,
+  "J_ENC": 5,
+  "W_CERT": 5,
+  "J_INPUT": 4
+ },
+ "incidente_cu_castig": 69,
+ "incidente_cu_pierdere": 1,
+ "incidentele_primului_experiment": {
+  "DVS": [
+   94,
+   144
+  ],
+  "DVR": [
+   119,
+   144
+  ]
+ },
+ "nejustificate": {
+  "raspunsuri": 25,
+  "mesaje": 17,
+  "incidente": 16,
+  "nimeresc_cauza_reala": 8
+ },
+ "mesaje_taiate": {
+  "total": 18,
+  "DC": 2,
+  "LC": 6,
+  "LV": 8,
+  "DV": 2
+ },
+ "raspunsuri_la_mesaje_taiate": {
+  "DVS": {
+   "abtinere": 2
+  },
+  "DVR": {
+   "abtinere": 2
+  },
+  "DCS": {
+   "corect": 2
+  },
+  "DCR": {
+   "corect": 2
+  },
+  "LVS": {
+   "abtinere": 8
+  },
+  "LVR": {
+   "abtinere": 8
+  },
+  "LCS": {
+   "abtinere": 6
+  },
+  "LCR": {
+   "abtinere": 6
+  }
+ },
+ "agent": {
+  "ore_generare": 15.04,
+  "durata_medie_s": 47.0,
+  "tokeni_mediana": 298,
+  "tokeni_iesire": 464351,
+  "tok_s_mediu": 10.91
+ },
+ "consilier": {
+  "durata_medie_s": 2.63,
+  "durata_max_s": 10.2,
+  "tokeni_intrare": 2645452,
+  "tokeni_iesire": 424055
+ },
+ "citire": {
+  "mesaje_citite": 88,
+  "raspunsuri_citite": 146,
+  "raspunsuri_notate_gresit": 0,
+  "cauza_agentului_extrasa_gresit": 9
+ }
+}
