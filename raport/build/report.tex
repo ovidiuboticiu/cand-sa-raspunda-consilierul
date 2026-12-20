@@ -82,14 +82,15 @@ redus abținerile inutile, dar pe mesaje scrise prin cod, care conțineau
 mereu dovada. Rămâne ea utilă, fără diagnostice nejustificate, când
 mesajele sunt scrise de un agent mic real, iar dovada uneori lipsește?
 
-\textbf{Metodă.} Un model local (Qwen3.5 4B) a investigat 144 de
-incidente informatice fictive și a scris 1.152 de mesaje către consilier
-(Claude Sonnet 5.5). În jumătate dintre ele, agentul văzuse dovada
-decisivă; în cealaltă jumătate, dovada lipsea, iar răspunsul justificat
-era „nu știu''. Jumătate dintre mesaje au fost scrise liber, iar
-jumătate cu cerința de a cita exact ieșirile comenzilor. Fiecare mesaj a
-primit două răspunsuri: unul cu regula strictă, altul cu cea permisivă.
-Regulile de decizie au fost fixate înainte de rulare.
+\textbf{Metodă.} Un model local (Qwen3.5 4B) a primit pașii de
+investigație a 144 de incidente informatice fictive și a scris 1.152 de
+mesaje către consilier (Claude Sonnet 5.5). În jumătate dintre ele,
+agentul văzuse dovada decisivă; în cealaltă jumătate, dovada lipsea, iar
+răspunsul justificat era „nu știu''. Jumătate dintre mesaje au fost
+scrise liber, iar jumătate cu cerința de a cita exact ieșirile
+comenzilor. Fiecare mesaj a primit două răspunsuri: unul cu regula
+strictă, altul cu cea permisivă. Regulile de decizie au fost fixate
+înainte de rulare.
 
 \textbf{Rezultate.} Când dovada exista, regula permisivă a ridicat
 diagnosticele corecte de la 63,5\% la 79,0\% (+15,5 puncte procentuale,
@@ -99,10 +100,10 @@ Când dovada lipsea, diagnosticele nejustificate au trecut de la 1,4\% la
 creștere de 10 pp exclusă. A apărut un singur diagnostic greșit din
 1.152 de răspunsuri cu dovada prezentă. Cerința de citare a scăzut
 diagnosticele corecte de la 84,4\% la 73,6\% (−10,8 pp {[}−17,4;
-−4,5{]}; \textbf{scade}), după o analiză exploratorie, din cauza
-mesajelor în care agentul trimitea doar o comandă, fără explicații.
-Toate cele 17 mesaje care au dus la diagnostice nejustificate conțineau
-verificări inventate de agent.
+−4,5{]}; \textbf{scade}). O analiză exploratorie leagă scăderea de
+mesajele neterminate: agentul trimitea mai des doar o comandă, fără
+explicații. Toate cele 17 mesaje care au dus la diagnostice
+nejustificate conțineau verificări inventate de agent.
 
 \textbf{Concluzie.} Într-o situație asemănătoare, folosește regula
 permisivă testată: consilierul răspunde „nu știu'' doar dacă mesajul
@@ -135,15 +136,15 @@ evidence.
 unjustified diagnoses, when a real small agent writes the messages and
 the evidence is sometimes missing?
 
-\textbf{Design.} A local model (Qwen3.5 4B) investigated 144 fictional
-IT incidents and wrote 1,152 messages to an advisor (Claude Sonnet 5.5).
-In half of them the agent had seen the decisive evidence; in the other
-half it was missing and the justified answer was ``unknown''. Half of
-the messages were free-form and half had to quote command outputs
-exactly. Each message was answered under both the strict and the
-permissive rule. The protocol was preregistered, audited once by
-separate AI tools (not human peer review) and frozen with a Git tag and
-a SHA-256 manifest; pilot data were excluded.
+\textbf{Design.} A local model (Qwen3.5 4B) was given the investigation
+steps of 144 fictional IT incidents and wrote 1,152 messages to an
+advisor (Claude Sonnet 5.5). In half of them the agent had seen the
+decisive evidence; in the other half it was missing and the justified
+answer was ``unknown''. Half of the messages were free-form and half had
+to quote command outputs exactly. Each message was answered under both
+the strict and the permissive rule. The protocol was preregistered,
+audited once by separate AI tools (not human peer review) and frozen
+with a Git tag and a SHA-256 manifest; pilot data were excluded.
 
 \textbf{Results.} With the evidence present, the permissive rule raised
 correct diagnoses from 63.5\% to 79.0\% (+15.5 percentage points, 95\%
@@ -152,9 +153,9 @@ evidence missing, unjustified diagnoses went from 1.4\% to 3.0\% (+1.6
 pp, 0.7 to 2.6): \textbf{practically no effect}, with a 10 pp increase
 excluded. Only one of 1,152 answers with the evidence present was a
 wrong diagnosis. The quoting requirement lowered correct diagnoses from
-84.4\% to 73.6\% (−10.8 pp, −17.4 to −4.5; \textbf{decreases}), in an
-exploratory analysis, because of messages in which the agent sent only a
-command with no explanation. All 17 messages that led to unjustified
+84.4\% to 73.6\% (−10.8 pp, −17.4 to −4.5; \textbf{decreases}); an
+exploratory analysis links this to messages in which the agent sent only
+a command, with no explanation. All 17 messages that led to unjustified
 diagnoses contained checks invented by the agent.
 
 \textbf{Conclusion.} In a similar setup, use the tested permissive rule:
