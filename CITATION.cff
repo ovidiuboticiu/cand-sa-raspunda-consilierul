@@ -6,6 +6,9 @@ authors:
     given-names: Ovidiu
     affiliation: "Cercetător independent, România"
 license: CC-BY-4.0
+doi: 10.5281/zenodo.25490327
+version: "v1.0"
+date-released: "2026-12-21"
 repository-code: "https://github.com/ovidiuboticiu/cand-sa-raspunda-consilierul"
 keywords:
   - small language models
@@ -38,3 +41,6 @@ preferred-citation:
       given-names: Ovidiu
       affiliation: "Cercetător independent, România"
   year: 2026
+  doi: 10.5281/zenodo.25490327
+  publisher:
+    name: Zenodo

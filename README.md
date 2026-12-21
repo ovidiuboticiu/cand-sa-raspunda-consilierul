@@ -1,12 +1,14 @@
 # Când să răspundă consilierul?
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25490327.svg)](https://doi.org/10.5281/zenodo.25490327)
+
 **Summary (English, AI-assisted translation; the Romanian text is authoritative).** A small local agent (Qwen3.5 4B) wrote 1,152 messages about 144 fictional IT incidents to an advisor (Claude Sonnet 5.5), which saw only the message and a runbook. In half of the investigations the decisive evidence was present; in the rest it was missing. Each message was answered under a strict and a permissive abstention rule. The protocol was preregistered, audited by separate AI tools (not human peer review) and frozen before the main run.
 
 - With the evidence present, the permissive rule raised correct diagnoses from 63.5% to 79.0% (+15.5 pp, 95% CI 12.5 to 18.4): **increases**.
 - With the evidence missing, unsupported diagnoses rose from 1.4% to 3.0% (+1.6 pp, 0.7 to 2.6), within the preregistered 10 pp margin: **practically no effect**. With free-form messages the rates were 84.4% and 4.9%.
 - Asking the agent to quote outputs exactly lowered correct diagnoses (−10.8 pp, −17.4 to −4.5: **decreases**) and also unsupported ones (4.9% to 1.0%, below the relevance threshold).
 
-Conclusion: for this setup, the permissive rule is recommended with free-form messages; the quoting requirement is not. Diagnoses should still be verified: in an unblinded reading, all messages that led to unsupported diagnoses contained checks the agent had not run, and the advisor sometimes picked a cause while stating that two remained. Report: [raport/raport_cand_sa_raspunda_consilierul.pdf](raport/raport_cand_sa_raspunda_consilierul.pdf). *Status: completed.*
+Conclusion: for this setup, the permissive rule is recommended with free-form messages; the quoting requirement is not. Diagnoses should still be verified: in an unblinded reading, all messages that led to unsupported diagnoses contained checks the agent had not run, and the advisor sometimes picked a cause while stating that two remained. Report: [raport/raport_cand_sa_raspunda_consilierul.pdf](raport/raport_cand_sa_raspunda_consilierul.pdf). Archived on Zenodo: [10.5281/zenodo.25490327](https://doi.org/10.5281/zenodo.25490327). *Status: completed.*
 
 ---
 
@@ -15,6 +17,8 @@ Un agent local mic poate cere ajutor unui model mare. Dacă regula de abținere 
 **Stare:** experiment încheiat (20 dec. 2026). Raportul, revizuit după evaluarea independentă: [raport/raport_cand_sa_raspunda_consilierul.pdf](raport/raport_cand_sa_raspunda_consilierul.pdf). Protocolul și codul au fost înghețate înainte de rulare (tag `v1.0-inghetat`, 18 dec. 2026). Protocolul: [PROTOCOL.md](PROTOCOL.md).
 
 Continuă experimentele [`ce-trimite-modelul-mic`](https://github.com/ovidiuboticiu/ce-trimite-modelul-mic) și [`de-ce-se-abtine-consilierul`](https://github.com/ovidiuboticiu/de-ce-se-abtine-consilierul).
+
+**Citare:** Boticiu, O. (2026). *Când să răspundă consilierul?* (v1.0). Zenodo. https://doi.org/10.5281/zenodo.25490327 (vezi și `CITATION.cff`).
 
 Cercetare independentă, asistată de AI: întrebarea, designul, deciziile, rularea și interpretarea aparțin autorului.
 

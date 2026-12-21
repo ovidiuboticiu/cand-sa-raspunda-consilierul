@@ -502,7 +502,7 @@ Pentru cine leagă un agent local mic de un consilier din cloud, pe sarcini asem
 
 ## 10. Transparență, reproducere și rolul instrumentelor AI
 
-**Date și cod.** Repo-ul `ovidiuboticiu/cand-sa-raspunda-consilierul` conține protocolul, codul, 54 de teste automate, incidentele, planurile, jurnalele complete ale tuturor fazelor, registrul costurilor, fișele citite, auditul și trierea lui. Codul înghețat e la tagul `v1.0-inghetat` (commitul `4736c2a`), datele rulării principale la `98f7413`, iar analiza oficială la `71c4e16`. Conținutul e sub CC BY 4.0, codul sub MIT.
+**Date și cod.** Repo-ul `ovidiuboticiu/cand-sa-raspunda-consilierul` conține protocolul, codul, 54 de teste automate, incidentele, planurile, jurnalele complete ale tuturor fazelor, registrul costurilor, fișele citite, auditul și trierea lui. Codul înghețat e la tagul `v1.0-inghetat` (commitul `4736c2a`), datele rulării principale la `98f7413`, iar analiza oficială la `71c4e16`. Arhiva permanentă a versiunii publicate e pe Zenodo, cu DOI [10.5281/zenodo.25490327](https://doi.org/10.5281/zenodo.25490327). Conținutul e sub CC BY 4.0, codul sub MIT.
 
 **Reproducere și replicare.** Comanda `python scripts/analiza.py --reproducere DOSAR_NOU` reface tabelele din jurnale și le compară cu rezultatul oficial. O rulare nouă a modelelor ar fi o replicare și poate da alte cifre.
 
